@@ -863,5 +863,4 @@
   });
 
   renderDots();
-  window.addEventListener('load', () => setTimeout(() => $('.keypad button')?.focus?.(), 300));
 })();
