@@ -376,7 +376,7 @@
     S.downloads[m.id] = { running: true };
 
     btn.disabled = true;
-    btn.textContent = "⏳ 준비 중…";
+    btn.textContent = "⏳ 내려받는 중…";
     prog.hidden = false;
     bar.style.width = "0%";
     bar.classList.remove("done");
