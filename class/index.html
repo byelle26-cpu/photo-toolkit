@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0b0f14">
+<title>국악기 수업 자료</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body data-tool="none">
+
+<!-- ============ 아이콘 ============ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-laser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.4"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4.2-.9L19.3 8a2.4 2.4 0 0 0-3.4-3.4L4.8 15.7 4 20z"/><path d="M14.6 6.1l3.4 3.4"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M8.6 20H20"/><path d="M13.9 4.6l5.5 5.5a2 2 0 0 1 0 2.8l-6.4 6.4a2 2 0 0 1-2.8 0l-5.5-5.5a2 2 0 0 1 0-2.8l6.4-6.4a2 2 0 0 1 2.8 0z"/><path d="M8.3 9.5l6.9 6.9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.6 7l.8 12.2h9.2L17.4 7"/><path d="M10.2 10.8v5.4M13.8 10.8v5.4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 7.5L4 12l4.5 4.5"/><path d="M4 12h9.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></symbol>
+  <symbol id="i-exit-full" viewBox="0 0 24 24"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8l11 7.2-11 7.2z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.8" y="4.8" width="3.6" height="14.4" rx="1.2"/><rect x="13.6" y="4.8" width="3.6" height="14.4" rx="1.2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 6H10.5a5.5 5.5 0 0 0 0 11H14"/><path d="M12.5 3.5L9 6l3.5 2.5"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.2h3.4L12 5.2v13.6L7.4 14.8H4z"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.4 6a8.4 8.4 0 0 1 0 12"/></symbol>
+</svg>
+
+<!-- ============ 잠금 화면 ============ -->
+<section id="lockScreen" aria-label="PIN 잠금 화면">
+  <div class="lock-bg" aria-hidden="true"></div>
+  <div class="lock-card">
+    <div class="seal" aria-hidden="true"><span>國</span><span>樂</span></div>
+    <h1>국악기 수업 자료</h1>
+    <p class="lede">4자리 PIN을 입력하세요</p>
+
+    <div class="pin-dots" id="pinDots" aria-label="PIN 입력 상태">
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <p class="lock-msg" id="lockMsg" role="status" aria-live="polite"></p>
+
+    <div class="keypad" id="keypad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" class="key-fn" data-key="clear" aria-label="지우기">지우기</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" class="key-fn" data-key="back" aria-label="한 글자 지우기">
+        <svg class="icon"><use href="#i-back"/></svg>
+      </button>
+    </div>
+
+    <p class="lock-foot">수업용 자료입니다 · PIN은 담당 선생님께 문의하세요</p>
+  </div>
+</section>
+
+<!-- ============ 뷰어 ============ -->
+<main id="viewer" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">樂</span>
+      <span class="brand-text">국악기 수업 자료</span>
+      <span class="brand-sub" id="brandSub"></span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="ghost" id="lockBtn" title="잠그기 (PIN 화면으로)">
+        <svg class="icon"><use href="#i-lock"/></svg><span>잠그기</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <div id="pageWrap">
+      <canvas id="pdfCanvas"></canvas>
+      <canvas id="inkCanvas"></canvas>
+    </div>
+    <canvas id="laserCanvas" aria-hidden="true"></canvas>
+    <div id="laserDot" aria-hidden="true"></div>
+
+    <div id="audioDock" hidden></div>
+
+    <div id="loader" hidden>
+      <div class="loader-inner">
+        <div class="loader-title" id="loaderTitle">자료를 불러오는 중…</div>
+        <div class="loader-track"><span id="loaderBar"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="penPop" hidden>
+    <div class="pen-colors" id="penColors">
+      <button type="button" data-color="#ff5b4f" style="--c:#ff5b4f" aria-label="빨강"></button>
+      <button type="button" data-color="#ffd34d" style="--c:#ffd34d" aria-label="노랑"></button>
+      <button type="button" data-color="#ffffff" style="--c:#ffffff" aria-label="흰색"></button>
+      <button type="button" data-color="#59a7ff" style="--c:#59a7ff" aria-label="파랑"></button>
+      <button type="button" data-color="#5fe0a8" style="--c:#5fe0a8" aria-label="초록"></button>
+    </div>
+    <div class="pen-sep"></div>
+    <button type="button" id="undoBtn" title="실행 취소"><svg class="icon"><use href="#i-undo"/></svg></button>
+    <button type="button" id="clearBtn" title="이 슬라이드 필기 모두 지우기"><svg class="icon"><use href="#i-trash"/></svg></button>
+  </div>
+
+  <footer class="bottombar">
+    <div class="nav-group">
+      <button type="button" class="tool" id="prevBtn" title="이전 슬라이드 (←)" aria-label="이전 슬라이드">
+        <svg class="icon"><use href="#i-prev"/></svg>
+      </button>
+      <button type="button" class="page-pill" id="pagePill" title="슬라이드 목차 열기">
+        <b id="pageNow">1</b><span>/</span><span id="pageTotal">25</span>
+      </button>
+      <button type="button" class="tool" id="nextBtn" title="다음 슬라이드 (→)" aria-label="다음 슬라이드">
+        <svg class="icon"><use href="#i-next"/></svg>
+      </button>
+    </div>
+
+    <div class="tools">
+      <button type="button" class="tool" id="gridBtn" title="목차 (전체 슬라이드)" aria-label="목차">
+        <svg class="icon"><use href="#i-grid"/></svg>
+      </button>
+      <span class="tool-sep"></span>
+      <button type="button" class="tool" id="laserBtn" aria-pressed="false" title="레이저 포인터 (L)" aria-label="레이저 포인터">
+        <svg class="icon"><use href="#i-laser"/></svg>
+      </button>
+      <button type="button" class="tool" id="penBtn" aria-pressed="false" title="펜 필기 (P)" aria-label="펜 필기">
+        <svg class="icon"><use href="#i-pen"/></svg>
+      </button>
+      <button type="button" class="tool" id="eraserBtn" aria-pressed="false" title="지우개 (E)" aria-label="지우개">
+        <svg class="icon"><use href="#i-eraser"/></svg>
+      </button>
+      <span class="tool-sep"></span>
+      <button type="button" class="tool" id="fullBtn" title="전체화면 (F)" aria-label="전체화면">
+        <svg class="icon"><use href="#i-full"/></svg>
+      </button>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ 목차 ============ -->
+<div id="gridOverlay" hidden>
+  <div class="grid-head">
+    <h2>슬라이드 목차</h2>
+    <button type="button" class="ghost" id="gridClose" aria-label="닫기">
+      <svg class="icon"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <div class="grid-body" id="gridBody"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

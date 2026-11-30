@@ -1,0 +1,123 @@
+{
+  "pages": 25,
+  "salt": "7ee4a1c22c21aae7a6a88fa6fdc84983",
+  "titles": {
+    "1": "국악이란?",
+    "2": "악기 분류",
+    "3": "가야금",
+    "4": "가야금",
+    "5": "거문고",
+    "6": "거문고",
+    "7": "아쟁",
+    "8": "아쟁",
+    "9": "해금",
+    "10": "해금",
+    "11": "대금",
+    "12": "피리",
+    "13": "피리",
+    "14": "태평소",
+    "15": "태평소",
+    "16": "꽹과리",
+    "17": "장구",
+    "18": "북",
+    "19": "징",
+    "20": "사물놀이",
+    "21": "다른 국악기",
+    "22": "국악기 이름 찾기",
+    "23": "빈 슬라이드",
+    "24": "단소",
+    "25": "단소 그려보기"
+  },
+  "audio": [
+    {
+      "slide": 3,
+      "id": "gayageum",
+      "label": "가야금",
+      "desc": "12현의 전통 현악기",
+      "file": "assets/audio/gayageum.enc",
+      "bytes": 3695508,
+      "duration": 83.8
+    },
+    {
+      "slide": 5,
+      "id": "geomungo",
+      "label": "거문고",
+      "desc": "술대(채)로 뜯는 현악기",
+      "file": "assets/audio/geomungo.enc",
+      "bytes": 3152196,
+      "duration": 71.5
+    },
+    {
+      "slide": 7,
+      "id": "ajaeng",
+      "label": "아쟁",
+      "desc": "활로 켜는 현악기",
+      "file": "assets/audio/ajaeng.enc",
+      "bytes": 5981416,
+      "duration": 135.6
+    },
+    {
+      "slide": 9,
+      "id": "haegeum",
+      "label": "해금",
+      "desc": "활로 켜는 찰현악기",
+      "file": "assets/audio/haegeum.enc",
+      "bytes": 4800124,
+      "duration": 108.8
+    },
+    {
+      "slide": 11,
+      "id": "daegeum",
+      "label": "대금",
+      "desc": "가로로 부는 대나무 관악기",
+      "file": "assets/audio/daegeum.enc",
+      "bytes": 3175766,
+      "duration": 72.0
+    },
+    {
+      "slide": 12,
+      "id": "piri",
+      "label": "피리",
+      "desc": "세로로 부는 관악기",
+      "file": "assets/audio/piri.enc",
+      "bytes": 4208244,
+      "duration": 95.4
+    },
+    {
+      "slide": 16,
+      "id": "kkwaenggwari",
+      "label": "꽹과리",
+      "desc": "사물놀이의 쇠",
+      "file": "assets/audio/kkwaenggwari.enc",
+      "bytes": 1422064,
+      "duration": 32.2
+    },
+    {
+      "slide": 17,
+      "id": "janggu",
+      "label": "장구",
+      "desc": "허리춤에 두는 타악기",
+      "file": "assets/audio/janggu.enc",
+      "bytes": 320152,
+      "duration": 7.3
+    },
+    {
+      "slide": 19,
+      "id": "jing",
+      "label": "징",
+      "desc": "큰 놋쇠 타악기",
+      "file": "assets/audio/jing.enc",
+      "bytes": 1038688,
+      "duration": 23.6
+    },
+    {
+      "slide": 21,
+      "id": "other",
+      "label": "다른 국악기",
+      "desc": "여러 국악기 소리 모음",
+      "file": "assets/audio/other.enc",
+      "bytes": 342496,
+      "duration": 7.8
+    }
+  ]
+}
