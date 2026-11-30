@@ -83,7 +83,7 @@
                inset 0 calc(var(--nd,40px)*0.10) calc(var(--nd,40px)*0.16) rgba(0,0,0,.16);
   }
   .drum .t{
-    position:relative; z-index:1; font-size:calc(var(--nd,40px)*0.40); font-weight:900; line-height:1;
+    position:relative; z-index:1; font-size:max(9px, calc(var(--nd,40px)*0.40)); font-weight:900; line-height:1;
     letter-spacing:-.04em; color:var(--ink-on); text-shadow:0 1px 0 rgba(255,255,255,.22);
   }
   .drum.k{left:calc(var(--lkx,50px) - var(--nd,40px) * 0.5)}
@@ -695,7 +695,8 @@
     // 동그라미 북면: 세로 간격(8분음표 = 0.5박)에 맞춰 지름을 잡고,
     // 원끼리 겹지지 않도록 4px 여유를 둔다. 화면이 크면 북면도 함께 커진다.
     const availH = Math.max(48, hitY - 16);
-    const MIN_LEAD = 3, MAX_LEAD = 6;
+    // 세로 공간이 아주 좁은 화면(가로 모드 폰 등)에서는 보이는 박자를 줄여 북면을 조금 더 키운다
+    const MIN_LEAD = availH < 220 ? 2.4 : 3, MAX_LEAD = 6;
     const dCap = Math.min(H * 0.26, laneMax * 0.6, 88);
     let d = clamp(dCap, 18, 88);
     const lead = clamp(availH / (d * 2.1), MIN_LEAD, MAX_LEAD);
