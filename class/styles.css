@@ -293,11 +293,12 @@ body[data-tool="laser"] #stage,body[data-tool="laser"] #pageWrap{cursor:none}
 .grid-head h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .grid-body{
   flex:1;overflow:auto;padding:16px 18px 26px;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+  align-content:start;gap:13px;
   -webkit-overflow-scrolling:touch;
 }
 .tile{
-  position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;
+  position:relative;aspect-ratio:16/9;align-self:start;border-radius:9px;overflow:hidden;
   border:1px solid #22303e;background:#0b1015;text-align:left;
   transition:border-color .15s, transform .12s;
 }
