@@ -221,6 +221,23 @@
   #bpm::-moz-range-progress{background:var(--gold)}
   .bpmval{font-size:12px; font-weight:900; font-variant-numeric:tabular-nums; min-width:86px; text-align:right; color:var(--ink); flex:none}
   .bpmval span{color:var(--muted2); font-weight:800; font-size:10.5px}
+  /* 화면만 보기 (focus) — 조작 바·제목을 숨기고 레인을 화면 가득 */
+  body.focus #app{max-width:min(1240px,100%); gap:6px}
+  body.focus .controls{display:none}
+  body.focus .topbar{display:none}
+  body.focus #hint{display:none}
+  body.focus .levelbar{opacity:.75}
+  #focusBtn[aria-pressed="true"]{border-color:rgba(245,183,49,.5); background:rgba(245,183,49,.12)}
+  .focustoast{
+    position:fixed; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); z-index:40;
+    transform:translate(-50%,8px); pointer-events:none; text-align:center; line-height:1.45; max-width:calc(100vw - 40px);
+    padding:9px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.10);
+    background:rgba(16,16,19,.86); color:var(--muted); font-size:11.5px; font-weight:700; letter-spacing:.01em;
+    box-shadow:0 16px 44px -20px #000; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    opacity:0; transition:opacity .35s ease, transform .35s ease;
+  }
+  .focustoast.show{opacity:.88; transform:translate(-50%,0)}
+  .focustoast b{color:var(--ink); font-weight:900}
   @media (max-width:520px){
     #app{padding-bottom:max(8px,env(safe-area-inset-bottom)); gap:7px}
     .brand .sub{display:none}
@@ -272,7 +289,7 @@
     <div class="overlay" id="hint">
       <div class="hintcard">
         <div class="big">왼손 <span style="color:var(--gold)">쿵</span> · 오른손 <span style="color:var(--mint)">덕</span> · 양손 <span style="color:var(--ink)">덩</span></div>
-        <div class="small">박자가 꼭 맞지 않아도 괜찮아요.<br>화면에 내려오는 동그라미 장구 북면을 보고 자유롭게 따라 치세요.<br><span class="key">Space</span> 재생 · <span class="key">F</span> 전체화면</div>
+        <div class="small">박자가 꼭 맞지 않아도 괜찮아요.<br>화면에 내려오는 동그라미 장구 북면을 보고 자유롭게 따라 치세요.<br><span class="key">Space</span> 재생 · <span class="key">F</span> 전체화면 · <span class="key">H</span> 화면만 보기</div>
       </div>
     </div>
     <div class="overlay" id="countdown"><div class="ready">준비</div><div class="num" id="cdNum">4</div></div>
@@ -336,6 +353,7 @@
       <button class="btn toggle on" id="metroBtn" data-on="true" aria-pressed="true" title="박자 메트로놈 (M)">⏱️ <span class="t" id="metroLabel">박자 ON</span></button>
       <button class="btn toggle on" id="soundBtn" data-on="true" aria-pressed="true" title="장구 가이드 소리 (S)">🔊 <span class="t" id="soundLabel">장구 소리 ON</span></button>
       <button class="btn" id="fsBtn" title="전체화면 (F)">⛶ <span class="t">전체화면</span></button>
+      <button class="btn" id="focusBtn" title="화면만 보기 — 조작 버튼 숨기기 (H)" aria-pressed="false">👁️ <span class="t">화면만 보기</span></button>
     </div>
     <div class="seekrow">
       <span class="time" id="curTime">0:00</span>
@@ -349,6 +367,7 @@
     </div>
   </footer>
 </div>
+<div class="focustoast" id="focusToast" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -417,6 +436,7 @@
   const beatdots = Array.prototype.slice.call(document.querySelectorAll('#beatdots i'));
   const hintEl = $('hint'), countdownEl = $('countdown'), cdNum = $('cdNum'), endCard = $('endCard');
   const handLeft = $('handLeft'), handRight = $('handRight');
+  const focusBtn = $('focusBtn'), focusToastEl = $('focusToast');
 
   /* ===================== settings ===================== */
   const KEY = 'janggu.rhythm.v1';
@@ -429,6 +449,8 @@
   function save(){
     try { localStorage.setItem(KEY, JSON.stringify({ bpm:bpm, soundOn:soundOn, metroOn:metroOn })); } catch(e){}
   }
+  let focusMode = false;   // 화면만 보기: 조작 바를 숨기고 레인을 화면 가득
+  let focusToastTimer = 0, lastFocusPeek = 0;
 
   /* ===================== audio ===================== */
   const A = { ctx:null, master:null, comp:null, noise:null, analyser:null, buf:null };
@@ -904,7 +926,7 @@
     const bar = Math.min(TOTAL_BARS, Math.floor(Math.max(0,b)/BPB) + 1);
     chipBar.innerHTML = '<b>' + bar + '</b>/' + TOTAL_BARS + ' 마디';
     stageName.textContent = sectionOfBar(bar);
-    barInfo.textContent = '4/4 · ' + bpm + ' BPM';
+    barInfo.textContent = focusMode ? (bar + '/' + TOTAL_BARS + ' 마디 · ' + bpm + ' BPM') : ('4/4 · ' + bpm + ' BPM');
     bpmVal.innerHTML = bpm + ' BPM <span>· ' + fmt(dur) + '</span>';
     bpmSlider.value = String(bpm);
     bpmSlider.style.setProperty('--p', ((bpm - MIN_BPM)/(MAX_BPM - MIN_BPM)*100).toFixed(2) + '%');
@@ -966,6 +988,45 @@
     requestAnimationFrame(frame);
   }
 
+  /* ===================== 화면만 보기 (focus) ===================== */
+  function focusToast(html, ms){
+    focusToastEl.innerHTML = html;
+    focusToastEl.classList.add('show');
+    clearTimeout(focusToastTimer);
+    focusToastTimer = setTimeout(function(){ focusToastEl.classList.remove('show'); }, ms || 2600);
+  }
+
+  function setFocusMode(on){
+    on = !!on;
+    if(on === focusMode) return;
+    focusMode = on;
+    document.body.classList.toggle('focus', on);
+    focusBtn.setAttribute('aria-pressed', String(on));
+    if(on){
+      lastFocusPeek = performance.now();
+      focusToast('화면을 클릭하거나 <b>H</b> 키를 누르면 조작 버튼이 다시 나와요', 2800);
+    } else {
+      clearTimeout(focusToastTimer);
+      focusToastEl.classList.remove('show');
+    }
+    if(on && document.activeElement && focusBtn.contains(document.activeElement)) document.activeElement.blur();
+    requestAnimationFrame(function(){ resize(); syncUI(); });
+  }
+
+  // 화면 아무 곳이나 클릭·터치하면 조작 바 복귀
+  document.addEventListener('pointerdown', function(){
+    if(focusMode) setFocusMode(false);
+  }, true);
+  // 마우스를 움직이면 은은한 복귀 힌트만 잠깐 (평소에는 아무 버튼도 보이지 않음)
+  document.addEventListener('pointermove', function(){
+    if(!focusMode) return;
+    const now = performance.now();
+    if(now - lastFocusPeek < 8000) return;
+    lastFocusPeek = now;
+    focusToast('클릭하거나 <b>H</b> 키 → 조작 버튼', 1800);
+  });
+  focusBtn.addEventListener('click', function(){ setFocusMode(true); });
+
   /* ===================== controls ===================== */
   playBtn.addEventListener('click', togglePlay);
   restartBtn.addEventListener('click', restart);
@@ -1007,9 +1068,16 @@
   document.addEventListener('keydown', function(e){
     const tag = ((e.target && e.target.tagName) || '').toLowerCase();
     if(tag === 'input' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ')) return;
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    if(e.key === 'Escape'){
+      // 전체화면 중이면 브라우저가 먼저 전체화면을 벗어나므로 그때는 건드리지 않는다
+      if(focusMode && !document.fullscreenElement && !document.webkitFullscreenElement) setFocusMode(false);
+      return;
+    }
     if(e.key === ' ' || e.code === 'Space'){ e.preventDefault(); togglePlay(); return; }
     const k = e.key.toLowerCase();
-    if(k === 'r'){ restart(); }
+    if(k === 'h'){ setFocusMode(!focusMode); }
+    else if(k === 'r'){ restart(); }
     else if(k === 'f'){ toggleFullscreen(); }
     else if(k === 'm'){ metroOn = !metroOn; save(); syncUI(); }
     else if(k === 's'){ soundOn = !soundOn; save(); syncUI(); }
@@ -1031,6 +1099,7 @@
         phase: phase, bpm: bpm, beat: b, songTime: songSeconds(b), duration: totalSeconds(),
         totalBeats: TOTAL_BEATS, bars: TOTAL_BARS, notes: notes.length,
         soundOn: soundOn, metroOn: metroOn, noteScheduled: noteScheduled,
+        focus: focusMode,
         playing: phase === 'playing', ids: noteEls.size
       };
     },
@@ -1054,6 +1123,8 @@
       };
     },
     setBpm: function(v){ setBpm(v); },
+    focus: function(){ return focusMode; },
+    setFocus: setFocusMode,
     play: togglePlay,
     pause: pause,
     rms: audioRms,
