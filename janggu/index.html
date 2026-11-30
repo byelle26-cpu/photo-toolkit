@@ -113,9 +113,9 @@
   .overlay{
     position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
     background:rgba(8,8,9,.55); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
-    opacity:0; pointer-events:none; transition:opacity .18s ease; text-align:center; padding:18px;
+    opacity:0; visibility:hidden; pointer-events:none; transition:opacity .18s ease, visibility 0s linear .18s; text-align:center; padding:18px;
   }
-  .overlay.show{opacity:1; pointer-events:auto}
+  .overlay.show{opacity:1; visibility:visible; pointer-events:auto; transition:opacity .18s ease, visibility 0s linear 0s}
   #hint{background:rgba(8,8,9,.42); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px)}
   .hintcard{
     background:rgba(10,10,12,.92); border:1px solid rgba(255,255,255,.1); border-radius:16px;
