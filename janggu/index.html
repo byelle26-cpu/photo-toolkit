@@ -65,41 +65,52 @@
   .notes{z-index:1} .fx{z-index:3}
   .fade{position:absolute; left:0; right:0; top:0; height:12%; z-index:2; pointer-events:none;
     background:linear-gradient(180deg,#0B0B0C 0%, rgba(11,11,12,.85) 30%, rgba(11,11,12,0) 100%)}
-  /* notes */
-  .note{position:absolute; left:0; top:0; width:100%; height:var(--nh,28px); will-change:transform,opacity}
-  .pill{
-    position:absolute; top:0; height:var(--nh,28px); border-radius:999px;
-    display:flex; align-items:center;
-    background:linear-gradient(180deg,var(--c-hi) 0%, var(--c) 52%, var(--c-lo) 100%);
-    box-shadow:0 8px 18px -10px rgba(0,0,0,.9), 0 0 20px -6px var(--glow);
-    overflow:hidden;
+  /* notes — 동그라미 장구 북면 */
+  .note{position:absolute; left:0; top:0; width:100%; height:var(--nd,40px); will-change:transform,opacity}
+  .drum{
+    --c-hi:#FFD66B; --c:#F5B731; --c-lo:#D0911A;
+    --rim-hi:#D99B41; --rim:#A2661B; --rim-lo:#67390A;
+    --ink-on:#2E1B02; --glow:rgba(245,183,49,.5);
+    position:absolute; top:0; width:var(--nd,40px); height:var(--nd,40px); border-radius:50%;
+    background:radial-gradient(circle at 50% 20%, var(--rim-hi) 0%, var(--rim) 58%, var(--rim-lo) 100%);
+    box-shadow:0 7px 16px -8px rgba(0,0,0,.9), 0 0 22px -7px var(--glow);
+    display:flex; align-items:center; justify-content:center;
   }
-  .pill.k{--c-hi:#FFD66B; --c:#F5B731; --c-lo:#D09114; --glow:rgba(245,183,49,.55); left:var(--lx); width:var(--lw)}
-  .pill.d{--c-hi:#85ECE2; --c:#4FD1C5; --c-lo:#2C9E93; --glow:rgba(79,209,197,.5); left:var(--rx); width:var(--rw)}
-  .pill::after{
-    content:''; position:absolute; left:5px; right:5px; top:3px; height:34%; border-radius:999px;
-    background:linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.04));
+  .drum::before{
+    content:''; position:absolute; inset:calc(var(--nd,40px)*0.115); border-radius:50%;
+    background:radial-gradient(circle at 46% 26%, var(--c-hi) 0%, var(--c) 52%, var(--c-lo) 100%);
+    box-shadow:inset 0 0 0 max(1px, calc(var(--nd,40px)*0.022)) rgba(255,255,255,.22),
+               inset 0 calc(var(--nd,40px)*0.10) calc(var(--nd,40px)*0.16) rgba(0,0,0,.16);
   }
-  .pill .ico{width:calc(var(--nh,28px)*0.56); height:calc(var(--nh,28px)*0.74); margin-left:calc(var(--nh,28px)*0.26); flex:none; color:#191307; opacity:.95; position:relative}
-  .pill .lbl{
-    flex:1 1 auto; text-align:center; font-size:var(--fs,16px); font-weight:900; color:#191307;
-    line-height:1; letter-spacing:-.03em; padding-right:calc(var(--nh,28px)*0.30); position:relative;
+  .drum .t{
+    position:relative; z-index:1; font-size:calc(var(--nd,40px)*0.40); font-weight:900; line-height:1;
+    letter-spacing:-.04em; color:var(--ink-on); text-shadow:0 1px 0 rgba(255,255,255,.22);
   }
-  .note.D .bridge{
-    position:absolute; left:var(--bx); width:var(--bw); top:calc(var(--nh,28px)*0.30); height:calc(var(--nh,28px)*0.40);
-    border-radius:999px; background:linear-gradient(90deg, rgba(245,183,49,.92), rgba(79,209,197,.92));
-    box-shadow:0 0 16px -4px rgba(245,183,49,.35);
+  .drum.k{left:calc(var(--lkx,50px) - var(--nd,40px) * 0.5)}
+  .drum.d{
+    left:calc(var(--rkx,150px) - var(--nd,40px) * 0.5);
+    --c-hi:#8DF0E6; --c:#4FD1C5; --c-lo:#2C9E93;
+    --rim-hi:#63D3C8; --rim:#237A71; --rim-lo:#0F4A45;
+    --ink-on:#04261F; --glow:rgba(79,209,197,.45);
+  }
+  .note.D .link{
+    position:absolute; top:50%; transform:translateY(-50%); z-index:0;
+    left:var(--lkx,50px); width:calc(var(--rkx,150px) - var(--lkx,50px));
+    height:calc(var(--nd,40px)*0.17); border-radius:999px;
+    background:linear-gradient(90deg, rgba(245,183,49,.95), rgba(79,209,197,.95));
+    box-shadow:0 0 16px -4px rgba(245,183,49,.45);
   }
   .note.D .badge{
-    position:absolute; left:var(--bcx); top:50%; transform:translate(-50%,-50%);
-    width:calc(var(--nh,28px)*1.12); height:calc(var(--nh,28px)*1.12); border-radius:50%;
-    background:linear-gradient(100deg, var(--gold), var(--mint)); padding:2px; z-index:2;
-    box-shadow:0 2px 10px rgba(0,0,0,.55);
+    position:absolute; top:50%; left:calc((var(--lkx,50px) + var(--rkx,150px)) / 2); transform:translate(-50%,-50%);
+    width:calc(var(--nd,40px)*0.86); height:calc(var(--nd,40px)*0.86); border-radius:50%;
+    padding:calc(var(--nd,40px)*0.08); z-index:2;
+    background:linear-gradient(100deg, var(--gold), var(--mint));
+    box-shadow:0 3px 12px rgba(0,0,0,.6), 0 0 20px -6px rgba(244,239,230,.35);
   }
   .note.D .badge span{
     display:flex; align-items:center; justify-content:center; width:100%; height:100%;
-    border-radius:50%; background:#0B0B0C; color:var(--ink);
-    font-size:calc(var(--nh,28px)*0.56); font-weight:900; line-height:1;
+    border-radius:50%; background:radial-gradient(circle at 50% 24%, #23232B 0%, #0B0B0C 76%);
+    color:var(--ink); font-size:calc(var(--nd,40px)*0.42); font-weight:900; line-height:1;
   }
   /* hit rings */
   .ring{
@@ -149,13 +160,12 @@
     transform-origin:50% 88%;
   }
   .hand.right{color:var(--mint)}
-  .hand svg{height:clamp(40px,8.6vh,70px); width:auto; display:block; filter:drop-shadow(0 8px 16px rgba(245,183,49,.18))}
-  .hand.right svg{filter:drop-shadow(0 8px 16px rgba(79,209,197,.18))}
-  .hand .band{fill:var(--gold-lo)}
-  .hand.right .band{fill:var(--mint-lo)}
+  .hand svg{height:clamp(48px,9.4vh,76px); width:auto; display:block; filter:drop-shadow(0 8px 16px rgba(245,183,49,.22))}
+  .hand.right svg{filter:drop-shadow(0 8px 16px rgba(79,209,197,.22))}
   .hand .lbl{font-size:11px; font-weight:900; letter-spacing:.14em; color:var(--muted2); display:flex; align-items:baseline; gap:5px}
   .hand .lbl b{font-size:14px; letter-spacing:0; color:currentColor}
-  .hand:active svg{filter:brightness(1.12) drop-shadow(0 6px 14px rgba(245,183,49,.4))}
+  .hand:active svg{filter:brightness(1.1) drop-shadow(0 6px 16px rgba(245,183,49,.45))}
+  .hand.right:active svg{filter:brightness(1.1) drop-shadow(0 6px 16px rgba(79,209,197,.42))}
   /* controls */
   .controls{
     background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)) , var(--panel);
@@ -232,29 +242,6 @@
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
-  <symbol id="i-fist" viewBox="0 0 120 158">
-    <g fill="currentColor">
-      <rect x="30" y="44" width="16" height="26" rx="8"/>
-      <rect x="49" y="39" width="16" height="28" rx="8"/>
-      <rect x="68" y="42" width="16" height="26" rx="8"/>
-      <rect x="86" y="52" width="11" height="20" rx="5.5"/>
-      <rect x="26" y="56" width="71" height="50" rx="18"/>
-      <rect x="27" y="78" width="46" height="17" rx="8.5"/>
-    </g>
-  </symbol>
-  <symbol id="i-palm" viewBox="0 0 120 158">
-    <g fill="currentColor">
-      <rect x="31" y="30" width="12" height="44" rx="6"/>
-      <rect x="46" y="18" width="12" height="56" rx="6"/>
-      <rect x="61" y="22" width="12" height="52" rx="6"/>
-      <rect x="76" y="32" width="12" height="42" rx="6"/>
-      <rect x="17" y="60" width="13" height="42" rx="6.5" transform="rotate(-24 23.5 81)"/>
-      <rect x="28" y="56" width="62" height="54" rx="17"/>
-    </g>
-  </symbol>
-</svg>
-
 <div id="app">
   <header class="topbar">
     <div class="brand">
@@ -285,7 +272,7 @@
     <div class="overlay" id="hint">
       <div class="hintcard">
         <div class="big">왼손 <span style="color:var(--gold)">쿵</span> · 오른손 <span style="color:var(--mint)">덕</span> · 양손 <span style="color:var(--ink)">덩</span></div>
-        <div class="small">박자가 꼭 맞지 않아도 괜찮아요.<br>화면에 내려오는 손을 보고 자유롭게 따라 치세요.<br><span class="key">Space</span> 재생 · <span class="key">F</span> 전체화면</div>
+        <div class="small">박자가 꼭 맞지 않아도 괜찮아요.<br>화면에 내려오는 동그라미 장구 북면을 보고 자유롭게 따라 치세요.<br><span class="key">Space</span> 재생 · <span class="key">F</span> 전체화면</div>
       </div>
     </div>
     <div class="overlay" id="countdown"><div class="ready">준비</div><div class="num" id="cdNum">4</div></div>
@@ -298,31 +285,45 @@
   </div>
 
   <div class="hands">
-    <button class="hand left" id="handLeft" aria-label="왼손 쿵 소리 내기" title="왼손 쿵">
-      <svg viewBox="0 0 120 158" aria-hidden="true">
-        <g fill="currentColor">
-          <rect x="30" y="44" width="16" height="26" rx="8"/>
-          <rect x="49" y="39" width="16" height="28" rx="8"/>
-          <rect x="68" y="42" width="16" height="26" rx="8"/>
-          <rect x="86" y="52" width="11" height="20" rx="5.5"/>
-          <rect x="26" y="56" width="71" height="50" rx="18"/>
-          <rect x="27" y="78" width="46" height="17" rx="8.5"/>
-        </g>
-        <rect class="band" x="37" y="103" width="50" height="35" rx="10"/>
+    <button class="hand left" id="handLeft" aria-label="왼손 쿵 소리 내기" title="왼손 쿵 (장구 궁편)">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="jgGongRim" cx="50%" cy="18%" r="92%">
+            <stop offset="0" stop-color="#C79049"/><stop offset="55%" stop-color="#96601F"/><stop offset="100%" stop-color="#5E350B"/>
+          </radialGradient>
+          <radialGradient id="jgGongFace" cx="42%" cy="24%" r="86%">
+            <stop offset="0" stop-color="#FFE08C"/><stop offset="52%" stop-color="#F5B731"/><stop offset="100%" stop-color="#C98B12"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="url(#jgGongRim)"/>
+        <circle cx="60" cy="60" r="58" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/>
+        <circle cx="60" cy="60" r="51.5" fill="none" stroke="#7A4A12" stroke-width="2.6" stroke-dasharray="2.4 6.6" stroke-linecap="round" opacity=".8"/>
+        <circle cx="60" cy="60" r="45" fill="url(#jgGongFace)"/>
+        <circle cx="60" cy="60" r="45" fill="none" stroke="rgba(0,0,0,.30)" stroke-width="1.8"/>
+        <ellipse cx="48" cy="36" rx="18" ry="10" fill="rgba(255,255,255,.20)"/>
+        <text x="60" y="61" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="900" fill="#33200A">쿵</text>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#6B3D0F" stroke-width="8" stroke-dasharray="17 322" stroke-linecap="round" transform="rotate(-99 60 60)" opacity=".95"/>
       </svg>
       <span class="lbl">LEFT <b>쿵</b></span>
     </button>
-    <button class="hand right" id="handRight" aria-label="오른손 덕 소리 내기" title="오른손 덕">
-      <svg viewBox="0 0 120 158" aria-hidden="true">
-        <g fill="currentColor">
-          <rect x="31" y="30" width="12" height="44" rx="6"/>
-          <rect x="46" y="18" width="12" height="56" rx="6"/>
-          <rect x="61" y="22" width="12" height="52" rx="6"/>
-          <rect x="76" y="32" width="12" height="42" rx="6"/>
-          <rect x="17" y="60" width="13" height="42" rx="6.5" transform="rotate(-24 23.5 81)"/>
-          <rect x="28" y="56" width="62" height="54" rx="17"/>
-        </g>
-        <rect class="band" x="37" y="103" width="50" height="35" rx="10"/>
+    <button class="hand right" id="handRight" aria-label="오른손 덕 소리 내기" title="오른손 덕 (장구 채편)">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="jgChaeRim" cx="50%" cy="18%" r="92%">
+            <stop offset="0" stop-color="#5FC6BB"/><stop offset="55%" stop-color="#2A7E75"/><stop offset="100%" stop-color="#114A44"/>
+          </radialGradient>
+          <radialGradient id="jgChaeFace" cx="42%" cy="24%" r="86%">
+            <stop offset="0" stop-color="#9CF3EA"/><stop offset="52%" stop-color="#4FD1C5"/><stop offset="100%" stop-color="#2B9A8F"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="url(#jgChaeRim)"/>
+        <circle cx="60" cy="60" r="58" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/>
+        <circle cx="60" cy="60" r="51.5" fill="none" stroke="#0F4A44" stroke-width="2.6" stroke-dasharray="2.4 6.6" stroke-linecap="round" opacity=".8"/>
+        <circle cx="60" cy="60" r="45" fill="url(#jgChaeFace)"/>
+        <circle cx="60" cy="60" r="45" fill="none" stroke="rgba(0,0,0,.30)" stroke-width="1.8"/>
+        <ellipse cx="48" cy="36" rx="18" ry="10" fill="rgba(255,255,255,.22)"/>
+        <text x="60" y="61" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="900" fill="#05302A">덕</text>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#0F4A44" stroke-width="8" stroke-dasharray="17 322" stroke-linecap="round" transform="rotate(-99 60 60)" opacity=".95"/>
       </svg>
       <span class="lbl">RIGHT <b>덕</b></span>
     </button>
@@ -683,38 +684,40 @@
 
   /* ===================== geometry ===================== */
   let W = 0, H = 0, DPR = 1;
-  const geom = { pad:8, gutter:24, laneW:100, hitY:300, pxPerBeat:50, noteH:28, lead:6, pillW:150, lx:0, rx:0, fontPx:16 };
+  const geom = { pad:8, gutter:24, laneW:100, offX:0, hitY:300, pxPerBeat:50, d:40, lead:4, lkx:0, rkx:0 };
 
   function layout(){
-    const pad = Math.max(6, Math.min(12, W * 0.014));
-    const gutter = Math.min(38, Math.max(18, W * 0.055));
-    const laneW = Math.max(40, (W - pad*2 - gutter) / 2);
-    const hitY = H - Math.max(24, Math.min(44, H * 0.075));
-    // shorter playfields get fewer visible beats so notes never overlap
-    const lead = Math.round(clamp(H / 95, H < 240 ? 3 : 4, 6));
-    const pxPerBeat = Math.max(16, (hitY - 14) / lead);
-    const noteH = clamp(pxPerBeat * 0.42, 11, 28);
-    const pillW = Math.min(laneW * 0.86, 250, Math.max(110, noteH * 9));
-    const lx = pad + (laneW - pillW) / 2;
-    const rx = pad + laneW + gutter + (laneW - pillW) / 2;
+    const pad = clamp(W * 0.014, 6, 12);
+    const gutter = clamp(W * 0.055, 18, 40);
+    const laneMax = Math.max(40, (W - pad*2 - gutter) / 2);
+    const hitY = H - clamp(H * 0.085, 26, 46);
 
-    geom.pad = pad; geom.gutter = gutter; geom.laneW = laneW;
-    geom.hitY = hitY; geom.pxPerBeat = pxPerBeat; geom.noteH = noteH; geom.lead = lead;
-    geom.pillW = pillW; geom.lx = lx; geom.rx = rx;
-    geom.fontPx = clamp(noteH * 0.58, 10, 17);
+    // 동그라미 북면: 세로 간격(8분음표 = 0.5박)에 맞춰 지름을 잡고,
+    // 원끼리 겹지지 않도록 4px 여유를 둔다. 화면이 크면 북면도 함께 커진다.
+    const availH = Math.max(48, hitY - 16);
+    const MIN_LEAD = 3, MAX_LEAD = 6;
+    const dCap = Math.min(H * 0.26, laneMax * 0.6, 88);
+    let d = clamp(dCap, 18, 88);
+    const lead = clamp(availH / (d * 2.1), MIN_LEAD, MAX_LEAD);
+    const pxPerBeat = availH / lead;
+    d = clamp(Math.min(d, pxPerBeat * 0.5 - 4), 16, 88);
+
+    // 레인 폭: 북면이 레인 안에서 큼직하게 보이도록 폭을 잡고 가운데 정렬
+    const laneW = Math.min(laneMax, Math.max(110, d * 4.6));
+    const groupW = laneW * 2 + gutter;
+    const offX = Math.max(0, (W - groupW) / 2);
+    const lkx = offX + laneW / 2, rkx = offX + laneW + gutter + laneW / 2;
+
+    geom.pad = pad; geom.gutter = gutter; geom.laneW = laneW; geom.offX = offX;
+    geom.hitY = hitY; geom.pxPerBeat = pxPerBeat; geom.lead = lead; geom.d = d;
+    geom.lkx = lkx; geom.rkx = rkx;
 
     const s = notesLayer.style;
-    s.setProperty('--nh', noteH.toFixed(2) + 'px');
-    s.setProperty('--lw', pillW.toFixed(2) + 'px');
-    s.setProperty('--rw', pillW.toFixed(2) + 'px');
-    s.setProperty('--lx', lx.toFixed(2) + 'px');
-    s.setProperty('--rx', rx.toFixed(2) + 'px');
-    s.setProperty('--fs', geom.fontPx.toFixed(2) + 'px');
-    s.setProperty('--bx', (lx + pillW - 6).toFixed(2) + 'px');
-    s.setProperty('--bw', Math.max(8, rx - (lx + pillW - 6) + 6).toFixed(2) + 'px');
-    s.setProperty('--bcx', ((lx + pillW + rx) / 2).toFixed(2) + 'px');
+    s.setProperty('--nd', d.toFixed(2) + 'px');
+    s.setProperty('--lkx', lkx.toFixed(2) + 'px');
+    s.setProperty('--rkx', rkx.toFixed(2) + 'px');
   }
-  function laneX(side){ return side === 'L' ? geom.pad : geom.pad + geom.laneW + geom.gutter; }
+  function laneX(side){ return geom.offX + (side === 'L' ? 0 : geom.laneW + geom.gutter); }
   function laneCX(side){ return laneX(side) + geom.laneW/2; }
 
   function resize(){
@@ -806,24 +809,20 @@
   /* ===================== DOM notes ===================== */
   const noteEls = new Map();
 
-  function pillHTML(side){
-    const isK = side === 'k';
-    return '<div class="pill ' + side + '">' +
-      '<svg class="ico" aria-hidden="true"><use href="#i-' + (isK ? 'fist' : 'palm') + '"/></svg>' +
-      '<span class="lbl">' + (isK ? '쿵' : '덕') + '</span>' +
-      '</div>';
+  function drumHTML(side){
+    return '<div class="drum ' + side + '"><span class="t">' + (side === 'k' ? '쿵' : '덕') + '</span></div>';
   }
   function makeNoteEl(kind){
     const el = document.createElement('div');
     if(kind === 'D'){
       el.className = 'note D';
-      el.innerHTML = '<div class="bridge"></div><div class="badge"><span>덩</span></div>' + pillHTML('k') + pillHTML('d');
+      el.innerHTML = '<div class="link"></div>' + drumHTML('k') + drumHTML('d') + '<div class="badge"><span>덩</span></div>';
     } else if(kind === 'k'){
       el.className = 'note k';
-      el.innerHTML = pillHTML('k');
+      el.innerHTML = drumHTML('k');
     } else {
       el.className = 'note d';
-      el.innerHTML = pillHTML('d');
+      el.innerHTML = drumHTML('d');
     }
     return el;
   }
@@ -834,7 +833,7 @@
     noteEls.forEach(function(el, i){
       if(i < a || i >= b){ el.remove(); noteEls.delete(i); }
     });
-    const halfH = geom.noteH / 2;
+    const halfH = geom.d / 2;
     for(let i=a;i<b;i++){
       const n = notes[i];
       const y = geom.hitY - (n.beat - beat) * geom.pxPerBeat;
@@ -844,7 +843,7 @@
         notesLayer.appendChild(el);
         noteEls.set(i, el);
       }
-      const alpha = y > geom.hitY ? Math.max(0, 1 - (y - geom.hitY) / (geom.noteH * 1.4)) : 1;
+      const alpha = y > geom.hitY ? Math.max(0, 1 - (y - geom.hitY) / (geom.d * 1.4)) : 1;
       el.style.transform = 'translate3d(0,' + (y - halfH).toFixed(2) + 'px,0)';
       el.style.opacity = alpha >= 0.99 ? '' : alpha.toFixed(2);
     }
@@ -855,7 +854,7 @@
   function ring(side){
     const d = document.createElement('div');
     d.className = 'ring ' + (side === 'L' ? 'left' : 'right');
-    d.style.setProperty('--r', Math.round(geom.laneW * 0.62) + 'px');
+    d.style.setProperty('--r', Math.round(Math.max(56, Math.min(geom.laneW * 0.62, geom.d * 2.8))) + 'px');
     d.style.left = laneCX(side).toFixed(1) + 'px';
     d.style.top = geom.hitY.toFixed(1) + 'px';
     fxLayer.appendChild(d);
@@ -1046,6 +1045,13 @@
       return out;
     },
     seekBeat: function(b){ seekTo(b); },
+    geom: function(){
+      return {
+        d: geom.d, lead: geom.lead, laneW: geom.laneW, gutter: geom.gutter,
+        lkx: geom.lkx, rkx: geom.rkx, hitY: geom.hitY, pxPerBeat: geom.pxPerBeat,
+        pad: geom.pad, w: W, h: H
+      };
+    },
     setBpm: function(v){ setBpm(v); },
     play: togglePlay,
     pause: pause,
