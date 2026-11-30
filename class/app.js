@@ -231,6 +231,28 @@
     card.dataset.category = m.category || "";
     card.dataset.search = [m.name, m.desc, m.category, m.format].join(" ").toLowerCase();
 
+    /* 웹앱 바로가기 카드 — 파일 대신 사이트를 새 탭으로 연다 */
+    if (m.href) {
+      card.dataset.kind = "link";
+      card.innerHTML =
+        '<div class="card-icon emoji" aria-hidden="true">' + esc(m.icon || "🔗") + "</div>" +
+        '<div class="card-main">' +
+          '<div class="card-head">' +
+            '<h2 class="card-title">' + esc(m.name) + "</h2>" +
+            '<span class="tag">' + esc(m.category) + "</span>" +
+          "</div>" +
+          '<p class="card-meta"><span>' + esc(m.format) + "</span>" +
+            '<i class="dot-sep" aria-hidden="true"></i><span>웹에서 바로 열기</span></p>' +
+          '<p class="card-desc">' + esc(m.desc) + "</p>" +
+          '<div class="dl-area">' +
+            '<a class="open-btn" href="' + esc(m.href) + '" target="_blank" rel="noopener noreferrer">' +
+              '열기 <span class="open-arrow" aria-hidden="true">↗</span></a>' +
+            '<span class="open-hint">설치 없이 브라우저에서 바로 실행됩니다</span>' +
+          "</div>" +
+        "</div>";
+      return card;
+    }
+
     card.innerHTML =
       '<div class="card-icon" data-format="' + esc(m.format) + '" aria-hidden="true">' +
         esc(formatIcon(m.format)) +

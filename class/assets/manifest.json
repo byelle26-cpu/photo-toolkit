@@ -47,6 +47,16 @@
         }
       ],
       "added": "2026-11-30"
+    },
+    {
+      "id": "janggu",
+      "name": "장구 리듬 (5분 4/4박자)",
+      "format": "웹앱",
+      "category": "국악 수업",
+      "desc": "4/4박자 · 쿵/덕/덩 수업·공연용",
+      "icon": "🥁",
+      "href": "https://byelle26-cpu.github.io/photo-toolkit/janggu/",
+      "added": "2026-11-30"
     }
   ]
 }
