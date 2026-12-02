@@ -69,6 +69,51 @@
       "added": "2026-12-02"
     },
     {
+      "id": "gukak_30",
+      "name": "국악기 소개 (30장).pptx",
+      "format": "PPT",
+      "category": "국악 수업",
+      "desc": "초등 국악기 수업 자료 · 30장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 53284637,
+      "sizeLabel": "50.8 MB",
+      "sha256": "7202b2cca5cb8f86f08f3c99fac3dcf3df3c3071af09e5fd06c7a508dc2cd33a",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/gukak_30/part_00.enc",
+          "plain": 33554432,
+          "enc": 33554460
+        },
+        {
+          "file": "assets/gukak_30/part_01.enc",
+          "plain": 19730205,
+          "enc": 19730233
+        }
+      ],
+      "added": "2026-12-02"
+    },
+    {
+      "id": "minyo",
+      "name": "민요.pptx",
+      "format": "PPT",
+      "category": "국악 수업",
+      "desc": "민요 수업 자료 · 12장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 6297352,
+      "sizeLabel": "6.0 MB",
+      "sha256": "3e1284c0961ba22e07e2e4b9541aa8deacb338d7e2c2593f9c975fc1c8c7440f",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/minyo/part_00.enc",
+          "plain": 6297352,
+          "enc": 6297380
+        }
+      ],
+      "added": "2026-12-02"
+    },
+    {
       "id": "janggu",
       "name": "장구 리듬 (5분 4/4박자)",
       "format": "웹앱",
