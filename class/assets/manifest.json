@@ -10,7 +10,7 @@
       "salt": "5f2a8e045574a8547544029d70d8a2cf"
     },
     "verify": "assets/verify.enc",
-    "updated": "2026-11-30"
+    "updated": "2026-12-02"
   },
   "materials": [
     {
@@ -47,6 +47,26 @@
         }
       ],
       "added": "2026-11-30"
+    },
+    {
+      "id": "pansori",
+      "name": "판소리 5바탕.pptx",
+      "format": "PPT",
+      "category": "국악 수업",
+      "desc": "판소리 다섯 바탕 수업 자료 · 31장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 14942030,
+      "sizeLabel": "14.2 MB",
+      "sha256": "77409668b0a6b8cce57ae28508e3fa24798c6bf1e4d2e123b99eb8e0968c0e4c",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/pansori/part_00.enc",
+          "plain": 14942030,
+          "enc": 14942058
+        }
+      ],
+      "added": "2026-12-02"
     },
     {
       "id": "janggu",
