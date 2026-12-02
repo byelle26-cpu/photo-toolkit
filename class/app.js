@@ -11,7 +11,7 @@
     key: null,
     pin: "",
     verifying: false,
-    filters: { q: "", format: "전체", category: "전체" },
+    filters: { q: "", category: "전체" },
     downloads: Object.create(null)
   };
 
@@ -25,7 +25,7 @@
   var lockScreen = $("lockScreen"), drive = $("drive");
   var dots = $("dots"), keypad = $("keypad"), lockMsg = $("lockMsg");
   var listEl = $("list"), emptyEl = $("empty"), countEl = $("count");
-  var formatChips = $("formatChips"), categoryChips = $("categoryChips");
+  var categoryChips = $("purposeTabs");
   var searchEl = $("q"), toastEl = $("toast");
   var cards = [];
 
@@ -207,15 +207,14 @@
 
   function renderChips() {
     var mats = S.manifest.materials || [];
-    var formats = ["전체"].concat(unique(mats.map(function (m) { return m.format; })));
-    buildChips(formatChips, formats, S.filters.format, function (v) {
-      S.filters.format = v;
-      applyFilter();
-    });
+    var present = unique(mats.reduce(function (acc, m) {
+      return acc.concat(m.categories || []);
+    }, []));
+    var order = (S.manifest.site && S.manifest.site.tabs) || ["수업자료", "공연자료"];
+    var cats = ["전체"].concat(unique(order.concat(present)));
 
-    var cats = ["전체"].concat(unique(mats.map(function (m) { return m.category; })));
-    categoryChips.hidden = cats.length <= 2;
-    if (cats.length > 2) {
+    categoryChips.hidden = cats.length <= 1;
+    if (cats.length > 1) {
       buildChips(categoryChips, cats, S.filters.category, function (v) {
         S.filters.category = v;
         applyFilter();
@@ -223,13 +222,20 @@
     }
   }
 
+  function tagsHtml(m) {
+    return (m.categories || []).map(function (c) {
+      return '<span class="tag' + (c === "공연자료" ? " perf" : "") + '">' + esc(c) + "</span>";
+    }).join("");
+  }
+
   function buildCard(m) {
     var card = document.createElement("article");
     card.className = "card";
     card.dataset.id = m.id;
     card.dataset.format = m.format || "";
-    card.dataset.category = m.category || "";
-    card.dataset.search = [m.name, m.desc, m.category, m.format].join(" ").toLowerCase();
+    card.dataset.categories = (m.categories || []).join("|");
+    card.dataset.search = [m.name, m.desc, (m.categories || []).join(" "), m.format]
+      .join(" ").toLowerCase();
 
     /* 웹앱 바로가기 카드 — 파일 대신 사이트를 새 탭으로 연다 */
     if (m.href) {
@@ -239,7 +245,7 @@
         '<div class="card-main">' +
           '<div class="card-head">' +
             '<h2 class="card-title">' + esc(m.name) + "</h2>" +
-            '<span class="tag">' + esc(m.category) + "</span>" +
+            tagsHtml(m) +
           "</div>" +
           '<p class="card-meta"><span>' + esc(m.format) + "</span>" +
             '<i class="dot-sep" aria-hidden="true"></i><span>웹에서 바로 열기</span></p>' +
@@ -260,7 +266,7 @@
       '<div class="card-main">' +
         '<div class="card-head">' +
           '<h2 class="card-title">' + esc(m.name) + "</h2>" +
-          '<span class="tag">' + esc(m.category) + "</span>" +
+          tagsHtml(m) +
         "</div>" +
         '<p class="card-meta"><span>' + esc(m.format) + "</span>" +
           '<i class="dot-sep" aria-hidden="true"></i><span>' + esc(m.sizeLabel) + "</span></p>" +
@@ -304,23 +310,25 @@
 
   function applyFilter() {
     var q = S.filters.q.trim().toLowerCase();
-    var shown = 0;
+    var total = 0, shown = 0;
     cards.forEach(function (card) {
-      var ok =
-        (!q || card.dataset.search.indexOf(q) !== -1) &&
-        (S.filters.format === "전체" || card.dataset.format === S.filters.format) &&
-        (S.filters.category === "전체" || card.dataset.category === S.filters.category);
+      var cats = (card.dataset.categories || "").split("|");
+      var inTab = S.filters.category === "전체" || cats.indexOf(S.filters.category) !== -1;
+      var matches = !q || card.dataset.search.indexOf(q) !== -1;
+      if (inTab) total++;
+      var ok = inTab && matches;
       card.hidden = !ok;
       if (ok) shown++;
     });
     emptyEl.hidden = shown !== 0;
-    countEl.textContent = shown === cards.length
-      ? "자료 " + cards.length + "개"
-      : cards.length + "개 중 " + shown + "개 표시";
+    var label = S.filters.category === "전체" ? "자료" : S.filters.category;
+    countEl.textContent = shown === total
+      ? label + " " + total + "개"
+      : label + " " + total + "개 중 " + shown + "개 표시";
   }
 
   function resetFilters() {
-    S.filters = { q: "", format: "전체", category: "전체" };
+    S.filters = { q: "", category: "전체" };
     searchEl.value = "";
     renderChips();
     applyFilter();

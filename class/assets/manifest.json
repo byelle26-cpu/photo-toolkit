@@ -10,6 +10,10 @@
       "salt": "5f2a8e045574a8547544029d70d8a2cf"
     },
     "verify": "assets/verify.enc",
+    "tabs": [
+      "수업자료",
+      "공연자료"
+    ],
     "updated": "2026-12-02"
   },
   "materials": [
@@ -17,7 +21,9 @@
       "id": "gukak",
       "name": "국악기 소개.pptx",
       "format": "PPT",
-      "category": "국악 수업",
+      "categories": [
+        "수업자료"
+      ],
       "desc": "초등 국악기 수업 · 소리/애니메이션 포함 원본",
       "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       "size": 125642674,
@@ -52,7 +58,9 @@
       "id": "pansori",
       "name": "판소리 5바탕.pptx",
       "format": "PPT",
-      "category": "국악 수업",
+      "categories": [
+        "수업자료"
+      ],
       "desc": "판소리 다섯 바탕 수업 자료 · 31장",
       "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       "size": 14942030,
@@ -72,7 +80,9 @@
       "id": "gukak_30",
       "name": "국악기 소개 (30장).pptx",
       "format": "PPT",
-      "category": "국악 수업",
+      "categories": [
+        "수업자료"
+      ],
       "desc": "초등 국악기 수업 자료 · 30장",
       "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       "size": 53284637,
@@ -97,7 +107,9 @@
       "id": "minyo",
       "name": "민요.pptx",
       "format": "PPT",
-      "category": "국악 수업",
+      "categories": [
+        "수업자료"
+      ],
       "desc": "민요 수업 자료 · 12장",
       "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       "size": 6297352,
@@ -117,7 +129,10 @@
       "id": "janggu",
       "name": "장구 리듬 (5분 4/4박자)",
       "format": "웹앱",
-      "category": "국악 수업",
+      "categories": [
+        "수업자료",
+        "공연자료"
+      ],
       "desc": "4/4박자 · 쿵/덕/덩 수업·공연용",
       "icon": "🥁",
       "href": "https://byelle26-cpu.github.io/photo-toolkit/janggu/",
