@@ -14,7 +14,7 @@
       "수업자료",
       "공연자료"
     ],
-    "updated": "2026-12-02"
+    "updated": "2026-12-07"
   },
   "materials": [
     {
@@ -124,6 +124,28 @@
         }
       ],
       "added": "2026-12-02"
+    },
+    {
+      "id": "yosum",
+      "name": "요술항아리.hwp",
+      "format": "한글",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "요술 항아리 수업 자료 · 한글(HWP) 문서",
+      "mime": "application/x-hwp",
+      "size": 47616,
+      "sizeLabel": "46 KB",
+      "sha256": "204e2e0244476480e8810ad97dfee21b06321f9435f5b33a4f8932ad0d20f905",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/yosum/part_00.enc",
+          "plain": 47616,
+          "enc": 47644
+        }
+      ],
+      "added": "2026-12-07"
     },
     {
       "id": "janggu",
