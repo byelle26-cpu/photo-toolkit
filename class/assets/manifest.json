@@ -14,7 +14,7 @@
       "수업자료",
       "공연자료"
     ],
-    "updated": "2026-12-07"
+    "updated": "2026-12-10"
   },
   "materials": [
     {
@@ -146,6 +146,138 @@
         }
       ],
       "added": "2026-12-07"
+    },
+    {
+      "id": "byeoldalgeori_high",
+      "name": "별달거리 고학년.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "별달거리 고학년 수업 자료 · 13장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 225438,
+      "sizeLabel": "220 KB",
+      "sha256": "7d7066436117fafa7271885fdced577ebc16b6b9ea04a3c40d92dee1638187e6",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/byeoldalgeori_high/part_00.enc",
+          "plain": 225438,
+          "enc": 225466
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "gukak_guide_pdf",
+      "name": "이수현 국악기 지도자료.pdf",
+      "format": "PDF",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "이수현 국악기 지도자료 · PDF 5쪽",
+      "mime": "application/pdf",
+      "size": 752741,
+      "sizeLabel": "735 KB",
+      "sha256": "2c15d816d896ce691f51610c9960a844b9f51d411bf47a2d112cdb64e4dd8191",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/gukak_guide_pdf/part_00.enc",
+          "plain": 752741,
+          "enc": 752769
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "byeoldalgeori_jangdan",
+      "name": "별달거리장단.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "별달거리 장단 수업 자료 · 14장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 13055400,
+      "sizeLabel": "12.5 MB",
+      "sha256": "caafde34c45436483a3ca6715550a750a64fbf6fb6dbb07d3edee716b7067034",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/byeoldalgeori_jangdan/part_00.enc",
+          "plain": 13055400,
+          "enc": 13055428
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "straw_piri",
+      "name": "빨대 피리.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "빨대 피리 수업 자료 · 2장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 43803,
+      "sizeLabel": "43 KB",
+      "sha256": "30fdfe23207ccffe5cd8dccfeffb9b242aacf64441b4a7e0bb6ee8dffe9ff82b",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/straw_piri/part_00.enc",
+          "plain": 43803,
+          "enc": 43831
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "make_quiz",
+      "name": "퀴즈를 만들어 보아요.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "퀴즈 만들기 수업 자료 · 1장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 39415,
+      "sizeLabel": "38 KB",
+      "sha256": "c3cd2c4781f887be9ff3aa582d4f5dcfa4c4e003a45fd5298cff7eda4e9cb75c",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/make_quiz/part_00.enc",
+          "plain": 39415,
+          "enc": 39443
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "meondesori",
+      "name": "먼데소리.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "먼데소리 수업 자료 · 1장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 1946691,
+      "sizeLabel": "1.9 MB",
+      "sha256": "73dcf6adb7939408f954f7e267e2f94847e29d0603c48945f7c235a049680f2a",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/meondesori/part_00.enc",
+          "plain": 1946691,
+          "enc": 1946719
+        }
+      ],
+      "added": "2026-12-10"
     },
     {
       "id": "janggu",
