@@ -14,7 +14,7 @@
       "수업자료",
       "공연자료"
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11"
   },
   "materials": [
     {
@@ -278,6 +278,28 @@
         }
       ],
       "added": "2026-12-10"
+    },
+    {
+      "id": "chaebo_soohyun",
+      "name": "채보-이수현.jpg",
+      "format": "JPG",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "이수현 채보 정간보 · 이미지(JPG)",
+      "mime": "image/jpeg",
+      "size": 278211,
+      "sizeLabel": "272 KB",
+      "sha256": "b8f4a88f292c56b19685fab77b1a3a5fee6ef51f56bfcabb0ae954e6c81f4950",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/chaebo_soohyun/part_00.enc",
+          "plain": 278211,
+          "enc": 278239
+        }
+      ],
+      "added": "2026-12-11"
     },
     {
       "id": "janggu",
