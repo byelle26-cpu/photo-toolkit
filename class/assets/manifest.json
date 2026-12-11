@@ -302,6 +302,28 @@
       "added": "2026-12-11"
     },
     {
+      "id": "danso_1chasi",
+      "name": "단소 1차시.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "단소 1차시 수업 자료 · 9장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 2680233,
+      "sizeLabel": "2.6 MB",
+      "sha256": "6454150fd596e3e3f2c91cac23fb58683b98b6b2c293b556e5b59590dd4fcec7",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/danso_1chasi/part_00.enc",
+          "plain": 2680233,
+          "enc": 2680261
+        }
+      ],
+      "added": "2026-12-11"
+    },
+    {
       "id": "janggu",
       "name": "장구 리듬 (5분 4/4박자)",
       "format": "웹앱",
