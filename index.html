@@ -6027,6 +6027,7 @@
     /* 흑백 스캔 — 그림자 제거 후 적응형 이진화 */
     var gray = new Uint8ClampedArray(n);
     for (i = 0; i < n; i++) gray[i] = lum[i];
+    lum = null;                      // 메모리 절약(큰 사진에서 한 번이라도 줄인다)
     blur5(gray, w, h);
 
     var bmG = blockMap(gray, w, h, 36);
@@ -6038,6 +6039,7 @@
       var v = (gray[i] * f2 - 128) * cF + 128 + bAdd;
       corr[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
     }
+    illumG = null; bmG = null;
 
     var bmC = blockMap(corr, w, h, 44);
     var local = expandMap(bmC, w, h);
