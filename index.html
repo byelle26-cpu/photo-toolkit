@@ -61,6 +61,22 @@
     --pt-bg:#0d1216; --pt-panel:#151c22; --pt-text:#e9eef3; --pt-muted:#96a4b2;
     --pt-line:#243039; --pt-seg:#1a222a; --pt-accent:#2dd4bf; --pt-accent2:#7ef0e0;
   }
+  /* 문서 스캔 탭은 보랏빛 잉크 팔레트 */
+  body[data-tab="scan"]{
+    --pt-bg:#f1f0f7; --pt-panel:#ffffff; --pt-text:#16131f; --pt-muted:#6c667e;
+    --pt-line:#e3e0ee; --pt-seg:#f2f0f9; --pt-accent:#5b46e5; --pt-accent2:#8b6cf0;
+  }
+  @media (prefers-color-scheme: dark){
+    html:not([data-theme="light"]) body[data-tab="scan"]{
+      --pt-bg:#0d0b14; --pt-panel:#16131f; --pt-text:#ece9f6; --pt-muted:#a09aae;
+      --pt-line:#2a2438; --pt-seg:#1c1829; --pt-accent:#a48ffd; --pt-accent2:#c9b8ff;
+    }
+  }
+  html[data-theme="dark"] body[data-tab="scan"]{
+    color-scheme: dark;
+    --pt-bg:#0d0b14; --pt-panel:#16131f; --pt-text:#ece9f6; --pt-muted:#a09aae;
+    --pt-line:#2a2438; --pt-seg:#1c1829; --pt-accent:#a48ffd; --pt-accent2:#c9b8ff;
+  }
 
   html, body{height:100%}
   *,*::before,*::after{box-sizing:border-box}
@@ -98,15 +114,15 @@
   @media (min-width:780px){ .pt-name{display:flex} }
 
   .pt-tabs{
-    flex:1 1 auto;min-width:0;max-width:600px;
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+    flex:1 1 auto;min-width:0;max-width:640px;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
     background:var(--pt-seg);border:1px solid var(--pt-line);
     border-radius:14px;padding:4px;
   }
   body:not([data-tab="exif"]) .pt-tabs{margin-left:auto;margin-right:auto}
   .pt-tab .t-s{display:none}
-  /* 좁은 화면에서는 라벨을 줄여 3개 탭이 한 줄에 다 들어가게 한다 */
-  @media (max-width:539px){
+  /* 좁은 화면에서는 라벨을 줄여 4개 탭이 한 줄에 다 들어가게 한다 */
+  @media (max-width:719px){
     .pt-tab{font-size:12.5px;gap:4px;padding:0 4px}
     .pt-tab .t{display:none}
     .pt-tab .t-s{display:inline}
@@ -126,7 +142,7 @@
     transition:background .15s,color .15s,box-shadow .15s;
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   }
-  .pt-tab .t{overflow:hidden;text-overflow:ellipsis}
+  .pt-tab .t,.pt-tab .t-s{overflow:hidden;text-overflow:ellipsis}
   .pt-tab[aria-selected="true"]{
     background:var(--pt-panel);color:var(--pt-text);
     box-shadow:var(--pt-shadow),0 0 0 1px var(--pt-line) inset;
@@ -161,6 +177,15 @@
     display:block;overflow-y:auto;overflow-x:hidden;
     -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   }
+  /* 탭 4: 문서 스캔 — 안쪽 스크롤 + 하단 실행 바 */
+  .pt-panel.ds-root{
+    display:flex;flex-direction:column;overflow:hidden;min-height:0;
+    background:#f1f0f7;
+  }
+  @media (prefers-color-scheme: dark){
+    html:not([data-theme="light"]) .pt-panel.ds-root{background:#0d0b14}
+  }
+  html[data-theme="dark"] .pt-panel.ds-root{background:#0d0b14}
 
   /* EXIF 탭 → 비율 탭 보내기 버튼 스타일은 앱 CSS 뒤(BRIDGE_CSS)에 있다 */
 
@@ -619,6 +644,444 @@
     }
 
 
+/* ── 탭 4: 문서 스캔 (.ds-root 로 격리) ─────────────── */
+.ds-root{
+    color-scheme: light;
+    --ds-bg:#f1f0f7;
+    --ds-panel:#ffffff;
+    --ds-soft:#f6f5fb;
+    --ds-soft2:#eeecf7;
+    --ds-text:#16131f;
+    --ds-muted:#6c667e;
+    --ds-line:#e3e0ee;
+    --ds-accent:#5b46e5;
+    --ds-accent-2:#8b6cf0;
+    --ds-accent-soft:rgba(91,70,229,.10);
+    --ds-ok:#0f8a6b;
+    --ds-danger:#d9434a;
+    --ds-stage:#0d0c13;
+    --ds-shadow:0 2px 10px rgba(24,20,48,.10);
+    --ds-radius:14px;
+    --ds-tap:46px;
+  }
+  @media (prefers-color-scheme: dark){html:not([data-theme="light"]) .ds-root{
+      color-scheme: dark;
+      --ds-bg:#0d0b14;
+      --ds-panel:#16131f;
+      --ds-soft:#1c1829;
+      --ds-soft2:#221d31;
+      --ds-text:#ece9f6;
+      --ds-muted:#a09aae;
+      --ds-line:#2a2438;
+      --ds-accent:#a48ffd;
+      --ds-accent-2:#c9b8ff;
+      --ds-accent-soft:rgba(164,143,253,.14);
+      --ds-ok:#3ddcae;
+      --ds-danger:#ff6b70;
+      --ds-stage:#05040a;
+      --ds-shadow:0 2px 12px rgba(0,0,0,.5);
+    }
+  }html[data-theme="dark"] .ds-root{
+    color-scheme: dark;
+    --ds-bg:#0d0b14;
+    --ds-panel:#16131f;
+    --ds-soft:#1c1829;
+    --ds-soft2:#221d31;
+    --ds-text:#ece9f6;
+    --ds-muted:#a09aae;
+    --ds-line:#2a2438;
+    --ds-accent:#a48ffd;
+    --ds-accent-2:#c9b8ff;
+    --ds-accent-soft:rgba(164,143,253,.14);
+    --ds-ok:#3ddcae;
+    --ds-danger:#ff6b70;
+    --ds-stage:#05040a;
+    --ds-shadow:0 2px 12px rgba(0,0,0,.5);
+  }.ds-root .ds-app{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    height:100%;
+    min-height:0;
+    background:var(--ds-bg);
+    color:var(--ds-text);
+  }.ds-root .ds-fileInput{
+    position:absolute;
+    width:1px;height:1px;
+    opacity:0;pointer-events:none;
+    left:-9999px;
+  }.ds-root .ds-scroll{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    padding:12px 14px 18px;
+  }.ds-root .ds-empty{
+    max-width:520px;
+    margin:8px auto 0;
+    text-align:center;
+    padding:0 2px;
+  }.ds-root .ds-empty-badge{
+    width:64px;height:64px;margin:6px auto 12px;
+    border-radius:20px;
+    display:grid;place-items:center;
+    font-size:30px;
+    background:var(--ds-accent-soft);
+    border:1px solid var(--ds-line);
+  }.ds-root .ds-empty h2{
+    margin:0 0 8px;
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }.ds-root .ds-lead{
+    margin:0 auto 16px;
+    max-width:420px;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--ds-muted);
+    word-break:keep-all;
+  }.ds-root .ds-picks{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+    margin:0 auto 16px;
+  }
+  @media (min-width:420px){.ds-root .ds-picks{grid-template-columns:1fr 1fr} }.ds-root .ds-pick{
+    height:56px;
+    font-size:14.5px;
+    gap:9px;
+  }.ds-root .ds-pick .ds-ic{font-size:18px}.ds-root .ds-tips{
+    margin:0 auto;
+    max-width:420px;
+    padding:14px 16px 14px 30px;
+    text-align:left;
+    border-radius:var(--ds-radius);
+    background:var(--ds-panel);
+    border:1px solid var(--ds-line);
+    box-shadow:var(--ds-shadow);
+    font-size:12px;
+    line-height:1.7;
+    color:var(--ds-muted);
+    word-break:keep-all;
+  }.ds-root .ds-tips li + li{margin-top:4px}.ds-root .ds-tips b{color:var(--ds-text);font-weight:800}.ds-root .ds-btn{
+    min-height:var(--ds-tap);
+    padding:0 14px;
+    border-radius:12px;
+    border:1px solid var(--ds-line);
+    background:var(--ds-panel);
+    color:var(--ds-text);
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    cursor:pointer;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .15s,border-color .15s,transform .08s;
+    white-space:nowrap;
+  }.ds-root .ds-btn:hover{background:var(--ds-soft)}.ds-root .ds-btn:active{transform:translateY(1px)}.ds-root .ds-btn:disabled{opacity:.45;cursor:default}.ds-root .ds-btn:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px}.ds-root .ds-btn-primary{
+    background:var(--ds-accent);
+    border-color:transparent;
+    color:#fff;
+  }.ds-root .ds-btn-primary:hover{background:var(--ds-accent-2)}
+  @media (prefers-color-scheme: dark){html:not([data-theme="light"]) .ds-btn-primary .ds-root{color:#14101f}
+  }html[data-theme="dark"] .ds-btn-primary .ds-root{color:#14101f}.ds-root .ds-mini{
+    min-height:34px;
+    padding:0 10px;
+    border-radius:10px;
+    border:1px solid var(--ds-line);
+    background:var(--ds-soft);
+    color:var(--ds-text);
+    font-family:inherit;
+    font-size:12px;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    cursor:pointer;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+    white-space:nowrap;
+  }.ds-root .ds-mini:hover{background:var(--ds-soft2)}.ds-root .ds-mini:active{transform:translateY(1px)}.ds-root .ds-mini:focus-visible{outline:2px solid var(--ds-accent);outline-offset:1px}.ds-root .ds-work{max-width:640px;margin:0 auto}.ds-root .ds-stage{
+    position:relative;
+    width:100%;
+    border-radius:var(--ds-radius);
+    overflow:hidden;
+    background:var(--ds-stage);
+    box-shadow:var(--ds-shadow);
+    line-height:0;
+  }.ds-root .ds-stage canvas{
+    display:block;
+    width:100%;
+    height:auto;
+  }.ds-root .ds-stage #ds-canvas{position:relative;z-index:1}.ds-root .ds-stage #ds-overlay{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    touch-action:none;
+    cursor:crosshair;
+  }.ds-root .ds-loupe{
+    position:absolute;
+    z-index:6;
+    width:132px;height:132px;
+    border-radius:50%;
+    overflow:hidden;
+    border:2px solid #fff;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
+    pointer-events:none;
+    background:#000;
+  }.ds-root .ds-loupe[hidden]{display:none}.ds-root .ds-loupe canvas{display:block;width:132px;height:132px}.ds-root .ds-busy{
+    position:absolute;
+    inset:0;
+    z-index:7;
+    display:grid;
+    place-content:center;
+    justify-items:center;
+    gap:10px;
+    background:rgba(8,7,14,.62);
+    color:#fff;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.4;
+  }.ds-root .ds-busy[hidden]{display:none}.ds-root .ds-spin{
+    width:26px;height:26px;
+    border-radius:50%;
+    border:3px solid rgba(255,255,255,.28);
+    border-top-color:#fff;
+    animation:ds-spin .8s linear infinite;
+  }
+  @keyframes ds-spin{to{transform:rotate(360deg)}}.ds-root .ds-hintrow{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:8px 2px 0;
+    min-height:18px;
+  }.ds-root .ds-hint{
+    margin:0;
+    font-size:11.5px;
+    color:var(--ds-muted);
+    line-height:1.5;
+    word-break:keep-all;
+  }.ds-root .ds-queue{
+    margin-left:auto;
+    flex:0 0 auto;
+    font-size:11px;
+    font-weight:800;
+    color:var(--ds-accent);
+    background:var(--ds-accent-soft);
+    border-radius:999px;
+    padding:3px 9px;
+  }.ds-root .ds-queue[hidden]{display:none}.ds-root .ds-tools{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:9px 0 0;
+  }.ds-root .ds-sec{
+    margin-top:16px;
+    padding:12px 12px 14px;
+    border-radius:var(--ds-radius);
+    background:var(--ds-panel);
+    border:1px solid var(--ds-line);
+    box-shadow:var(--ds-shadow);
+  }.ds-root .ds-sec-h{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin:0 0 10px;
+  }.ds-root .ds-sec-h h3{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:-.01em;
+  }.ds-root .ds-sec-note{
+    margin-left:auto;
+    font-size:11.5px;
+    color:var(--ds-muted);
+    font-weight:600;
+    text-align:right;
+  }.ds-root .ds-seg{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;
+    padding:4px;
+    border-radius:12px;
+    background:var(--ds-soft);
+    border:1px solid var(--ds-line);
+  }.ds-root .ds-seg button{
+    min-height:38px;
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:var(--ds-muted);
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:800;
+    letter-spacing:-.01em;
+    cursor:pointer;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }.ds-root .ds-seg button[aria-checked="true"]{
+    background:var(--ds-panel);
+    color:var(--ds-text);
+    box-shadow:0 1px 3px rgba(24,20,48,.16), 0 0 0 1px var(--ds-line) inset;
+  }.ds-root .ds-seg button:focus-visible{outline:2px solid var(--ds-accent);outline-offset:1px}.ds-root .ds-sliders{
+    display:grid;
+    gap:8px;
+    margin-top:12px;
+  }.ds-root .ds-slider{
+    display:grid;
+    grid-template-columns:38px 1fr 34px;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--ds-muted);
+  }.ds-root .ds-slider b{
+    font-size:11.5px;
+    color:var(--ds-text);
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+  }.ds-root .ds-slider input[type="range"]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:26px;
+    background:transparent;
+    margin:0;
+  }.ds-root .ds-slider input[type="range"]::-webkit-slider-runnable-track{
+    height:5px;
+    border-radius:999px;
+    background:var(--ds-soft2);
+  }.ds-root .ds-slider input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:22px;height:22px;
+    margin-top:-8.5px;
+    border-radius:50%;
+    background:var(--ds-panel);
+    border:2px solid var(--ds-accent);
+    box-shadow:0 1px 4px rgba(24,20,48,.22);
+    cursor:pointer;
+  }.ds-root .ds-slider input[type="range"]::-moz-range-track{
+    height:5px;border-radius:999px;background:var(--ds-soft2);
+  }.ds-root .ds-slider input[type="range"]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;
+    background:var(--ds-panel);border:2px solid var(--ds-accent);
+    cursor:pointer;
+  }.ds-root .ds-preview{
+    display:grid;
+    place-items:center;
+    min-height:80px;
+    padding:8px;
+    border-radius:12px;
+    background:var(--ds-soft);
+    border:1px solid var(--ds-line);
+  }.ds-root .ds-preview canvas{
+    display:block;
+    max-width:100%;
+    height:auto;
+    border-radius:6px;
+    background:#fff;
+    box-shadow:0 1px 6px rgba(16,12,32,.16);
+  }.ds-root .ds-pages{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:2px 2px 6px;
+    min-height:8px;
+    -webkit-overflow-scrolling:touch;
+  }.ds-root .ds-pages:empty::before{
+    content:"아직 담은 스캔이 없어요";
+    font-size:11.5px;
+    color:var(--ds-muted);
+    font-weight:600;
+    padding:10px 2px;
+  }.ds-root .ds-page{
+    position:relative;
+    flex:0 0 auto;
+    width:66px;
+  }.ds-root .ds-page img{
+    display:block;
+    width:66px;
+    border-radius:8px;
+    border:1px solid var(--ds-line);
+    background:#fff;
+  }.ds-root .ds-page .n{
+    position:absolute;
+    left:4px;bottom:4px;
+    min-width:17px;
+    padding:0 4px;
+    height:17px;
+    border-radius:999px;
+    background:rgba(12,10,20,.72);
+    color:#fff;
+    font-size:10.5px;
+    font-weight:800;
+    display:grid;
+    place-items:center;
+  }.ds-root .ds-page .x{
+    position:absolute;
+    top:-6px;right:-6px;
+    width:24px;height:24px;
+    border-radius:50%;
+    border:1px solid var(--ds-line);
+    background:var(--ds-panel);
+    color:var(--ds-danger);
+    font-size:13px;
+    font-weight:800;
+    line-height:1;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    box-shadow:0 1px 4px rgba(16,12,32,.2);
+    -webkit-tap-highlight-color:transparent;
+  }.ds-root #ds-pages-hint{margin-top:4px}.ds-root .ds-bar{
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);
+    background:var(--ds-panel);
+    border-top:1px solid var(--ds-line);
+    box-shadow:0 -2px 12px rgba(20,16,40,.06);
+  }.ds-root .ds-bar[hidden]{display:none}.ds-root .ds-bar-row{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:7px;
+    width:100%;
+    max-width:660px;
+  }.ds-root .ds-bar-row + .ds-bar-row{margin-top:7px}.ds-root .ds-bar-row3{grid-template-columns:1fr 1fr 1fr}.ds-root .ds-bar .ds-btn{height:44px;min-height:44px;font-size:13px}.ds-root .ds-bar .ds-btn[aria-pressed="true"]{border-color:var(--ds-accent);color:var(--ds-accent)}.ds-root .ds-toast{
+    position:fixed;
+    left:50%;
+    bottom:calc(env(safe-area-inset-bottom) + 96px);
+    transform:translateX(-50%);
+    z-index:90;
+    max-width:min(90vw,420px);
+    padding:10px 14px;
+    border-radius:999px;
+    background:rgba(18,15,28,.92);
+    color:#fff;
+    font-size:12.5px;
+    font-weight:700;
+    line-height:1.4;
+    text-align:center;
+    box-shadow:0 6px 22px rgba(0,0,0,.28);
+    pointer-events:none;
+  }.ds-root .ds-toast[hidden]{display:none}
+
+  @media (min-width:780px){.ds-root .ds-scroll{padding:16px 22px 22px}.ds-root .ds-picks{grid-template-columns:1fr 1fr}.ds-root .ds-empty-badge{width:72px;height:72px;font-size:34px}.ds-root .ds-empty h2{font-size:21px}
+  }
+
+
 /* ── 탭 연동 UI (앱 스타일 뒤) ──────────────────────── */
 
   /* ── 탭 연동 UI: EXIF 탭 → 비율 탭 보내기 버튼 ──────────
@@ -660,6 +1123,10 @@
     <button class="pt-tab" id="tab-pdfconv" type="button" role="tab" data-tab="pdf"
             aria-selected="false" aria-controls="panel-pdfconv" tabindex="-1">
       <span class="em" aria-hidden="true">📄</span><span class="t">PDF 변환</span><span class="t-s">PDF</span>
+    </button>
+    <button class="pt-tab" id="tab-scan" type="button" role="tab" data-tab="scan"
+            aria-selected="false" aria-controls="panel-scan" tabindex="-1">
+      <span class="em" aria-hidden="true">🖨️</span><span class="t">문서 스캔</span><span class="t-s">스캔</span>
     </button>
   </div>
   <div class="pt-tools">
@@ -1144,6 +1611,115 @@
 
 <input type="file" id="pi-file-photo" accept="image/*" multiple hidden>
 <input type="file" id="pi-file-pdf" accept="application/pdf,.pdf" hidden>
+
+
+</section>
+
+<section class="pt-panel ds-root" id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" tabindex="-1" hidden>
+
+
+<div id="ds-app" class="ds-app">
+  <input id="ds-file-camera" class="ds-fileInput" type="file" accept="image/*" capture="environment" aria-hidden="true" tabindex="-1">
+  <input id="ds-file-album" class="ds-fileInput" type="file" accept="image/*" multiple aria-hidden="true" tabindex="-1">
+
+  <div class="ds-scroll" id="ds-scroll">
+
+    <!-- 빈 상태 -->
+    <div class="ds-empty" id="ds-empty">
+      <div class="ds-empty-badge" aria-hidden="true">📄</div>
+      <h2>종이를 찍어서 스캔</h2>
+      <p class="ds-lead">악보·정간보·안내문을 찍으면 기울어진 네 모서리를 펴서 반듯한 종이처럼 만들어요. 사진은 기기 안에서만 처리되고 어디에도 올라가지 않아요.</p>
+      <div class="ds-picks">
+        <button type="button" class="ds-btn ds-btn-primary ds-pick" id="ds-camera-btn">
+          <span class="ds-ic" aria-hidden="true">📷</span><span>카메라로 찍기</span>
+        </button>
+        <button type="button" class="ds-btn ds-pick" id="ds-album-btn">
+          <span class="ds-ic" aria-hidden="true">🖼️</span><span>앨범에서 고르기</span>
+        </button>
+      </div>
+      <ul class="ds-tips">
+        <li>종이가 배경과 구분되게, 네 모서리가 화면 안에 들어오게 찍어 주세요.</li>
+        <li>찍은 뒤 모서리 4개를 손가락으로 끌어 미세 조정할 수 있어요.</li>
+        <li>여러 장을 담아 <b>한 번에 PDF</b>로 묶을 수 있어요.</li>
+      </ul>
+    </div>
+
+    <!-- 편집 -->
+    <div class="ds-work" id="ds-work" hidden>
+      <div class="ds-stage" id="ds-stage">
+        <canvas id="ds-canvas"></canvas>
+        <canvas id="ds-overlay" aria-label="문서 네 모서리 조정" role="application"></canvas>
+        <div class="ds-loupe" id="ds-loupe" hidden><canvas id="ds-loupe-canvas"></canvas></div>
+        <div class="ds-busy" id="ds-busy" hidden><span class="ds-spin" aria-hidden="true"></span><span id="ds-busy-t">처리 중…</span></div>
+      </div>
+
+      <div class="ds-hintrow">
+        <span class="ds-hint" id="ds-corner-hint">모서리 4개를 끌어 종이에 맞춰 주세요</span>
+        <span class="ds-queue" id="ds-queue" hidden></span>
+      </div>
+
+      <div class="ds-tools">
+        <button type="button" class="ds-mini" id="ds-rotate"><span aria-hidden="true">↻</span> 90° 회전</button>
+        <button type="button" class="ds-mini" id="ds-autofind">모서리 자동</button>
+        <button type="button" class="ds-mini" id="ds-reset">처음 위치</button>
+        <button type="button" class="ds-mini" id="ds-new2">새 문서</button>
+      </div>
+
+      <section class="ds-sec">
+        <div class="ds-sec-h">
+          <h3>스캔 결과</h3>
+          <span class="ds-sec-note" id="ds-size-note">—</span>
+        </div>
+        <div class="ds-preview"><canvas id="ds-preview"></canvas></div>
+      </section>
+
+      <section class="ds-sec">
+        <div class="ds-sec-h">
+          <h3>보정</h3>
+          <span class="ds-sec-note" id="ds-filter-note">원본 그대로</span>
+        </div>
+        <div class="ds-seg" id="ds-filter" role="radiogroup" aria-label="보정 방식">
+          <button type="button" role="radio" data-mode="original" aria-checked="true">원본</button>
+          <button type="button" role="radio" data-mode="color" aria-checked="false">컬러 선명</button>
+          <button type="button" role="radio" data-mode="bw" aria-checked="false">흑백 스캔</button>
+        </div>
+        <div class="ds-sliders">
+          <label class="ds-slider"><span>밝기</span>
+            <input type="range" id="ds-bright" min="-100" max="100" step="1" value="0" aria-label="밝기">
+            <b id="ds-bright-v">0</b>
+          </label>
+          <label class="ds-slider"><span>대비</span>
+            <input type="range" id="ds-contrast" min="-100" max="100" step="1" value="0" aria-label="대비">
+            <b id="ds-contrast-v">0</b>
+          </label>
+        </div>
+      </section>
+
+      <section class="ds-sec">
+        <div class="ds-sec-h">
+          <h3>스캔 목록</h3>
+          <span class="ds-sec-note" id="ds-page-count">0장</span>
+        </div>
+        <div class="ds-pages" id="ds-pages"></div>
+        <p class="ds-hint" id="ds-pages-hint">담은 스캔은 PDF 한 파일로 묶여요. 담지 않고 PDF를 누르면 지금 이 장만 저장해요.</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="ds-bar" id="ds-bar" hidden>
+    <div class="ds-bar-row">
+      <button type="button" class="ds-btn ds-btn-primary" id="ds-add">＋ 이 스캔 담기</button>
+      <button type="button" class="ds-btn" id="ds-pdf"><span aria-hidden="true">📄</span><span id="ds-pdf-label">PDF 저장</span></button>
+    </div>
+    <div class="ds-bar-row ds-bar-row3">
+      <button type="button" class="ds-btn" id="ds-png">PNG</button>
+      <button type="button" class="ds-btn" id="ds-jpg">JPG</button>
+      <button type="button" class="ds-btn" id="ds-share"><span aria-hidden="true">📤</span> 공유</button>
+    </div>
+  </div>
+
+  <div class="ds-toast" id="ds-toast" role="status" aria-live="polite" hidden></div>
+</div>
 
 
 </section>
@@ -4619,6 +5195,1423 @@
 
 </script>
 <script>
+/* ── 탭 4 스크립트 (문서 스캔) ────────────────────────── */
+
+(function(){
+  'use strict';
+
+  /* 패널 안에서만 찾는다(다른 탭의 같은 클래스·id 와 섞이지 않게) */
+  var PANEL = document.getElementById('panel-scan') || document.getElementById('ds-app');
+  var $ = function(sel, scope){ return (scope || PANEL).querySelector(sel); };
+  var $$ = function(sel, scope){
+    return Array.prototype.slice.call((scope || PANEL).querySelectorAll(sel));
+  };
+
+  /* ── 상수 ─────────────────────────────────
+     MAX_SRC  : 작업 원본 해상도 상한(긴 변). 아이폰 4032px 사진을 메모리 안전한 크기로 줄인다
+     MAX_OUT  : 스캔 결과 해상도 상한(긴 변). A4 기준 약 200dpi
+     PREVIEW  : 미리보기 해상도 상한
+  */
+  var MAX_SRC = 3000;
+  var MAX_OUT = 2400;
+  var PREVIEW_MAX = 760;
+  var HANDLE_R = 26;
+
+  var el = {
+    camera: $('#ds-file-camera'),
+    album: $('#ds-file-album'),
+    cameraBtn: $('#ds-camera-btn'),
+    albumBtn: $('#ds-album-btn'),
+    empty: $('#ds-empty'),
+    work: $('#ds-work'),
+    scroll: $('#ds-scroll'),
+    stage: $('#ds-stage'),
+    canvas: $('#ds-canvas'),
+    overlay: $('#ds-overlay'),
+    loupe: $('#ds-loupe'),
+    loupeCanvas: $('#ds-loupe-canvas'),
+    busy: $('#ds-busy'),
+    busyT: $('#ds-busy-t'),
+    cornerHint: $('#ds-corner-hint'),
+    queue: $('#ds-queue'),
+    rotate: $('#ds-rotate'),
+    autofind: $('#ds-autofind'),
+    reset: $('#ds-reset'),
+    new2: $('#ds-new2'),
+    filter: $('#ds-filter'),
+    filterNote: $('#ds-filter-note'),
+    bright: $('#ds-bright'),
+    brightV: $('#ds-bright-v'),
+    contrast: $('#ds-contrast'),
+    contrastV: $('#ds-contrast-v'),
+    preview: $('#ds-preview'),
+    sizeNote: $('#ds-size-note'),
+    pages: $('#ds-pages'),
+    pageCount: $('#ds-page-count'),
+    bar: $('#ds-bar'),
+    add: $('#ds-add'),
+    pdf: $('#ds-pdf'),
+    pdfLabel: $('#ds-pdf-label'),
+    png: $('#ds-png'),
+    jpg: $('#ds-jpg'),
+    share: $('#ds-share'),
+    newBtn: $('#ds-new'),
+    toast: $('#ds-toast')
+  };
+  var BIN = { add: el.add, pdf: el.pdf, png: el.png, jpg: el.jpg, share: el.share,
+              rotate: el.rotate, autofind: el.autofind, reset: el.reset };
+
+  var state = {
+    src: null, srcW: 0, srcH: 0, name: '',
+    quad: null,
+    filter: 'original', bright: 0, contrast: 0,
+    view: null,          // {scale, dw, dh, dpr}
+    preview: null,       // 미리보기 캔버스(필터 적용)
+    pages: [],           // [{blob, w, h, thumb}]
+    queue: [],           // 이어서 처리할 File
+    urls: [],
+    drag: null,
+    busy: false,
+    tPreview: 0,
+    lastOut: null
+  };
+
+  /* ── 작은 유틸 ──────────────────────────── */
+  var toastTimer = 0;
+  function toast(msg){
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.toast.hidden = true; }, 2600);
+  }
+
+  function setBusy(on, text){
+    state.busy = !!on;
+    if (el.busy){
+      el.busy.hidden = !on;
+      if (on && text) el.busyT.textContent = text;
+    }
+    for (var k in BIN){
+      if (Object.prototype.hasOwnProperty.call(BIN, k) && BIN[k]) BIN[k].disabled = !!on;
+    }
+    if (!on) syncBar();
+  }
+
+  function clamp8(v){ return v < 0 ? 0 : (v > 255 ? 255 : v); }
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+  function stamp(){
+    var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
+    return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function downloadBlob(blob, name){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      URL.revokeObjectURL(url);
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 5000);
+  }
+
+  function canvasToBlob(cv, type, q){
+    return new Promise(function(resolve, reject){
+      if (cv.toBlob){
+        cv.toBlob(function(b){ b ? resolve(b) : reject(new Error('blob')); }, type, q);
+      } else {
+        try {
+          var data = atob(cv.toDataURL(type, q).split(',')[1]);
+          var arr = new Uint8Array(data.length);
+          for (var i = 0; i < data.length; i++) arr[i] = data.charCodeAt(i);
+          resolve(new Blob([arr], { type: type }));
+        } catch (e){ reject(e); }
+      }
+    });
+  }
+
+  /* ── 1) 사진 불러오기 ───────────────────── */
+  function pickCamera(){ el.camera.value = ''; el.camera.click(); }
+  function pickAlbum(){ el.album.value = ''; el.album.click(); }
+
+  function onFilesPicked(input){
+    var files = Array.prototype.slice.call(input.files || []).filter(function(f){
+      return f && /^image\//.test(f.type || '') !== false || (f && !f.type);
+    });
+    if (!files.length){ toast('사진 파일을 골라 주세요'); return; }
+    state.queue = files.slice(1);
+    loadFile(files[0]);
+  }
+
+  function loadFile(file){
+    if (!file) return;
+    setBusy(true, '사진을 여는 중…');
+    loadBitmap(file).then(function(bmp){
+      var w = bmp.width, h = bmp.height;
+      var s = Math.min(1, MAX_SRC / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bmp, 0, 0, cw, ch);
+      if (bmp.close) try { bmp.close(); } catch (e){}
+
+      state.src = cv;
+      state.srcW = cw;
+      state.srcH = ch;
+      state.name = file.name || 'scan';
+      state.lastOut = null;
+
+      var auto = autoQuad();
+      var found = !!auto;
+      state.quad = auto || insetQuad(cw, ch, 0.1);
+
+      el.empty.hidden = true;
+      el.work.hidden = false;
+      el.bar.hidden = false;
+      el.cornerHint.textContent = found
+        ? '종이를 찾았어요 · 모서리를 끌어 미세 조정하세요'
+        : '네 모서리를 직접 끌어 종이에 맞춰 주세요';
+
+      layoutStage();
+      drawSource();
+      drawOverlay();
+      updateQueue();
+      setBusy(false);
+      syncBar();
+      buildPreview();
+      if (state.queue.length) toast('이어서 찍은 사진 ' + (state.queue.length + 1) + '장 중 1장');
+    }).catch(function(){
+      setBusy(false);
+      toast('사진을 열지 못했어요. 다른 사진으로 해 보세요.');
+    });
+  }
+
+  function loadBitmap(file){
+    var url = URL.createObjectURL(file);
+    state.urls.push(url);
+    if (window.createImageBitmap){
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function(){
+        return createImageBitmap(file).catch(function(){ return loadImageEl(url); });
+      });
+    }
+    return loadImageEl(url);
+  }
+
+  function loadImageEl(url){
+    return new Promise(function(resolve, reject){
+      var img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){ reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+
+  function updateQueue(){
+    if (!el.queue) return;
+    if (state.queue.length){
+      el.queue.hidden = false;
+      el.queue.textContent = '이어서 ' + state.queue.length + '장';
+    } else {
+      el.queue.hidden = true;
+      el.queue.textContent = '';
+    }
+  }
+
+  /* ── 2) 화면 배치 ───────────────────────── */
+  function layoutStage(){
+    if (!state.src || !el.stage) return;
+    var availW = el.stage.clientWidth || el.scroll.clientWidth - 28;
+    if (!availW || availW < 40) return;
+    var maxH = Math.max(220, Math.min(Math.round(window.innerHeight * 0.52), 540));
+    var s = Math.min(availW / state.srcW, maxH / state.srcH);
+    var dw = Math.max(40, Math.round(state.srcW * s));
+    var dh = Math.max(40, Math.round(state.srcH * s));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    state.view = { scale: dw / state.srcW, dw: dw, dh: dh, dpr: dpr };
+
+    [el.canvas, el.overlay].forEach(function(cv){
+      if (!cv) return;
+      cv.width = Math.round(dw * dpr);
+      cv.height = Math.round(dh * dpr);
+      cv.style.width = dw + 'px';
+      cv.style.height = dh + 'px';
+    });
+    drawSource();
+  }
+
+  function drawSource(){
+    if (!state.src || !state.view) return;
+    var v = state.view;
+    var ctx = el.canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(state.src, 0, 0, el.canvas.width, el.canvas.height);
+  }
+
+  /* 화면 좌표(px) 로 변환 */
+  function quadToView(){
+    var v = state.view, q = state.quad || insetQuad(state.srcW, state.srcH, 0.1);
+    var out = [];
+    for (var i = 0; i < 4; i++){
+      out.push([q[i][0] * v.scale, q[i][1] * v.scale]);
+    }
+    return out;
+  }
+
+  function drawOverlay(){
+    if (!state.view || !state.quad) return;
+    var v = state.view;
+    var cv = el.overlay;
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+    ctx.clearRect(0, 0, v.dw, v.dh);
+
+    var p = quadToView();
+
+    // 종이 바깥 어둡게
+    ctx.save();
+    ctx.fillStyle = 'rgba(8,7,14,.5)';
+    ctx.beginPath();
+    ctx.rect(0, 0, v.dw, v.dh);
+    ctx.moveTo(p[0][0], p[0][1]);
+    ctx.lineTo(p[3][0], p[3][1]);
+    ctx.lineTo(p[2][0], p[2][1]);
+    ctx.lineTo(p[1][0], p[1][1]);
+    ctx.closePath();
+    ctx.fill('evenodd');
+    ctx.restore();
+
+    // 테두리
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(p[0][0], p[0][1]);
+    for (var i = 1; i < 4; i++) ctx.lineTo(p[i][0], p[i][1]);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(91,70,229,.85)';
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.45;
+    ctx.stroke();
+    ctx.restore();
+
+    // 꼭짓점 손잡이
+    var active = state.drag ? state.drag.i : -1;
+    for (var k = 0; k < 4; k++){
+      var x = p[k][0], y = p[k][1];
+      var r = (k === active) ? 15 : 12;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r + 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(12,10,22,.42)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = (k === active) ? '#8b6cf0' : '#5b46e5';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#5b46e5';
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ── 3) 돋보기 ──────────────────────────── */
+  function showLoupe(cornerCssX, cornerCssY){
+    if (!el.loupe || !state.view) return;
+    var D = 132, R = 2.6, v = state.view;
+    var lcv = el.loupeCanvas;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (lcv.width !== Math.round(D * dpr)){
+      lcv.width = Math.round(D * dpr);
+      lcv.height = Math.round(D * dpr);
+      lcv.style.width = D + 'px';
+      lcv.style.height = D + 'px';
+    }
+    var ctx = lcv.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#0b0a12';
+    ctx.fillRect(0, 0, lcv.width, lcv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sx = cornerCssX / v.scale, sy = cornerCssY / v.scale;
+    var sSize = D / R;
+    var ox = sx - sSize / 2, oy = sy - sSize / 2;
+    var dx = 0, dy = 0, sw = sSize, sh = sSize;
+    if (ox < 0){ dx = -ox * R; sw += ox; ox = 0; }
+    if (oy < 0){ dy = -oy * R; sh += oy; oy = 0; }
+    if (ox + sw > state.srcW) sw = state.srcW - ox;
+    if (oy + sh > state.srcH) sh = state.srcH - oy;
+    if (sw > 0 && sh > 0){
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(state.src, ox, oy, sw, sh, dx, dy, sw * R, sh * R);
+    }
+
+    // 십자선
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(D / 2 - 11, D / 2); ctx.lineTo(D / 2 + 11, D / 2);
+    ctx.moveTo(D / 2, D / 2 - 11); ctx.lineTo(D / 2, D / 2 + 11);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(D / 2, D / 2, 7, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(139,108,240,.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // 위치: 손가락 위쪽, 화면 밖으로 나가면 아래쪽
+    var left = clamp(cornerCssX - D / 2, 2, Math.max(2, v.dw - D - 2));
+    var top = cornerCssY - D - 34;
+    if (top < 2) top = Math.min(v.dh - D - 2, cornerCssY + 34);
+    el.loupe.style.left = left + 'px';
+    el.loupe.style.top = Math.max(2, top) + 'px';
+    el.loupe.hidden = false;
+  }
+
+  function hideLoupe(){
+    if (el.loupe) el.loupe.hidden = true;
+  }
+
+  /* ── 4) 모서리 끌기 ─────────────────────── */
+  function pointerCss(e){
+    var r = el.overlay.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function hitCorner(cssX, cssY){
+    var p = quadToView(), best = -1, bestD = HANDLE_R;
+    for (var i = 0; i < 4; i++){
+      var dx = p[i][0] - cssX, dy = p[i][1] - cssY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= bestD){ bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  function onDown(e){
+    if (!state.quad || state.busy) return;
+    var pt = pointerCss(e);
+    var i = hitCorner(pt.x, pt.y);
+    if (i < 0) return;
+    e.preventDefault();
+    state.drag = { i: i, id: e.pointerId };
+    try { el.overlay.setPointerCapture(e.pointerId); } catch (err){}
+    drawOverlay();
+    showLoupe(pt.x, pt.y);
+  }
+
+  function onMove(e){
+    if (!state.drag || state.drag.id !== e.pointerId) return;
+    e.preventDefault();
+    var pt = pointerCss(e);
+    var v = state.view;
+    var sx = clamp(pt.x / v.scale, 0, state.srcW);
+    var sy = clamp(pt.y / v.scale, 0, state.srcH);
+    state.quad[state.drag.i] = [sx, sy];
+    drawOverlay();
+    showLoupe(pt.x, pt.y);
+    schedulePreview();
+  }
+
+  function onUp(e){
+    if (!state.drag) return;
+    if (e && e.pointerId !== undefined && state.drag.id !== e.pointerId) return;
+    state.drag = null;
+    hideLoupe();
+    drawOverlay();
+    schedulePreview();
+    el.cornerHint.textContent = '모서리를 끌어 미세 조정할 수 있어요';
+  }
+
+  /* ── 5) 자동 모서리 찾기 ────────────────── */
+  function insetQuad(w, h, ratio){
+    var dx = w * ratio, dy = h * ratio;
+    return [[dx, dy], [w - dx, dy], [w - dx, h - dy], [dx, h - dy]];
+  }
+
+  function otsuThreshold(gray, n){
+    var hist = new Uint32Array(256);
+    for (var i = 0; i < n; i++){
+      var v = gray[i];
+      hist[v < 0 ? 0 : (v > 255 ? 255 : v | 0)]++;
+    }
+    var total = n, sum = 0;
+    for (var t = 0; t < 256; t++) sum += t * hist[t];
+    var sumB = 0, wB = 0, best = 0, bestVar = -1;
+    for (var k = 0; k < 256; k++){
+      wB += hist[k];
+      if (!wB) continue;
+      var wF = total - wB;
+      if (!wF) break;
+      sumB += k * hist[k];
+      var mB = sumB / wB, mF = (sum - sumB) / wF;
+      var between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > bestVar){ bestVar = between; best = k; }
+    }
+    return best;
+  }
+
+  function largestComponent(mask, w, h){
+    var n = w * h;
+    var seen = new Uint8Array(n);
+    var stack = new Int32Array(n);
+    var best = null, bestCount = 0;
+    for (var s = 0; s < n; s++){
+      if (!mask[s] || seen[s]) continue;
+      var sp = 0;
+      stack[sp++] = s;
+      seen[s] = 1;
+      var count = 0;
+      var x0 = w, x1 = -1, y0 = h, y1 = -1;
+      var tl = 1e9, tr = -1e9, br = -1e9, bl = 1e9;
+      var tlP = 0, trP = 0, brP = 0, blP = 0;
+      while (sp){
+        var idx = stack[--sp];
+        var x = idx % w, y = (idx - x) / w;
+        count++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+        var sum = x + y, dif = x - y;
+        if (sum < tl){ tl = sum; tlP = idx; }
+        if (dif > tr){ tr = dif; trP = idx; }
+        if (sum > br){ br = sum; brP = idx; }
+        if (dif < bl){ bl = dif; blP = idx; }
+        if (x > 0 && mask[idx - 1] && !seen[idx - 1]){ seen[idx - 1] = 1; stack[sp++] = idx - 1; }
+        if (x < w - 1 && mask[idx + 1] && !seen[idx + 1]){ seen[idx + 1] = 1; stack[sp++] = idx + 1; }
+        if (y > 0 && mask[idx - w] && !seen[idx - w]){ seen[idx - w] = 1; stack[sp++] = idx - w; }
+        if (y < h - 1 && mask[idx + w] && !seen[idx + w]){ seen[idx + w] = 1; stack[sp++] = idx + w; }
+      }
+      if (count > bestCount){
+        bestCount = count;
+        var px = function(i){ return [i % w, (i - (i % w)) / w]; };
+        best = { count: count, area: (x1 - x0 + 1) * (y1 - y0 + 1),
+                 pts: [px(tlP), px(trP), px(brP), px(blP)] };
+      }
+    }
+    return best;
+  }
+
+  function shoelace(q){
+    var s = 0;
+    for (var i = 0; i < 4; i++){
+      var a = q[i], b = q[(i + 1) % 4];
+      s += a[0] * b[1] - b[0] * a[1];
+    }
+    return s / 2;
+  }
+
+  function isConvex(q){
+    var sign = 0;
+    for (var i = 0; i < 4; i++){
+      var p0 = q[i], p1 = q[(i + 1) % 4], p2 = q[(i + 2) % 4];
+      var cross = (p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0]);
+      if (Math.abs(cross) < 1e-6) return false;
+      var s = cross > 0 ? 1 : -1;
+      if (!sign) sign = s;
+      else if (s !== sign) return false;
+    }
+    return true;
+  }
+
+  /**
+   * 밝은 종이 영역을 찾아 네 모서리를 추정한다.
+   * 실패하면 null → 호출 쪽에서 여백 10% 사각형으로 대체.
+   */
+  function autoQuad(){
+    if (!state.src) return null;
+    var s = state.src;
+    var mw = 320, mh = Math.round(s.height * 320 / s.width);
+    if (mh > 430){ mh = 430; mw = Math.round(s.width * 430 / s.height); }
+    if (mw < 24 || mh < 24) return null;
+
+    var c = document.createElement('canvas');
+    c.width = mw; c.height = mh;
+    var cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(s, 0, 0, mw, mh);
+    var d = cx.getImageData(0, 0, mw, mh).data;
+    var n = mw * mh;
+    var gray = new Uint8Array(n);
+    var minL = 255, maxL = 0, i;
+    for (i = 0; i < n; i++){
+      var g = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+      gray[i] = g;
+      if (g < minL) minL = g;
+      if (g > maxL) maxL = g;
+    }
+    if (maxL - minL < 32) return null;
+
+    var t = otsuThreshold(gray, n);
+    t = Math.max(t, minL + (maxL - minL) * 0.25);
+    var mask = new Uint8Array(n);
+    var bright = 0;
+    for (i = 0; i < n; i++){
+      if (gray[i] > t){ mask[i] = 1; bright++; }
+    }
+    if (bright < n * 0.10 || bright > n * 0.985) return null;
+
+    var comp = largestComponent(mask, mw, mh);
+    if (!comp) return null;
+    if (comp.count < n * 0.08) return null;
+    if (comp.area < n * 0.10) return null;
+
+    var q = comp.pts;
+    if (Math.abs(shoelace(q)) < mw * mh * 0.07) return null;
+    if (!isConvex(q)) return null;
+    for (var a = 0; a < 4; a++){
+      for (var b = a + 1; b < 4; b++){
+        var dx = q[a][0] - q[b][0], dy = q[a][1] - q[b][1];
+        if (Math.sqrt(dx * dx + dy * dy) < mw * 0.12) return null;
+      }
+    }
+
+    var sx = state.srcW / mw, sy = state.srcH / mh;
+    var quad = [
+      [clamp(q[0][0] * sx, 0, state.srcW), clamp(q[0][1] * sy, 0, state.srcH)],
+      [clamp(q[1][0] * sx, 0, state.srcW), clamp(q[1][1] * sy, 0, state.srcH)],
+      [clamp(q[2][0] * sx, 0, state.srcW), clamp(q[2][1] * sy, 0, state.srcH)],
+      [clamp(q[3][0] * sx, 0, state.srcW), clamp(q[3][1] * sy, 0, state.srcH)]
+    ];
+    // 종이 테두리의 그림자·책상이 한 줄 끼지 않게 살짝 안쪽으로 당긴다
+    var mxx = (quad[0][0] + quad[1][0] + quad[2][0] + quad[3][0]) / 4;
+    var myy = (quad[0][1] + quad[1][1] + quad[2][1] + quad[3][1]) / 4;
+    var pull = Math.min(state.srcW, state.srcH) * 0.012;
+    for (var k = 0; k < 4; k++){
+      var ddx = quad[k][0] - mxx, ddy = quad[k][1] - myy;
+      var len = Math.sqrt(ddx * ddx + ddy * ddy) || 1;
+      quad[k] = [clamp(quad[k][0] - ddx / len * pull, 0, state.srcW),
+                 clamp(quad[k][1] - ddy / len * pull, 0, state.srcH)];
+    }
+    return quad;
+  }
+
+  /* ── 6) 원근 변환 (호모그래피) ───────────── */
+
+  /**
+   * 단위 사각형 (0,0)-(1,0)-(1,1)-(0,1) → 사각형 q (TL,TR,BR,BL) 로 가는 사영 변환 계수.
+   * Heckbert 의 공식. 출력 픽셀의 정규화 좌표를 그대로 넣으면 원본 좌표가 나오므로
+   * 역방향 매핑(dst → src)에 바로 쓴다.
+   * 반환 [a,b,c,d,e,f,g,h]: x=(a*u+b*v+c)/(g*u+h*v+1), y=(d*u+e*v+f)/(g*u+h*v+1)
+   */
+  function homography(q){
+    var x0 = q[0][0], y0 = q[0][1];
+    var x1 = q[1][0], y1 = q[1][1];
+    var x2 = q[2][0], y2 = q[2][1];
+    var x3 = q[3][0], y3 = q[3][1];
+    var dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+    var dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    var g = 0, h = 0;
+    if (Math.abs(dx3) > 1e-8 || Math.abs(dy3) > 1e-8){
+      var det = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(det) < 1e-10) return null;
+      g = (dx3 * dy2 - dx2 * dy3) / det;
+      h = (dx1 * dy3 - dx3 * dy1) / det;
+    }
+    return [
+      x1 - x0 + g * x1, x3 - x0 + h * x3, x0,
+      y1 - y0 + g * y1, y3 - y0 + h * y3, y0,
+      g, h
+    ];
+  }
+
+  function quadSize(q, maxSide){
+    var d = function(a, b){ var dx = a[0] - b[0], dy = a[1] - b[1]; return Math.sqrt(dx * dx + dy * dy); };
+    var w = (d(q[0], q[1]) + d(q[3], q[2])) / 2;
+    var h = (d(q[0], q[3]) + d(q[1], q[2])) / 2;
+    var W = Math.max(8, Math.round(w)), H = Math.max(8, Math.round(h));
+    var m = Math.max(W, H);
+    if (m > maxSide){
+      var s = maxSide / m;
+      W = Math.max(8, Math.round(W * s));
+      H = Math.max(8, Math.round(H * s));
+    }
+    return { w: W, h: H };
+  }
+
+  /**
+   * 사진의 사각형 q 를 반듯한 직사각형으로 펴서 새 캔버스로 돌려준다.
+   * 출력 픽셀마다 원본 좌표를 역산해 양선형 보간으로 색을 가져온다.
+   */
+  function warpCanvas(src, q, maxSide){
+    var info = quadSize(q, maxSide);
+    var W = info.w, H = info.h;
+    var hh = homography(q);
+    if (!hh) return null;
+
+    var sctx = src.getContext('2d', { willReadFrequently: true });
+    var sd = sctx.getImageData(0, 0, src.width, src.height);
+    var sw = sd.width, sh = sd.height, sp = sd.data;
+
+    var out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    var octx = out.getContext('2d', { willReadFrequently: true });
+    var img = octx.createImageData(W, H);
+    var dp = img.data;
+
+    var a = hh[0], b = hh[1], c = hh[2];
+    var dd = hh[3], e = hh[4], f = hh[5];
+    var gg = hh[6], hh2 = hh[7];
+
+    var maxX = sw - 1, maxY = sh - 1;
+
+    for (var y = 0; y < H; y++){
+      var v = (y + 0.5) / H;
+      var bv = b * v + c, ev = e * v + f, gv = gg * 0 + hh2 * v + 1;
+      var gvBase = hh2 * v + 1;
+      var rowOut = y * W * 4;
+      for (var x = 0; x < W; x++){
+        var u = (x + 0.5) / W;
+        var den = gg * u + gvBase;
+        var sxf = (a * u + bv) / den;
+        var syf = (dd * u + ev) / den;
+        if (sxf < 0) sxf = 0; else if (sxf > maxX) sxf = maxX;
+        if (syf < 0) syf = 0; else if (syf > maxY) syf = maxY;
+
+        var x0 = sxf | 0, y0 = syf | 0;
+        var x1 = x0 < maxX ? x0 + 1 : x0;
+        var y1 = y0 < maxY ? y0 + 1 : y0;
+        var fx = sxf - x0, fy = syf - y0;
+        var w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy);
+        var w01 = (1 - fx) * fy, w11 = fx * fy;
+
+        var i00 = (y0 * sw + x0) << 2, i10 = (y0 * sw + x1) << 2;
+        var i01 = (y1 * sw + x0) << 2, i11 = (y1 * sw + x1) << 2;
+        var o = rowOut + x * 4;
+        dp[o]     = sp[i00]     * w00 + sp[i10]     * w10 + sp[i01]     * w01 + sp[i11]     * w11;
+        dp[o + 1] = sp[i00 + 1] * w00 + sp[i10 + 1] * w10 + sp[i01 + 1] * w01 + sp[i11 + 1] * w11;
+        dp[o + 2] = sp[i00 + 2] * w00 + sp[i10 + 2] * w10 + sp[i01 + 2] * w01 + sp[i11 + 2] * w11;
+        dp[o + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    return out;
+  }
+
+  /* ── 7) 보정 필터 ───────────────────────── */
+
+  /* 블록 평균 조명 지도 — 그림자 제거와 적응형 이진화에 함께 쓴다 */
+  function blockMap(arr, w, h, target){
+    var B = Math.max(4, Math.round(w / target));
+    var bw = Math.max(1, Math.ceil(w / B)), bh = Math.max(1, Math.ceil(h / B));
+    var map = new Float32Array(bw * bh);
+    for (var by = 0; by < bh; by++){
+      var y0 = by * B, y1 = Math.min(h, y0 + B);
+      for (var bx = 0; bx < bw; bx++){
+        var x0 = bx * B, x1 = Math.min(w, x0 + B);
+        var sum = 0, cnt = 0;
+        for (var y = y0; y < y1; y++){
+          var row = y * w;
+          for (var x = x0; x < x1; x++){ sum += arr[row + x]; cnt++; }
+        }
+        map[by * bw + bx] = cnt ? sum / cnt : 0;
+      }
+    }
+    return { map: map, bw: bw, bh: bh, B: B };
+  }
+
+  /* 조명 지도를 픽셀 크기로 양선형 확장 */
+  function expandMap(bm, w, h){
+    var out = new Float32Array(w * h);
+    var map = bm.map, bw = bm.bw, bh = bm.bh, B = bm.B;
+    var rowX = new Int32Array(w), rowX2 = new Int32Array(w), rowFx = new Float32Array(w);
+    for (var x = 0; x < w; x++){
+      var gx = (x + 0.5) / B - 0.5;
+      if (gx < 0) gx = 0; else if (gx > bw - 1) gx = bw - 1;
+      var x0 = gx | 0;
+      rowX[x] = x0;
+      rowX2[x] = x0 + 1 < bw ? x0 + 1 : x0;
+      rowFx[x] = gx - x0;
+    }
+    for (var y = 0; y < h; y++){
+      var gy = (y + 0.5) / B - 0.5;
+      if (gy < 0) gy = 0; else if (gy > bh - 1) gy = bh - 1;
+      var y0 = gy | 0;
+      var y1 = y0 + 1 < bh ? y0 + 1 : y0;
+      var fy = gy - y0;
+      var r0 = y0 * bw, r1 = y1 * bw, o = y * w;
+      for (var xx = 0; xx < w; xx++){
+        var fx = rowFx[xx];
+        var t0 = map[r0 + rowX[xx]] * (1 - fx) + map[r0 + rowX2[xx]] * fx;
+        var t1 = map[r1 + rowX[xx]] * (1 - fx) + map[r1 + rowX2[xx]] * fx;
+        out[o + xx] = t0 * (1 - fy) + t1 * fy;
+      }
+    }
+    return out;
+  }
+
+  /* 5탭 분리 블러 (흑백 이진화 전 노이즈 억제) */
+  function blur5(arr, w, h){
+    var tmp = new Uint8ClampedArray(w * h);
+    var x, y, i;
+    for (y = 0; y < h; y++){
+      var row = y * w;
+      for (x = 0; x < w; x++){
+        var i0 = row + x;
+        var a = arr[row + (x > 0 ? x - 1 : 0)];
+        var b = arr[row + (x > 1 ? x - 2 : 0)];
+        var c = arr[i0];
+        var d = arr[row + (x < w - 1 ? x + 1 : w - 1)];
+        var e = arr[row + (x < w - 2 ? x + 2 : w - 1)];
+        tmp[i0] = (a * 4 + b + c * 6 + d * 4 + e) >> 4;
+      }
+    }
+    for (y = 0; y < h; y++){
+      var yUp = (y > 0 ? y - 1 : 0) * w;
+      var yUp2 = (y > 1 ? y - 2 : 0) * w;
+      var yDn = (y < h - 1 ? y + 1 : h - 1) * w;
+      var yDn2 = (y < h - 2 ? y + 2 : h - 1) * w;
+      var cur = y * w;
+      for (x = 0; x < w; x++){
+        i = cur + x;
+        arr[i] = (tmp[yUp + x] * 4 + tmp[yUp2 + x] + tmp[i] * 6 + tmp[yDn + x] * 4 + tmp[yDn2 + x]) >> 4;
+      }
+    }
+  }
+
+  function applyFilter(img, mode, bright, contrast){
+    var w = img.width, h = img.height, d = img.data, n = w * h, i, o, x, y;
+    var cF = contrast === 0 ? 1 : (259 * (contrast + 255)) / (255 * (259 - contrast));
+    var bAdd = bright * 1.15;
+
+    if (mode === 'original'){
+      if (bright === 0 && contrast === 0) return;
+      for (i = 0; i < n; i++){
+        o = i * 4;
+        d[o]     = clamp8((d[o] - 128) * cF + 128 + bAdd);
+        d[o + 1] = clamp8((d[o + 1] - 128) * cF + 128 + bAdd);
+        d[o + 2] = clamp8((d[o + 2] - 128) * cF + 128 + bAdd);
+      }
+      return;
+    }
+
+    var lum = new Float32Array(n);
+    for (i = 0; i < n; i++){
+      o = i * 4;
+      lum[i] = 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+    }
+
+    if (mode === 'color'){
+      var bm = blockMap(lum, w, h, 36);
+      var illum = expandMap(bm, w, h);
+      for (i = 0; i < n; i++){
+        o = i * 4;
+        var f = 235 / Math.max(illum[i], 42);
+        if (f < 0.8) f = 0.8; else if (f > 2.4) f = 2.4;
+        var r = (d[o] * f - 128) * cF + 128 + bAdd;
+        var g = (d[o + 1] * f - 128) * cF + 128 + bAdd;
+        var b = (d[o + 2] * f - 128) * cF + 128 + bAdd;
+        var l2 = 0.299 * r + 0.587 * g + 0.114 * b;
+        d[o]     = clamp8(l2 + (r - l2) * 1.14);
+        d[o + 1] = clamp8(l2 + (g - l2) * 1.14);
+        d[o + 2] = clamp8(l2 + (b - l2) * 1.14);
+      }
+      return;
+    }
+
+    /* 흑백 스캔 — 그림자 제거 후 적응형 이진화 */
+    var gray = new Uint8ClampedArray(n);
+    for (i = 0; i < n; i++) gray[i] = lum[i];
+    blur5(gray, w, h);
+
+    var bmG = blockMap(gray, w, h, 36);
+    var illumG = expandMap(bmG, w, h);
+    var corr = new Uint8ClampedArray(n);
+    for (i = 0; i < n; i++){
+      var f2 = 235 / Math.max(illumG[i], 42);
+      if (f2 < 0.8) f2 = 0.8; else if (f2 > 2.4) f2 = 2.4;
+      var v = (gray[i] * f2 - 128) * cF + 128 + bAdd;
+      corr[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+    }
+
+    var bmC = blockMap(corr, w, h, 44);
+    var local = expandMap(bmC, w, h);
+    var delta = 6 + Math.max(0, contrast) * 0.03;
+    for (i = 0; i < n; i++){
+      o = i * 4;
+      var ink = corr[i] < local[i] - delta;
+      var val = ink ? 0 : 255;
+      d[o] = d[o + 1] = d[o + 2] = val;
+      d[o + 3] = 255;
+    }
+  }
+
+  function filterCanvas(cv, mode, bright, contrast){
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    var img = ctx.getImageData(0, 0, cv.width, cv.height);
+    applyFilter(img, mode, bright, contrast);
+    ctx.putImageData(img, 0, 0);
+    return cv;
+  }
+
+  /* ── 8) 미리보기 ────────────────────────── */
+  function schedulePreview(){
+    clearTimeout(state.tPreview);
+    state.tPreview = setTimeout(buildPreview, 90);
+  }
+
+  function buildPreview(){
+    if (!state.src || !state.quad || state.busy) return;
+    var warped = warpCanvas(state.src, state.quad, PREVIEW_MAX);
+    if (!warped) return;
+    filterCanvas(warped, state.filter, state.bright, state.contrast);
+    state.preview = warped;
+
+    var pv = el.preview;
+    if (!pv) return;
+    if (pv.width !== warped.width || pv.height !== warped.height){
+      pv.width = warped.width;
+      pv.height = warped.height;
+    }
+    var ctx = pv.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, pv.width, pv.height);
+    ctx.drawImage(warped, 0, 0);
+
+    var out = quadSize(state.quad, MAX_OUT);
+    if (el.sizeNote) el.sizeNote.textContent = '저장 ' + out.w + ' × ' + out.h + ' px';
+  }
+
+  function renderOutput(){
+    if (!state.src || !state.quad) return null;
+    var cv = warpCanvas(state.src, state.quad, MAX_OUT);
+    if (!cv) return null;
+    filterCanvas(cv, state.filter, state.bright, state.contrast);
+    state.lastOut = cv;
+    return cv;
+  }
+
+  /* ── 9) 스캔 목록 ───────────────────────── */
+  function addPage(){
+    if (state.busy || !state.src) return;
+    setBusy(true, '스캔을 담는 중…');
+    setTimeout(function(){
+      var cv;
+      try { cv = renderOutput(); } catch (e){ cv = null; }
+      if (!cv){ setBusy(false); toast('스캔을 만들지 못했어요. 모서리를 확인해 주세요.'); return; }
+
+      var thumb = document.createElement('canvas');
+      var ts = Math.min(1, 160 / Math.max(cv.width, cv.height));
+      thumb.width = Math.max(1, Math.round(cv.width * ts));
+      thumb.height = Math.max(1, Math.round(cv.height * ts));
+      var tctx = thumb.getContext('2d');
+      tctx.fillStyle = '#fff';
+      tctx.fillRect(0, 0, thumb.width, thumb.height);
+      tctx.drawImage(cv, 0, 0, thumb.width, thumb.height);
+
+      canvasToBlob(cv, 'image/jpeg', 0.92).then(function(blob){
+        state.pages.push({
+          blob: blob, w: cv.width, h: cv.height, thumb: thumb.toDataURL('image/jpeg', 0.7)
+        });
+        renderPages();
+        setBusy(false);
+        var n = state.pages.length;
+        if (state.queue.length){
+          toast(n + '장 담았어요 · 다음 사진을 여는 중…');
+          var next = state.queue.shift();
+          updateQueue();
+          loadFile(next);
+        } else {
+          toast(n + '장 담았어요 · PDF로 묶을 수 있어요');
+        }
+      }, function(){
+        setBusy(false);
+        toast('담지 못했어요. 다시 시도해 주세요.');
+      });
+    }, 30);
+  }
+
+  function renderPages(){
+    if (!el.pages) return;
+    el.pages.innerHTML = '';
+    for (var i = 0; i < state.pages.length; i++){
+      (function(idx){
+        var card = document.createElement('div');
+        card.className = 'ds-page';
+        card.setAttribute('data-page', String(idx + 1));
+        var img = document.createElement('img');
+        img.src = state.pages[idx].thumb;
+        img.alt = (idx + 1) + '번째 스캔';
+        card.appendChild(img);
+        var num = document.createElement('span');
+        num.className = 'n';
+        num.textContent = String(idx + 1);
+        card.appendChild(num);
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'x';
+        x.textContent = '✕';
+        x.setAttribute('aria-label', (idx + 1) + '번째 스캔 빼기');
+        x.addEventListener('click', function(){
+          state.pages.splice(idx, 1);
+          renderPages();
+          toast('뺐어요');
+        });
+        card.appendChild(x);
+        el.pages.appendChild(card);
+      })(i);
+    }
+    if (el.pageCount) el.pageCount.textContent = state.pages.length + '장';
+    syncBar();
+  }
+
+  function syncBar(){
+    if (!el.bar) return;
+    var has = !!state.src;
+    var n = state.pages.length;
+    if (el.pdfLabel) el.pdfLabel.textContent = n ? 'PDF 저장 (' + n + '쪽)' : 'PDF 저장';
+    if (!state.busy){
+      el.add.disabled = !has;
+      el.pdf.disabled = !has;
+      el.png.disabled = !has;
+      el.jpg.disabled = !has;
+      el.share.disabled = !has;
+    }
+  }
+
+  /* ── 10) 내보내기 — 이미지 ──────────────── */
+  function saveImage(kind){
+    if (state.busy || !state.src) return;
+    setBusy(true, kind === 'png' ? 'PNG를 만드는 중…' : 'JPG를 만드는 중…');
+    setTimeout(function(){
+      var cv;
+      try { cv = renderOutput(); } catch (e){ cv = null; }
+      if (!cv){ setBusy(false); toast('이미지를 만들지 못했어요.'); return; }
+      var type = kind === 'png' ? 'image/png' : 'image/jpeg';
+      canvasToBlob(cv, type, kind === 'png' ? undefined : 0.92).then(function(blob){
+        downloadBlob(blob, 'scan_' + stamp() + (kind === 'png' ? '.png' : '.jpg'));
+        setBusy(false);
+        toast(kind === 'png' ? 'PNG로 저장했어요' : 'JPG로 저장했어요');
+      }, function(){
+        setBusy(false);
+        toast('저장하지 못했어요.');
+      });
+    }, 30);
+  }
+
+  function shareOutput(){
+    if (state.busy || !state.src) return;
+    setBusy(true, '공유할 파일을 만드는 중…');
+    setTimeout(function(){
+      var cv;
+      try { cv = renderOutput(); } catch (e){ cv = null; }
+      if (!cv){ setBusy(false); toast('공유할 파일을 만들지 못했어요.'); return; }
+      canvasToBlob(cv, 'image/jpeg', 0.92).then(function(blob){
+        var file = null;
+        try { file = new File([blob], 'scan_' + stamp() + '.jpg', { type: 'image/jpeg' }); } catch (e){}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share){
+          navigator.share({ files: [file], title: '스캔 문서' }).catch(function(){}).then(function(){ setBusy(false); });
+        } else {
+          downloadBlob(blob, 'scan_' + stamp() + '.jpg');
+          setBusy(false);
+          toast('공유 대신 파일로 저장했어요');
+        }
+      }, function(){
+        setBusy(false);
+        toast('공유하지 못했어요.');
+      });
+    }, 30);
+  }
+
+  /* ── 11) 내보내기 — PDF (순수 JS) ───────── */
+  var PT_PER_MM = 72 / 25.4;
+  var A4_SHORT = 595.28, A4_LONG = 841.89;
+
+  function asciiBytes(str){
+    var out = new Uint8Array(str.length);
+    for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+    return out;
+  }
+
+  function utf16Hex(str){
+    var s = String(str), out = '';
+    for (var i = 0; i < s.length; i++){
+      out += ('0000' + s.charCodeAt(i).toString(16).toUpperCase()).slice(-4);
+    }
+    return 'FEFF' + out;
+  }
+
+  function pdfNum(v){
+    var n = Number(v);
+    if (!isFinite(n)) return '0';
+    var s = String(Math.round(n * 1000) / 1000);
+    return s === '-0' ? '0' : s;
+  }
+
+  function pdfDate(date){
+    var d = date || new Date();
+    var p = function(n){ return ('0' + n).slice(-2); };
+    var off = -d.getTimezoneOffset();
+    var sign = off >= 0 ? '+' : '-';
+    var abs = Math.abs(off);
+    return 'D:' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+      p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) +
+      sign + p(Math.floor(abs / 60)) + "'" + p(abs % 60) + "'";
+  }
+
+  function parseJpegInfo(bytes){
+    if (!bytes || bytes.length < 4) return null;
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+    var i = 2;
+    while (i + 9 < bytes.length){
+      if (bytes[i] !== 0xff){ i++; continue; }
+      var marker = bytes[i + 1];
+      if (marker === 0xff){ i++; continue; }
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)){ i += 2; continue; }
+      if (marker === 0xd9 || marker === 0xda) break;
+      var len = (bytes[i + 2] << 8) | bytes[i + 3];
+      if (len < 2) return null;
+      var isSof = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+      if (isSof){
+        var height = (bytes[i + 5] << 8) | bytes[i + 6];
+        var width = (bytes[i + 7] << 8) | bytes[i + 8];
+        var comps = bytes[i + 9];
+        if (!width || !height) return null;
+        return { width: width, height: height, components: comps || 3 };
+      }
+      i += 2 + len;
+    }
+    return null;
+  }
+
+  function layoutPage(imgW, imgH){
+    var w = Math.max(1, Number(imgW) || 1), h = Math.max(1, Number(imgH) || 1);
+    var landscape = w > h;
+    var pageW = landscape ? A4_LONG : A4_SHORT;
+    var pageH = landscape ? A4_SHORT : A4_LONG;
+    var scale = Math.min(pageW / w, pageH / h);
+    var drawW = w * scale, drawH = h * scale;
+    var r2 = function(v){ return Math.round(v * 100) / 100; };
+    return {
+      pageW: r2(pageW), pageH: r2(pageH),
+      drawW: r2(drawW), drawH: r2(drawH),
+      dx: r2((pageW - drawW) / 2), dy: r2((pageH - drawH) / 2)
+    };
+  }
+
+  function concatBytes(parts, total){
+    var out = new Uint8Array(total), pos = 0;
+    for (var i = 0; i < parts.length; i++){ out.set(parts[i], pos); pos += parts[i].length; }
+    return out;
+  }
+
+  function buildPdf(pages, title){
+    var list = Array.isArray(pages) ? pages : [];
+    if (!list.length) throw new Error('페이지가 없습니다');
+
+    var parts = [], length = 0;
+    var push = function(data){
+      var u = typeof data === 'string' ? asciiBytes(data) : data;
+      parts.push(u); length += u.length;
+    };
+
+    push('%PDF-1.4\n');
+    push(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+    var offsets = {};
+    var firstPageId = 4;
+    var maxId = 3 + list.length * 3;
+
+    var obj = function(id, body){
+      offsets[id] = length;
+      push(id + ' 0 obj\n' + body + '\nendobj\n');
+    };
+    var streamObj = function(id, dict, body){
+      offsets[id] = length;
+      push(id + ' 0 obj\n' + dict + '\nstream\n');
+      push(body);
+      push('\nendstream\nendobj\n');
+    };
+
+    var stampStr = pdfDate(new Date());
+    var titleStr = title ? '<' + utf16Hex(String(title)) + '>' : '()';
+    var kids = [];
+    for (var k = 0; k < list.length; k++) kids.push((firstPageId + k * 3) + ' 0 R');
+
+    obj(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>');
+    obj(2, '<< /Type /Pages /Count ' + list.length + ' /Kids [' + kids.join(' ') + '] >>');
+    obj(3, '<< /Title ' + titleStr + ' /Creator (Photo Toolkit Doc Scan) ' +
+      '/Producer (Browser PDF 1.4 Builder) /CreationDate (' + stampStr + ') /ModDate (' + stampStr + ') >>');
+
+    for (var i = 0; i < list.length; i++){
+      var p = list[i];
+      var pid = firstPageId + i * 3, cid = pid + 1, iid = pid + 2;
+      var cs = p.components === 1 ? '/DeviceGray' : (p.components === 4 ? '/DeviceCMYK' : '/DeviceRGB');
+      var content = 'q\n' + pdfNum(p.drawW) + ' 0 0 ' + pdfNum(p.drawH) + ' ' +
+        pdfNum(p.dx) + ' ' + pdfNum(p.dy) + ' cm\n/Im0 Do\nQ\n';
+      obj(pid, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfNum(p.pageW) + ' ' + pdfNum(p.pageH) + '] ' +
+        '/Resources << /XObject << /Im0 ' + iid + ' 0 R >> /ProcSet [/PDF /ImageC] >> ' +
+        '/Contents ' + cid + ' 0 R >>');
+      streamObj(cid, '<< /Length ' + content.length + ' >>', content);
+      streamObj(iid, '<< /Type /XObject /Subtype /Image /Width ' + Math.round(p.width) +
+        ' /Height ' + Math.round(p.height) + ' /ColorSpace ' + cs +
+        ' /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.bytes.length + ' >>', p.bytes);
+    }
+
+    var xrefStart = length;
+    push('xref\n0 ' + (maxId + 1) + '\n');
+    push('0000000000 65535 f \n');
+    for (var id = 1; id <= maxId; id++){
+      var off = offsets[id] === undefined ? 0 : offsets[id];
+      push(String(off).padStart(10, '0') + ' 00000 n \n');
+    }
+    push('trailer\n<< /Size ' + (maxId + 1) + ' /Root 1 0 R /Info 3 0 R >>\n' +
+      'startxref\n' + xrefStart + '\n%%EOF\n');
+
+    return concatBytes(parts, length);
+  }
+
+  function jpegPageFromBlob(blob){
+    return blob.arrayBuffer().then(function(buf){
+      var bytes = new Uint8Array(buf);
+      var info = parseJpegInfo(bytes) || { width: 1000, height: 1400, components: 3 };
+      var lay = layoutPage(info.width, info.height);
+      return {
+        bytes: bytes, width: info.width, height: info.height, components: info.components,
+        pageW: lay.pageW, pageH: lay.pageH, drawW: lay.drawW, drawH: lay.drawH,
+        dx: lay.dx, dy: lay.dy
+      };
+    });
+  }
+
+  function savePdf(){
+    if (state.busy || !state.src) return;
+    setBusy(true, 'PDF를 만드는 중…');
+
+    var jobs = [];
+    if (state.pages.length){
+      jobs = state.pages.map(function(p){ return jpegPageFromBlob(p.blob); });
+    } else {
+      jobs = [new Promise(function(resolve, reject){
+        setTimeout(function(){
+          try {
+            var cv = renderOutput();
+            if (!cv){ reject(new Error('render')); return; }
+            canvasToBlob(cv, 'image/jpeg', 0.92).then(function(blob){
+              jpegPageFromBlob(blob).then(resolve, reject);
+            }, reject);
+          } catch (e){ reject(e); }
+        }, 20);
+      })];
+    }
+
+    Promise.all(jobs).then(function(pages){
+      var bytes = buildPdf(pages, '스캔 문서 ' + stamp().replace('_', ' '));
+      var blob = new Blob([bytes], { type: 'application/pdf' });
+      downloadBlob(blob, 'scan_' + stamp() + '.pdf');
+      setBusy(false);
+      toast(pages.length + '쪽 PDF를 저장했어요');
+    }).catch(function(){
+      setBusy(false);
+      toast('PDF를 만들지 못했어요.');
+    });
+  }
+
+  /* ── 12) 회전 · 초기화 ──────────────────── */
+  function rotate90(){
+    if (!state.src || state.busy) return;
+    var s = state.src;
+    var cv = document.createElement('canvas');
+    cv.width = s.height;
+    cv.height = s.width;
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.translate(cv.width, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(s, 0, 0);
+
+    // 모서리 좌표도 같이 90° 회전 (x,y) → (H-1-y, x)
+    // 순서도 함께 돌려야 한다: 새 TL 은 옛 BL 에서 온다
+    var oldH = state.srcH;
+    var rot = function(p){
+      return [clamp(oldH - p[1], 0, cv.width), clamp(p[0], 0, cv.height)];
+    };
+    var q0 = state.quad;
+    state.quad = [rot(q0[3]), rot(q0[0]), rot(q0[1]), rot(q0[2])];
+    state.src = cv;
+    state.srcW = cv.width;
+    state.srcH = cv.height;
+
+    layoutStage();
+    drawOverlay();
+    buildPreview();
+    el.cornerHint.textContent = '90° 돌렸어요 · 모서리를 확인하세요';
+  }
+
+  function autoFind(){
+    if (!state.src || state.busy) return;
+    var q = autoQuad();
+    if (!q){ toast('종이를 찾지 못했어요. 모서리를 직접 맞춰 주세요.'); return; }
+    state.quad = q;
+    drawOverlay();
+    buildPreview();
+    el.cornerHint.textContent = '종이를 찾았어요 · 모서리를 끌어 조정하세요';
+    toast('모서리를 자동으로 잡았어요');
+  }
+
+  function resetCorners(){
+    if (!state.src) return;
+    state.quad = insetQuad(state.srcW, state.srcH, 0.1);
+    drawOverlay();
+    buildPreview();
+    el.cornerHint.textContent = '여백 10% 사각형으로 되돌렸어요';
+  }
+
+  function newDoc(){
+    if (state.busy) return;
+    state.src = null;
+    state.srcW = 0;
+    state.srcH = 0;
+    state.name = '';
+    state.quad = null;
+    state.preview = null;
+    state.lastOut = null;
+    state.queue = [];
+    state.pages = [];
+    state.urls.forEach(function(u){ try { URL.revokeObjectURL(u); } catch (e){} });
+    state.urls = [];
+    renderPages();
+    hideLoupe();
+    el.work.hidden = true;
+    el.empty.hidden = false;
+    el.bar.hidden = true;
+    el.queue.hidden = true;
+    if (el.preview){ el.preview.width = 1; el.preview.height = 1; }
+    if (el.sizeNote) el.sizeNote.textContent = '—';
+    if (el.scroll) el.scroll.scrollTop = 0;
+    el.cornerHint.textContent = '모서리 4개를 끌어 종이에 맞춰 주세요';
+    syncBar();
+  }
+
+  /* ── 13) 이벤트 ─────────────────────────── */
+  if (el.cameraBtn) el.cameraBtn.addEventListener('click', pickCamera);
+  if (el.albumBtn) el.albumBtn.addEventListener('click', pickAlbum);
+  if (el.camera) el.camera.addEventListener('change', function(){ onFilesPicked(el.camera); });
+  if (el.album) el.album.addEventListener('change', function(){ onFilesPicked(el.album); });
+
+  if (el.overlay){
+    el.overlay.addEventListener('pointerdown', onDown);
+    el.overlay.addEventListener('pointermove', onMove);
+    el.overlay.addEventListener('pointerup', onUp);
+    el.overlay.addEventListener('pointercancel', onUp);
+    el.overlay.addEventListener('lostpointercapture', onUp);
+  }
+
+  if (el.rotate) el.rotate.addEventListener('click', rotate90);
+  if (el.autofind) el.autofind.addEventListener('click', autoFind);
+  if (el.reset) el.reset.addEventListener('click', resetCorners);
+  if (el.new2) el.new2.addEventListener('click', newDoc);
+  if (el.newBtn) el.newBtn.addEventListener('click', newDoc);
+
+  if (el.add) el.add.addEventListener('click', addPage);
+  if (el.pdf) el.pdf.addEventListener('click', savePdf);
+  if (el.png) el.png.addEventListener('click', function(){ saveImage('png'); });
+  if (el.jpg) el.jpg.addEventListener('click', function(){ saveImage('jpg'); });
+  if (el.share) el.share.addEventListener('click', shareOutput);
+
+  if (el.filter){
+    el.filter.addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-mode]') : null;
+      if (!btn) return;
+      setFilter(btn.getAttribute('data-mode'));
+    });
+    el.filter.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var btns = $$('button[data-mode]', el.filter);
+      var cur = btns.indexOf(document.activeElement);
+      if (cur < 0) return;
+      e.preventDefault();
+      var next = e.key === 'ArrowRight' ? (cur + 1) % btns.length : (cur - 1 + btns.length) % btns.length;
+      btns[next].focus();
+      setFilter(btns[next].getAttribute('data-mode'));
+    });
+  }
+
+  function setFilter(mode){
+    state.filter = mode;
+    $$('button[data-mode]', el.filter).forEach(function(b){
+      b.setAttribute('aria-checked', b.getAttribute('data-mode') === mode ? 'true' : 'false');
+    });
+    if (el.filterNote){
+      el.filterNote.textContent = mode === 'bw' ? '종이만 남긴 흑백'
+        : (mode === 'color' ? '그림자 줄이고 선명하게' : '원본 그대로');
+    }
+    buildPreview();
+  }
+
+  function onRange(input, out, key){
+    if (!input) return;
+    input.addEventListener('input', function(){
+      var v = parseInt(input.value, 10) || 0;
+      state[key] = v;
+      if (out) out.textContent = (v > 0 ? '+' : '') + v;
+      schedulePreview();
+    });
+    input.addEventListener('change', function(){
+      var v = parseInt(input.value, 10) || 0;
+      state[key] = v;
+      if (out) out.textContent = (v > 0 ? '+' : '') + v;
+      buildPreview();
+    });
+  }
+  onRange(el.bright, el.brightV, 'bright');
+  onRange(el.contrast, el.contrastV, 'contrast');
+
+  var resizeTimer = 0;
+  function onResize(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      if (!state.src || el.work.hidden) return;
+      layoutStage();
+      drawOverlay();
+    }, 140);
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  // 탭 격리: 붙여넣기는 이 탭이 열려 있을 때만 받는다
+  document.addEventListener('paste', function(e){
+    if (!window.__PT || !window.__PT.is('scan')) return;
+    if (!e.clipboardData) return;
+    var items = e.clipboardData.items || [];
+    for (var i = 0; i < items.length; i++){
+      if (items[i].type && items[i].type.indexOf('image') === 0){
+        var f = items[i].getAsFile();
+        if (f){ e.preventDefault(); state.queue = []; loadFile(f); return; }
+      }
+    }
+  });
+
+  /* ── 14) 바깥에 내주는 다리 ─────────────── */
+  window.__DocScan = {
+    onShow: function(){
+      if (!state.src) return;
+      // 숨겨진 동안 크기가 0이라, 탭이 보일 때 다시 배치한다
+      layoutStage();
+      drawOverlay();
+    },
+    state: state,
+    count: function(){ return state.pages.length; },
+    setFilter: setFilter
+  };
+})();
+
+</script>
+<script>
 /* ── 셸 스크립트 (탭 전환) ─────────────────────────────── */
 
 (function(){
@@ -4628,7 +6621,8 @@
   var panels = {
     exif: document.getElementById('panel-exif'),
     ratio: document.getElementById('panel-ratio'),
-    pdf: document.getElementById('panel-pdfconv')
+    pdf: document.getElementById('panel-pdfconv'),
+    scan: document.getElementById('panel-scan')
   };
   var current = 'exif';
 
@@ -4652,6 +6646,10 @@
     if (name === 'ratio' && window.__PhotoRatio && window.__PhotoRatio.onShow){
       // 패널이 화면에 붙은 다음에 크기를 재야 한다
       requestAnimationFrame(function(){ window.__PhotoRatio.onShow(); });
+    }
+    if (name === 'scan' && window.__DocScan && window.__DocScan.onShow){
+      // 숨겨진 동안에는 크기가 0이라, 보이는 순간 다시 배치해야 한다
+      requestAnimationFrame(function(){ window.__DocScan.onShow(); });
     }
     try {
       window.dispatchEvent(new CustomEvent('pt:tab', { detail: { tab: name } }));
