@@ -73,7 +73,8 @@
   #field canvas{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none}
   #cam{position:absolute; width:2px; height:2px; opacity:0; pointer-events:none; left:-10px; top:-10px}
   /* labels above rings */
-  .labels{position:absolute; inset:0; pointer-events:none; z-index:2}
+  .labels{position:absolute; inset:0; pointer-events:none; z-index:2; opacity:1; transition:opacity .3s}
+  #field.is-playing .labels{opacity:0}
   .labels .lab{
     position:absolute; transform:translate(-50%,-50%); padding:4px 11px; border-radius:99px;
     font-size:clamp(11px,1.5vw,14px); font-weight:900; letter-spacing:.02em; white-space:nowrap;
@@ -490,7 +491,7 @@
     H = Math.max(1, rect.height);
     G.ringR = clamp(Math.min(W, H) * 0.118, 34, 92);
     G.noteR = G.ringR * 0.72;
-    G.judgeY = H - Math.max(G.ringR + 54, H * 0.20);
+    G.judgeY = H - Math.max(G.ringR + 86, H * 0.22);
     // wide screens: spread arms a bit further
     const spread = W > 760 ? 0.305 : 0.285;
     G.xL = W * (0.5 - spread);
@@ -1279,7 +1280,8 @@
       const p = 1 - rel / app;
       if (p < -0.12) continue;
       const y = lerp(-G.noteR*2.4, G.judgeY, p);
-      const a = clamp(p*2.0 + 0.02, 0.02, 1);
+      let a = clamp(p*2.0 + 0.02, 0.02, 1);
+      if (rel < 0) a *= clamp(1 + rel / MISS_AFTER, 0.05, 1);   // 판정선을 지나면 흐려진다
       const hot = rel < 0.16 && rel > -0.12;
       if (n.k === 'B'){
         // 두 손 연결선
