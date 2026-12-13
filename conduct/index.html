@@ -2,1726 +2,1293 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07070C">
-<title>모션 지휘 게임 · 수야 수업 자료실</title>
-<meta name="description" content="교실에서 앉아서 양손으로 지휘하는 모션 인식 리듬 게임. 웹캠 손동작과 키보드·화면 버튼을 함께 지원합니다.">
-<meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070C'/%3E%3Cpath d='M20 46 L44 18' stroke='%23FF3D8B' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='16' r='5' fill='%2335D6FF'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🎼 모션 따라하기 게임 · 수야 국악 수업</title>
 <style>
   :root{
-    --bg:#07070C; --panel:#12121B; --panel2:#191926; --line:#262638;
-    --ink:#F5F3FF; --muted:#9AA0B4; --muted2:#6B7189;
-    --pink:#FF3D8B; --pink-hi:#FF7AB6; --pink-lo:#C4005E;
-    --cyan:#35D6FF; --cyan-hi:#8BE9FF; --cyan-lo:#06739B;
-    --gold:#FFC93D;
-    --font:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Noto Sans","Liberation Sans",system-ui,sans-serif;
+    --gold:#ffd34d; --pink:#ff3d8b; --cyan:#35d6ff; --violet:#7b2dff;
+    --ink:#0a0416; --panel:rgba(22,8,40,.86); --line:rgba(255,255,255,.16);
+    --font:'Pretendard','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,'Malgun Gothic',system-ui,sans-serif;
+    --hud:clamp(13px,1.9vmin,20px);
   }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0; overflow:hidden; background:var(--bg); color:var(--ink);
-    font-family:var(--font); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
-    background-image:
-      radial-gradient(1200px 600px at 20% -10%, rgba(255,61,139,.14), transparent 60%),
-      radial-gradient(1100px 620px at 85% 110%, rgba(53,214,255,.12), transparent 62%);
-    user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;word-break:keep-all;background:#07030f;color:#fff;font-family:var(--font);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+  button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+
+  /* ── 상단 바 ───────────────────────────── */
+  #top{
+    position:relative;z-index:30;display:flex;align-items:center;gap:10px;
+    padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+    background:linear-gradient(180deg,rgba(10,4,22,.92),rgba(10,4,22,.45) 70%,rgba(10,4,22,0));
+    min-height:62px;
   }
-  button{font:inherit; color:inherit; cursor:pointer}
-  #app{
-    height:100vh; height:100dvh; max-width:1100px; margin:0 auto;
-    padding:8px clamp(8px,2vw,18px) max(8px,env(safe-area-inset-bottom));
-    display:flex; flex-direction:column; gap:7px;
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:-.02em;font-size:clamp(14px,2.1vmin,20px);white-space:nowrap}
+  .brand i{font-style:normal;font-size:1.35em;filter:drop-shadow(0 0 10px rgba(255,211,77,.7))}
+  .brand small{display:block;font-weight:700;font-size:.62em;opacity:.6;letter-spacing:.06em}
+  #modes{display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);margin-left:auto}
+  .tab{padding:8px 14px;border-radius:999px;font-weight:800;font-size:clamp(12px,1.7vmin,16px);color:rgba(255,255,255,.62);white-space:nowrap;transition:.18s}
+  .tab.on{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff;box-shadow:0 4px 18px rgba(255,45,143,.45)}
+  .top-actions{display:flex;gap:6px}
+  .icobtn{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:19px;display:grid;place-items:center;transition:.16s}
+  .icobtn:hover{background:rgba(255,255,255,.16)}
+  .icobtn.off{opacity:.42}
+  body:not(.playing) #btnPause{opacity:.3;pointer-events:none}
+  #app.mode-conduct #btnPause{}
+
+  /* ── 무대 ─────────────────────────────── */
+  #stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  /* 왼쪽: 박자·콤보 */
+  #hudL{position:absolute;left:clamp(10px,2.6vmin,42px);top:50%;transform:translateY(-50%);z-index:12;text-align:center;pointer-events:none}
+  #beatBig{font-size:clamp(56px,15vmin,190px);font-weight:900;line-height:.82;letter-spacing:-.05em;font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#fff2b8,#ffc32e);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 26px rgba(255,195,46,.55));transition:transform .12s}
+  #beatBig.hit{transform:scale(1.18)}
+  #beatBig small{display:block;font-size:.2em;letter-spacing:.3em;color:rgba(255,255,255,.55);-webkit-text-fill-color:rgba(255,255,255,.55);margin-top:.4em;font-weight:800}
+  #combo{margin-top:clamp(6px,1.4vmin,18px);font-size:clamp(11px,1.75vmin,17px);font-weight:900;letter-spacing:.02em;color:#fff;opacity:.9;white-space:nowrap}
+  #combo b{display:block;font-size:1.7em;color:var(--gold);text-shadow:0 0 16px rgba(255,211,77,.6);font-variant-numeric:tabular-nums}
+  #combo span{opacity:.72;font-weight:700}
+
+  /* 오른쪽: 점수 */
+  #hudR{position:absolute;right:clamp(10px,2.6vmin,42px);top:clamp(6px,1.6vmin,22px);z-index:12;text-align:right;pointer-events:none}
+  #hudR .lab{font-size:clamp(10px,1.5vmin,14px);font-weight:900;letter-spacing:.24em;opacity:.62}
+  #scoreVal{font-size:clamp(34px,7.6vmin,104px);font-weight:900;line-height:.95;font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#fff,#ffd8ec);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,61,139,.45))}
+  #scoreVal.bump{transform:scale(1.06);transition:transform .1s}
+  #hudR .sub{font-size:clamp(10px,1.5vmin,14px);font-weight:700;opacity:.55;margin-top:2px}
+
+  /* 동작 안내 (상단 / 지휘 모드는 하단) */
+  #action{position:absolute;left:50%;transform:translateX(-50%);z-index:14;pointer-events:none;text-align:center;
+    top:clamp(4px,1.4vmin,20px);width:min(94vw,1200px);transition:top .3s}
+  #actionMain{display:inline-block;padding:.10em .42em .14em;font-size:clamp(30px,7.4vmin,92px);font-weight:900;letter-spacing:-.04em;line-height:1.02;
+    text-shadow:0 0 40px rgba(255,61,139,.55),0 3px 0 rgba(0,0,0,.35);white-space:nowrap}
+  #actionMain.pop{animation:pop .26s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.88);opacity:.75}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+  #actionSub{margin-top:.15em;font-size:clamp(12px,2.1vmin,24px);font-weight:800;opacity:.72;letter-spacing:.01em}
+  #actionMain .arw{color:var(--gold);text-shadow:0 0 30px rgba(255,211,77,.9)}
+  #app.mode-conduct #action{top:clamp(4px,1.4vmin,18px);bottom:auto;left:clamp(10px,2.6vmin,42px);transform:none;text-align:left;width:auto;max-width:min(74vw,760px)}
+  #app.mode-conduct #actionMain{font-size:clamp(26px,5.4vmin,66px)}
+  #app.mode-conduct #actionSub{font-size:clamp(11px,1.9vmin,20px)}
+  #app.mode-conduct #tapBtn{display:none}
+  #app.mode-conduct #dots{bottom:clamp(4px,1.2vmin,14px)}
+  .tab .short{display:none}
+
+  /* 박자 점 */
+  #dots{position:absolute;left:50%;bottom:clamp(10px,2.2vmin,26px);transform:translateX(-50%);z-index:13;display:flex;gap:clamp(7px,1.3vmin,15px);align-items:center;pointer-events:none}
+  .dot{width:clamp(10px,1.7vmin,20px);height:clamp(10px,1.7vmin,20px);border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.22);transition:.1s}
+  .dot.strong{background:rgba(255,211,77,.28);border-color:rgba(255,211,77,.55)}
+  .dot.on{background:var(--gold);border-color:#fff;box-shadow:0 0 18px var(--gold);transform:scale(1.4)}
+
+  /* 다음 동작 / 도형 안내 */
+  #nextChip{position:absolute;z-index:13;left:clamp(10px,2.6vmin,42px);bottom:clamp(10px,2.2vmin,26px);
+    padding:.5em .9em;border-radius:16px;background:rgba(10,4,22,.62);border:1px solid var(--line);backdrop-filter:blur(8px);
+    font-size:clamp(11px,1.7vmin,17px);font-weight:800;pointer-events:none;max-width:44vw}
+  #nextChip b{color:var(--cyan)}
+  #nextChip .lab{display:block;font-size:.72em;letter-spacing:.18em;opacity:.55;font-weight:900;margin-bottom:.15em}
+
+  /* 짝! 버튼 */
+  #tapBtn{position:absolute;z-index:16;right:clamp(10px,2.6vmin,42px);bottom:clamp(10px,2.2vmin,26px);
+    width:clamp(66px,11vmin,108px);height:clamp(66px,11vmin,108px);border-radius:50%;font-size:clamp(22px,3.6vmin,38px);
+    background:radial-gradient(circle at 35% 30%,rgba(255,61,139,.95),rgba(123,45,255,.9));
+    border:2px solid rgba(255,255,255,.35);box-shadow:0 8px 30px rgba(255,45,143,.45);display:grid;place-items:center;
+    font-weight:900;line-height:1;transition:transform .08s;touch-action:manipulation}
+  #tapBtn:active{transform:scale(.92)}
+  #tapBtn span{display:block;font-size:.42em;font-weight:900;letter-spacing:.04em;opacity:.9;margin-top:.16em}
+
+  /* 손끝 따라그리기 배지 */
+  #traceBadge{position:absolute;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(clamp(52px,9vmin,96px) + 8vmin);
+    padding:.4em .9em;border-radius:999px;background:rgba(53,214,255,.16);border:1px solid rgba(53,214,255,.5);
+    font-size:clamp(11px,1.8vmin,18px);font-weight:900;color:#c8f6ff;pointer-events:none;display:none}
+  #traceBadge.on{display:block}
+
+  /* 카운트다운 */
+  #count{position:absolute;inset:0;z-index:20;display:none;place-items:center;pointer-events:none}
+  #count.on{display:grid}
+  #countNum{font-size:clamp(120px,42vmin,420px);font-weight:900;line-height:1;
+    background:linear-gradient(180deg,#fff,#ffd34d 60%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 60px rgba(255,180,60,.75));animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+  #countHint{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);font-size:clamp(16px,3.4vmin,40px);font-weight:900;letter-spacing:.1em;opacity:.85}
+
+  /* 파티클 팝업 */
+  #popups{position:absolute;inset:0;z-index:15;pointer-events:none;overflow:hidden}
+  .popup{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(22px,5vmin,64px);
+    color:#fff;text-shadow:0 0 30px rgba(255,211,77,.9);animation:floatUp 1s ease-out forwards;white-space:nowrap}
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-130%) scale(1)}}
+
+  /* ── 화면(오버레이) ─────────────────────── */
+  .screen{position:absolute;inset:0;z-index:25;display:none;overflow:auto;overscroll-behavior:contain;
+    background:radial-gradient(120% 90% at 50% 0%,rgba(64,12,96,.92),rgba(8,3,18,.97) 70%);backdrop-filter:blur(6px)}
+  .screen.on{display:flex}
+  .wrap{width:min(1080px,94vw);margin:auto;padding:clamp(18px,4vmin,54px) 0;text-align:center}
+
+  .start-kicker{display:inline-block;padding:.42em 1em;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);
+    font-size:clamp(10px,1.7vmin,15px);font-weight:900;letter-spacing:.14em;color:#ffd9ea}
+  h1.start-title{margin:clamp(8px,1.8vmin,20px) 0 0;font-size:clamp(30px,7.6vmin,84px);font-weight:900;letter-spacing:-.04em;line-height:1.02}
+  h1.start-title em{font-style:normal;background:linear-gradient(120deg,#ffd34d,#ff3d8b 55%,#35d6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .start-desc{margin:clamp(8px,1.8vmin,18px) auto 0;max-width:40em;font-size:clamp(12px,2.1vmin,20px);line-height:1.6;color:rgba(255,255,255,.72);font-weight:600}
+  .mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2.4vmin,26px);margin-top:clamp(16px,3.4vmin,38px)}
+  .mode-card{position:relative;text-align:left;padding:clamp(16px,3vmin,32px);border-radius:clamp(18px,2.6vmin,30px);
+    background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1.5px solid var(--line);
+    display:flex;flex-direction:column;gap:.5em;transition:.18s;overflow:hidden}
+  .mode-card::after{content:'';position:absolute;inset:-40% -20% auto auto;width:70%;height:120%;background:radial-gradient(circle,rgba(255,61,139,.35),transparent 65%);opacity:.7;pointer-events:none}
+  .mode-card.m2::after{background:radial-gradient(circle,rgba(53,214,255,.32),transparent 65%)}
+  .mode-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .mode-card:active{transform:scale(.985)}
+  .mc-emoji{font-size:clamp(30px,6vmin,60px);line-height:1;filter:drop-shadow(0 6px 20px rgba(0,0,0,.4))}
+  .mc-name{font-size:clamp(17px,3.1vmin,32px);font-weight:900;letter-spacing:-.02em}
+  .mc-desc{font-size:clamp(11px,1.8vmin,17px);line-height:1.5;color:rgba(255,255,255,.66);font-weight:600}
+  .mc-go{margin-top:auto;padding-top:.6em;font-size:clamp(12px,2vmin,18px);font-weight:900;color:var(--gold);letter-spacing:.02em}
+  .start-foot{margin-top:clamp(14px,3vmin,30px);font-size:clamp(10px,1.7vmin,15px);color:rgba(255,255,255,.5);font-weight:700;line-height:1.7}
+  .start-foot b{color:rgba(255,255,255,.82)}
+
+  /* 설정 시트 */
+  #settings{position:absolute;inset:0;z-index:40;display:none;place-items:center;background:rgba(4,1,10,.72);backdrop-filter:blur(8px);padding:16px}
+  #settings.on{display:grid}
+  .sheet{width:min(560px,94vw);max-height:92vh;overflow:auto;border-radius:24px;background:linear-gradient(170deg,#1a0a30,#120522);
+    border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.7);padding:clamp(16px,3vmin,26px)}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .sheet-head h2{margin:0;font-size:clamp(17px,2.6vmin,24px);font-weight:900}
+  .sheet-head .x{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.08);font-size:18px}
+  .row{padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .row:first-of-type{border-top:0}
+  .row-label{display:flex;align-items:baseline;gap:.5em;font-size:clamp(13px,1.9vmin,17px);font-weight:900;margin-bottom:10px}
+  .row-label small{font-size:.75em;font-weight:700;opacity:.5}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:76px;padding:.72em .5em;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid transparent;
+    font-size:clamp(12px,1.8vmin,16px);font-weight:900;color:rgba(255,255,255,.66);transition:.15s}
+  .seg button.on{background:linear-gradient(135deg,rgba(255,61,139,.9),rgba(123,45,255,.9));color:#fff;border-color:rgba(255,255,255,.3);box-shadow:0 6px 20px rgba(255,45,143,.35)}
+  .seg button:active{transform:scale(.97)}
+  .rng{display:flex;align-items:center;gap:14px}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--pink));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--pink);box-shadow:0 4px 14px rgba(255,45,143,.6);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--pink);cursor:pointer}
+  #bpmOut{min-width:3.4em;text-align:right;font-size:clamp(17px,2.6vmin,24px);font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .chips button{padding:.42em .8em;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:clamp(11px,1.6vmin,14px);font-weight:800}
+  .chips button.on{background:rgba(255,211,77,.2);border-color:rgba(255,211,77,.6);color:var(--gold)}
+  .toggle{width:100%;padding:.8em 1em;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid transparent;font-size:clamp(13px,1.8vmin,16px);font-weight:900;display:flex;justify-content:space-between;align-items:center}
+  .toggle.on{background:rgba(53,214,255,.16);border-color:rgba(53,214,255,.45);color:#cbf6ff}
+  .sheet-note{margin-top:14px;font-size:clamp(10px,1.6vmin,13px);line-height:1.6;color:rgba(255,255,255,.42);font-weight:700}
+
+  /* 일시정지·결과 */
+  #pause .wrap,#result .wrap{width:min(620px,92vw)}
+  .big-emoji{font-size:clamp(38px,8vmin,72px);line-height:1}
+  .pause-title{font-size:clamp(24px,5vmin,48px);font-weight:900;margin:.3em 0 .1em}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:clamp(14px,2.6vmin,26px) 0}
+  .stat{padding:clamp(10px,2vmin,20px) 8px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+  .stat .k{font-size:clamp(10px,1.6vmin,13px);font-weight:900;letter-spacing:.12em;opacity:.55}
+  .stat .v{font-size:clamp(20px,3.6vmin,38px);font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold);margin-top:.1em}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:clamp(12px,2.4vmin,22px)}
+  .btn{padding:.85em 1.4em;border-radius:16px;font-size:clamp(13px,2vmin,18px);font-weight:900;background:rgba(255,255,255,.1);border:1.5px solid var(--line)}
+  .btn.primary{background:linear-gradient(135deg,var(--pink),var(--violet));border-color:transparent;box-shadow:0 10px 30px rgba(255,45,143,.4)}
+  .btn:active{transform:scale(.97)}
+
+  /* 화면만 보기 */
+  #app.solo #top,#app.solo #hudL,#app.solo #hudR,#app.solo #nextChip,#app.solo #dots,#app.solo #tapBtn{opacity:0;pointer-events:none;transition:.2s}
+  #app.solo #actionMain{font-size:clamp(34px,9vmin,110px)}
+
+  /* 모바일 */
+  @media (max-width:720px){
+    .brand small,.brand .bt{display:none}
+    .brand{font-size:15px}
+    .tab{padding:7px 11px}
+    .tab .long{display:none}
+    .tab .short{display:inline}
+    #modes{gap:2px}
+    .icobtn{width:38px;height:38px;font-size:17px;border-radius:12px}
+    .mode-cards{grid-template-columns:1fr}
+    .start-desc{font-size:13px}
+    #hudL{left:10px;top:0;bottom:auto;transform:none;text-align:left;display:flex;align-items:flex-end;gap:9px}
+    #beatBig{font-size:clamp(30px,9.5vmin,50px)}
+    #beatBig small{display:none}
+    #combo{font-size:10px;margin:0 0 3px}
+    #combo b{font-size:1.5em;display:inline-block;margin-right:4px}
+    #combo span{font-size:.95em}
+    #hudR{top:0;right:10px}
+    #scoreVal{font-size:clamp(26px,8vmin,52px)}
+    #app.mode-move #action{top:clamp(40px,7.6vmin,60px)}
+    #actionMain{font-size:clamp(26px,8.6vmin,54px)}
+    #app.mode-conduct #action{top:clamp(38px,7vmin,56px);left:12px}
+    #app.mode-conduct #actionMain{font-size:clamp(24px,7.4vmin,48px)}
+    #app.mode-conduct #hudL{display:none}
+    #nextChip{max-width:56vw;font-size:11px;padding:.45em .7em}
+    #hudR #scoreVal{font-size:clamp(26px,8vmin,54px)}
+    #hudR .lab{font-size:9px}
+    #hudR .sub{font-size:9px}
   }
-  /* ---------- top bar ---------- */
-  .topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; flex:none}
-  .brand{display:flex; align-items:center; gap:9px; min-width:0}
-  .brand .dot{width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));box-shadow:0 0 16px rgba(255,61,139,.6);flex:none}
-  .brand h1{margin:0; font-size:clamp(15px,2vw,19px); font-weight:900; letter-spacing:-.02em; white-space:nowrap}
-  .brand .sub{font-size:9.5px; font-weight:800; letter-spacing:.18em; color:var(--muted2); white-space:nowrap; margin-top:1px}
-  .badges{display:flex; align-items:center; gap:6px; flex:none}
-  .chip{
-    display:inline-flex; align-items:center; gap:5px; height:27px; padding:0 9px; border-radius:9px;
-    border:1px solid var(--line); background:rgba(255,255,255,.04);
-    font-size:11px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums;
+  @media (max-width:400px){
+    .brand{display:none}
   }
-  .chip b{color:var(--ink); font-weight:900}
-  .ic{
-    width:36px; height:32px; border-radius:10px; border:1px solid var(--line);
-    background:rgba(255,255,255,.04); font-size:15px; line-height:1; display:inline-flex;
-    align-items:center; justify-content:center; transition:background .15s,border-color .15s,transform .1s;
-  }
-  .ic:active{transform:scale(.94)}
-  .ic.on{border-color:rgba(53,214,255,.55); background:rgba(53,214,255,.16); box-shadow:0 0 16px -6px rgba(53,214,255,.8)}
-  .ic.mute{opacity:.5}
-  /* ---------- meta bar ---------- */
-  .metabar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 3px; flex:none; min-height:16px}
-  #stageName{font-size:11.5px; font-weight:900; letter-spacing:.03em; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .beatdots{display:flex; gap:6px; align-items:center}
-  .beatdots i{width:7px;height:7px;border-radius:50%;background:#31314a; transition:background .1s, box-shadow .1s, transform .1s}
-  .beatdots i.on{background:var(--gold); box-shadow:0 0 12px rgba(255,201,61,.7); transform:scale(1.22)}
-  #barInfo{font-size:10.5px; font-weight:800; color:var(--muted2); letter-spacing:.06em; font-variant-numeric:tabular-nums; white-space:nowrap}
-  .progress{height:3px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden; flex:none}
-  .progress i{display:block; height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,var(--pink),var(--gold),var(--cyan)); transition:width .15s linear}
-  /* ---------- field ---------- */
-  #field{
-    position:relative; flex:1 1 auto; min-height:240px; border-radius:20px; overflow:hidden;
-    border:1px solid #232336; background:#08080F;
-    box-shadow:0 24px 60px -34px #000, inset 0 1px 0 rgba(255,255,255,.05);
-    touch-action:none;
-  }
-  #field canvas{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none}
-  #cam{position:absolute; width:2px; height:2px; opacity:0; pointer-events:none; left:-10px; top:-10px}
-  /* labels above rings */
-  .labels{position:absolute; inset:0; pointer-events:none; z-index:2; opacity:1; transition:opacity .3s}
-  #field.is-playing .labels{opacity:0}
-  .labels .lab{
-    position:absolute; transform:translate(-50%,-50%); padding:4px 11px; border-radius:99px;
-    font-size:clamp(11px,1.5vw,14px); font-weight:900; letter-spacing:.02em; white-space:nowrap;
-    background:rgba(8,8,16,.62); border:1px solid currentColor; backdrop-filter:blur(4px);
-  }
-  .labels .lab.L{color:var(--pink-hi); box-shadow:0 0 18px -6px rgba(255,61,139,.9)}
-  .labels .lab.R{color:var(--cyan-hi); box-shadow:0 0 18px -6px rgba(53,214,255,.9)}
-  /* HUD */
-  .hud{position:absolute; inset:0; pointer-events:none; z-index:3}
-  .comboBox{position:absolute; left:clamp(10px,2.4vw,22px); top:26%; text-align:left}
-  .comboBox .num{font-size:clamp(34px,7vw,62px); font-weight:900; line-height:.92; letter-spacing:-.05em;
-    color:var(--gold); text-shadow:0 0 26px rgba(255,201,61,.5), 0 4px 18px rgba(0,0,0,.7)}
-  .comboBox .cap{font-size:clamp(10px,1.3vw,13px); font-weight:900; letter-spacing:.22em; color:var(--muted); margin-top:2px}
-  .comboBox .mult{font-size:clamp(9.5px,1.2vw,12px); font-weight:800; color:var(--muted2); margin-top:3px; font-variant-numeric:tabular-nums}
-  .scoreBox{position:absolute; right:clamp(10px,2.4vw,22px); top:clamp(10px,2vw,18px); text-align:right}
-  .scoreBox .cap{font-size:clamp(9px,1.2vw,11px); font-weight:900; letter-spacing:.26em; color:var(--muted2)}
-  .scoreBox .num{font-size:clamp(26px,4.6vw,44px); font-weight:900; letter-spacing:-.04em; color:var(--ink);
-    text-shadow:0 0 22px rgba(244,240,255,.35), 0 4px 16px rgba(0,0,0,.7)}
-  .judge{
-    position:absolute; left:0; right:0; top:34%; text-align:center; z-index:5;
-    font-size:clamp(24px,5vw,50px); font-weight:900; letter-spacing:-.03em; opacity:0; pointer-events:none;
-    text-shadow:0 8px 28px rgba(0,0,0,.7);
-  }
-  .judge.show{animation:judgePop .6s cubic-bezier(.2,.8,.3,1)}
-  @keyframes judgePop{
-    0%{opacity:0; transform:scale(.7)}
-    16%{opacity:1; transform:scale(1.14)}
-    64%{opacity:1; transform:scale(1)}
-    100%{opacity:0; transform:scale(.97)}
-  }
-  /* camera badge */
-  .camBadge{
-    position:absolute; left:50%; transform:translateX(-50%); bottom:clamp(78px,11vw,96px); z-index:4;
-    display:none; align-items:center; gap:7px; padding:5px 10px; border-radius:99px;
-    background:rgba(8,8,16,.62); border:1px solid rgba(53,214,255,.35); font-size:10px; font-weight:900;
-    color:var(--cyan-hi); letter-spacing:.06em; pointer-events:none;
-  }
-  #field.cam .camBadge{display:flex}
-  .camBadge .meter{width:34px; height:5px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden; display:block}
-  .camBadge .meter b{display:block; height:100%; width:0%; border-radius:99px}
-  .camBadge .meter.l b{background:var(--pink)}
-  .camBadge .meter.r b{background:var(--cyan)}
-  /* field buttons */
-  .fieldBtns{position:absolute; left:10px; top:10px; z-index:7; display:none; gap:7px}
-  #field.is-playing .fieldBtns, #field.is-paused .fieldBtns{display:flex}
-  .mini{
-    width:42px; height:42px; border-radius:13px; border:1px solid var(--line);
-    background:rgba(12,12,22,.72); backdrop-filter:blur(6px); font-size:16px;
-    display:inline-flex; align-items:center; justify-content:center;
-  }
-  .mini:active{transform:scale(.94)}
-  /* touch buttons */
-  .touchbar{
-    position:absolute; left:0; right:0; bottom:10px; z-index:6; display:flex; justify-content:space-between;
-    padding:0 clamp(10px,2.4vw,20px); pointer-events:none; opacity:0; transition:opacity .2s;
-  }
-  #field.is-playing .touchbar, #field.is-paused .touchbar, #field.is-countdown .touchbar{opacity:1}
-  .touch{
-    pointer-events:auto; width:clamp(104px,25vw,164px); height:clamp(54px,8vh,66px);
-    border-radius:18px; border:2px solid; background:rgba(10,10,20,.62); backdrop-filter:blur(6px);
-    font-size:clamp(14px,2vw,18px); font-weight:900; display:inline-flex; align-items:center; justify-content:center; gap:7px;
-    transition:transform .06s, background .12s, box-shadow .12s;
-  }
-  .touch span{font-size:.92em}
-  .touch.L{color:var(--pink-hi); border-color:rgba(255,61,139,.65); box-shadow:0 0 26px -12px var(--pink)}
-  .touch.R{color:var(--cyan-hi); border-color:rgba(53,214,255,.65); box-shadow:0 0 26px -12px var(--cyan)}
-  .touch.L.hit{background:rgba(255,61,139,.35); transform:scale(.96)}
-  .touch.R.hit{background:rgba(53,214,255,.35); transform:scale(.96)}
-  /* overlays */
-  .overlay{
-    position:absolute; inset:0; z-index:10; display:none; align-items:center; justify-content:center;
-    padding:clamp(10px,2vw,22px); background:rgba(5,5,10,.66); backdrop-filter:blur(7px);
-  }
-  .overlay.show{display:flex}
-  .card{
-    width:min(560px,100%); max-height:100%; overflow:auto; text-align:center;
-    background:linear-gradient(180deg, rgba(24,24,38,.96), rgba(12,12,22,.96));
-    border:1px solid var(--line); border-radius:20px; padding:clamp(16px,3vw,26px);
-    box-shadow:0 30px 80px -40px #000, inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .kicker{font-size:9.5px; font-weight:900; letter-spacing:.28em; color:var(--muted2)}
-  .card h2{margin:7px 0 6px; font-size:clamp(21px,3.4vw,29px); font-weight:900; letter-spacing:-.03em}
-  .card p{margin:0 0 12px; font-size:clamp(12px,1.7vw,14px); line-height:1.55; color:var(--muted)}
-  .card p b{color:var(--ink)}
-  .howrow{display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:2px 0 14px}
-  .howrow span{display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:9px;
-    background:rgba(255,255,255,.05); border:1px solid var(--line); font-size:11px; font-weight:800; color:var(--muted)}
-  .howrow span kbd{font:inherit; color:var(--ink); background:rgba(255,255,255,.08); border-radius:5px; padding:1px 5px}
-  .primary{
-    display:block; width:100%; padding:15px 18px; border-radius:15px; border:0;
-    font-size:clamp(16px,2.3vw,19px); font-weight:900; letter-spacing:-.01em; color:#12030A;
-    background:linear-gradient(100deg,var(--pink),var(--gold) 58%,var(--cyan));
-    box-shadow:0 16px 34px -18px rgba(255,61,139,.85);
-    transition:transform .08s, filter .12s;
-  }
-  .primary:active{transform:scale(.985); filter:brightness(1.06)}
-  .ghost{
-    display:block; width:100%; margin-top:8px; padding:11px 14px; border-radius:13px;
-    border:1px solid var(--line); background:rgba(255,255,255,.03); font-size:13px; font-weight:800; color:var(--muted);
-  }
-  .ghost:active{transform:scale(.99)}
-  .tip{margin:10px 0 0 !important; font-size:11px !important; color:var(--muted2) !important; line-height:1.5}
-  .results{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0 16px}
-  .results div{padding:10px 8px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid var(--line)}
-  .results .k{font-size:10px; font-weight:900; letter-spacing:.14em; color:var(--muted2)}
-  .results .v{font-size:clamp(17px,2.6vw,22px); font-weight:900; font-variant-numeric:tabular-nums; margin-top:2px}
-  .grade{font-size:clamp(38px,7vw,58px); font-weight:900; line-height:1; letter-spacing:-.06em;
-    background:linear-gradient(100deg,var(--pink),var(--gold),var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent}
-  /* countdown */
-  .countdown{
-    position:absolute; inset:0; z-index:11; display:none; align-items:center; justify-content:center;
-    font-size:clamp(72px,18vw,168px); font-weight:900; color:var(--ink); pointer-events:none;
-    text-shadow:0 0 60px rgba(53,214,255,.65), 0 0 120px rgba(255,61,139,.5);
-  }
-  .countdown.show{display:flex; animation:cdPop .42s ease-out}
-  @keyframes cdPop{0%{opacity:.2; transform:scale(1.5)}100%{opacity:1; transform:scale(1)}}
-  /* toast */
-  .toast{
-    position:absolute; left:50%; bottom:clamp(70px,12vw,104px); transform:translate(-50%,10px);
-    padding:9px 14px; border-radius:11px; background:rgba(10,10,20,.92); border:1px solid var(--line);
-    font-size:12px; font-weight:800; color:var(--ink); z-index:14; opacity:0; pointer-events:none;
-    transition:opacity .2s, transform .2s; max-width:86%; text-align:center;
-  }
-  .toast.show{opacity:1; transform:translate(-50%,0)}
-  .focusExit{
-    position:absolute; right:10px; top:10px; z-index:9; display:none;
-    padding:7px 11px; border-radius:10px; border:1px solid var(--line);
-    background:rgba(10,10,20,.55); font-size:11px; font-weight:800; color:var(--muted);
-    opacity:.35; transition:opacity .2s;
-  }
-  .focusExit:hover{opacity:1}
-  #field.focus .focusExit{display:block}
-  /* ---------- controls ---------- */
-  .controls{
-    flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:7px 13px;
-    padding:7px 10px; border-radius:15px; border:1px solid var(--line); background:rgba(18,18,30,.72);
-  }
-  .ctl{display:flex; align-items:center; gap:7px; flex:0 0 auto}
-  .ctl .lab{font-size:10.5px; font-weight:900; letter-spacing:.08em; color:var(--muted2); white-space:nowrap}
-  .ctl .lab b{color:var(--ink); font-variant-numeric:tabular-nums}
-  .seg{display:flex; gap:3px; padding:3px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid var(--line)}
-  .seg button{
-    border:0; background:transparent; color:var(--muted); font-size:11.5px; font-weight:900;
-    padding:5px 9px; border-radius:7px; white-space:nowrap; transition:background .12s, color .12s;
-  }
-  .seg button.on{background:linear-gradient(100deg,var(--pink),var(--cyan)); color:#0A0410}
-  input[type=range]{
-    -webkit-appearance:none; appearance:none; height:5px; border-radius:99px; outline:0;
-    background:linear-gradient(90deg, rgba(255,61,139,.75), rgba(53,214,255,.75));
-    width:clamp(84px,13vw,150px);
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none; width:17px; height:17px; border-radius:50%; background:#fff;
-    border:3px solid #0B0B16; box-shadow:0 0 12px rgba(255,255,255,.55); cursor:pointer;
-  }
-  input[type=range]::-moz-range-thumb{width:14px;height:14px;border:3px solid #0B0B16;border-radius:50%;background:#fff}
-  .keyhint{flex:0 0 auto; margin-left:auto; font-size:10.5px; font-weight:800; color:var(--muted2); letter-spacing:.02em; white-space:nowrap}
-  .keyhint kbd{font:inherit; color:var(--muted); background:rgba(255,255,255,.07); border-radius:5px; padding:1px 5px; margin:0 1px}
-  /* focus mode */
-  #field.focus{border-radius:0; border-color:transparent}
-  body.focus #app{max-width:none; padding:0; gap:0}
-  body.focus .topbar, body.focus .metabar, body.focus .progress, body.focus .controls{display:none}
-  body.focus #field{border-radius:0; flex:1 1 auto}
-  @media (max-width:820px){
-    .keyhint{display:none}
-    .comboBox{top:20%}
-  }
-  @media (max-width:640px){
-    .controls{gap:5px 9px}
-    .seg button{padding:5px 7px; font-size:11px}
-    input[type=range]{width:78px}
-  }
-  @media (max-height:520px){
-    .brand .sub{display:none}
-    .touch{height:46px}
-    .camBadge{bottom:62px}
+  @media (max-height:460px){
+    #top{min-height:48px;padding-top:calc(4px + env(safe-area-inset-top))}
+    #beatBig{font-size:clamp(34px,10vmin,80px)}
   }
 </style>
 </head>
 <body>
-<div id="app">
-  <header class="topbar">
-    <div class="brand">
-      <span class="dot"></span>
-      <div>
-        <h1>모션 지휘 게임</h1>
-        <div class="sub">MOTION CONDUCTOR</div>
-      </div>
-    </div>
-    <div class="badges">
-      <span class="chip" id="chipTime">00:00</span>
-      <button class="ic" id="camBtn" aria-label="카메라 켜기" title="카메라로 손 인식">📷</button>
-      <button class="ic on" id="soundBtn" aria-label="소리 켜짐" title="소리">🔊</button>
-      <button class="ic" id="focusBtn" aria-label="화면만 보기" title="화면만 보기 (H)">👁️</button>
-      <button class="ic" id="fsBtn" aria-label="전체화면" title="전체화면 (F)">⛶</button>
+<div id="app" class="mode-move">
+  <header id="top">
+    <div class="brand"><i>🎼</i><div><span class="bt">모션 따라하기</span><small>수야 국악 수업 · 카메라 없이</small></div></div>
+    <nav id="modes">
+      <button class="tab on" data-mode="move"><span class="long">🕺 동작 따라하기</span><span class="short">🕺 동작</span></button>
+      <button class="tab" data-mode="conduct"><span class="long">🎼 지휘 궤적</span><span class="short">🎼 지휘</span></button>
+    </nav>
+    <div class="top-actions">
+      <button class="icobtn" id="btnPause" title="잠깐 멈추기 (P)">⏸</button>
+      <button class="icobtn" id="btnSound" title="반주 소리 (S)">🔊</button>
+      <button class="icobtn" id="btnFull" title="전체화면 (F)">⛶</button>
+      <button class="icobtn" id="btnSettings" title="설정">⚙️</button>
     </div>
   </header>
 
-  <div class="metabar">
-    <span id="stageName">1단계 · 천천히</span>
-    <div class="beatdots" id="beatdots"></div>
-    <span id="barInfo">마디 1</span>
-  </div>
-  <div class="progress"><i id="prog"></i></div>
+  <main id="stage">
+    <canvas id="cv"></canvas>
 
-  <main id="field" class="is-idle">
-    <video id="cam" playsinline webkit-playsinline muted autoplay></video>
-    <canvas id="stage" aria-hidden="true"></canvas>
-
-    <div class="labels">
-      <span id="labelL" class="lab L">왼손 ✋</span>
-      <span id="labelR" class="lab R">🤚 오른손</span>
+    <div id="hudL">
+      <div id="beatBig">1<small>박</small></div>
+      <div id="combo"><b>×1.0</b><span>콤보 0</span></div>
     </div>
 
-    <div class="hud">
-      <div class="comboBox">
-        <div class="num" id="comboNum">0</div>
-        <div class="cap">COMBO</div>
-        <div class="mult" id="multNum">점수 ×1.0</div>
-      </div>
-      <div class="scoreBox">
-        <div class="cap">SCORE</div>
-        <div class="num" id="scoreNum">0</div>
-      </div>
-    </div>
-    <div id="judge" class="judge"></div>
-
-    <div class="camBadge">
-      <span>손 인식</span>
-      <i class="meter l"><b id="mL"></b></i>
-      <i class="meter r"><b id="mR"></b></i>
+    <div id="hudR">
+      <div class="lab" id="scoreLab">SCORE</div>
+      <div id="scoreVal">0</div>
+      <div class="sub" id="scoreSub">함께 춤춘 동작</div>
     </div>
 
-    <div class="fieldBtns">
-      <button class="mini" id="pauseBtn" aria-label="일시정지">⏸</button>
-      <button class="mini" id="againBtn" aria-label="처음부터">↻</button>
+    <div id="action">
+      <div id="actionMain">준비!</div>
+      <div id="actionSub">화면 속 움직임을 보고 그대로 따라 해요</div>
     </div>
 
-    <div class="touchbar">
-      <button class="touch L" id="tL">✋<span>왼손</span></button>
-      <button class="touch R" id="tR"><span>오른손</span>🤚</button>
-    </div>
+    <div id="nextChip"><span class="lab">다음 동작</span><b id="nextVal">—</b></div>
+    <div id="dots"></div>
 
-    <div class="overlay show" id="startPanel">
-      <div class="card">
-        <div class="kicker">MOTION CONDUCTOR · 지휘 리듬</div>
-        <h2>지휘해 보세요! 🎼</h2>
-        <p>노트가 링에 닿는 순간 <b>왼손</b>·<b>오른손</b>을 움직여요.<br><b>양손</b> 노트는 두 손을 함께!</p>
-        <div class="howrow">
-          <span>✋ 왼손 <kbd>A</kbd><kbd>←</kbd></span>
-          <span>🤚 오른손 <kbd>L</kbd><kbd>→</kbd></span>
-          <span>🙌 양손 <kbd>Space</kbd></span>
+    <button id="tapBtn" title="짝! (스페이스)">👏<span>짝!</span></button>
+    <div id="traceBadge">손끝으로 따라 그려요 · 정확도 <b id="tracePct">0%</b></div>
+
+    <div id="count"><div id="countNum">4</div><div id="countHint">준비!</div></div>
+    <div id="popups"></div>
+
+    <!-- 시작 화면 -->
+    <section class="screen on" id="start">
+      <div class="wrap">
+        <div class="start-kicker">수야 국악 수업 · 카메라 필요 없음</div>
+        <h1 class="start-title">모션 <em>따라하기</em> 게임</h1>
+        <p class="start-desc">화면 속 캐릭터의 움직임을 보고 아이들이 몸으로 따라 하는 수업용 게임이에요.<br>
+          카메라도 마이크도 쓰지 않아요. 교실 큰 화면에 띄워 두고 다 같이 놀면 됩니다.</p>
+        <div class="mode-cards">
+          <button class="mode-card m1" data-start="move">
+            <span class="mc-emoji">🕺</span>
+            <span class="mc-name">동작 따라하기</span>
+            <span class="mc-desc">릴스처럼 빠짝! 오른손 위로 · 양손 만세 · 박수 짝!<br>박자에 맞춰 동작이 바뀌어요.</span>
+            <span class="mc-go">시작하기 ▶</span>
+          </button>
+          <button class="mode-card m2" data-start="conduct">
+            <span class="mc-emoji">🎼</span>
+            <span class="mc-name">지휘 궤적 따라하기</span>
+            <span class="mc-desc">4/4 · 3/4 · 2/4 지휘 도형을 크게 보여 줘요.<br>손끝으로 궤적을 따라 그려 볼 수도 있어요.</span>
+            <span class="mc-go">시작하기 ▶</span>
+          </button>
         </div>
-        <button class="primary" id="startBtn">▶ 시작</button>
-        <button class="ghost" id="camStartBtn">📷 카메라로 손 인식 켜기</button>
-        <p class="tip" id="camTip">카메라가 없어도 키보드와 화면 버튼으로 그대로 즐길 수 있어요. 교실 프로젝터에서는 <b>화면만 보기</b>를 눌러 보세요.</p>
+        <div class="start-foot">속도 <b>70~130 BPM</b> · 박자 <b>4/4 · 3/4 · 2/4</b> · 반주 소리 <b>켜기/끄기</b> — 오른쪽 위 <b>⚙️ 설정</b>에서 바꿔요</div>
       </div>
-    </div>
+    </section>
 
-    <div class="overlay" id="pausePanel">
-      <div class="card">
-        <div class="kicker">일시정지</div>
-        <h2>잠깐 쉬어 가요</h2>
-        <p id="pauseStat">콤보 0 · 점수 0</p>
-        <button class="primary" id="resumeBtn">▶ 계속하기</button>
-        <button class="ghost" id="restartBtn2">↻ 처음부터</button>
-      </div>
-    </div>
-
-    <div class="overlay" id="endPanel">
-      <div class="card">
-        <div class="kicker">연주 끝</div>
-        <div class="grade" id="grade">S</div>
-        <h2 id="endTitle">지휘 완주!</h2>
-        <div class="results">
-          <div><div class="k">SCORE</div><div class="v" id="endScore">0</div></div>
-          <div><div class="k">MAX COMBO</div><div class="v" id="endCombo">0</div></div>
-          <div><div class="k">PERFECT</div><div class="v" id="endPerfect">0</div></div>
-          <div><div class="k">GOOD · MISS</div><div class="v" id="endGood">0 · 0</div></div>
+    <!-- 일시정지 -->
+    <section class="screen" id="pause">
+      <div class="wrap">
+        <div class="big-emoji">⏸️</div>
+        <div class="pause-title">잠깐 쉬는 중</div>
+        <p class="start-desc">다시 누르면 이어서 진행돼요.</p>
+        <div class="btns">
+          <button class="btn primary" id="btnResume">계속하기</button>
+          <button class="btn" id="btnRestart">처음부터</button>
+          <button class="btn" id="btnQuit">그만하기</button>
         </div>
-        <button class="primary" id="againBtn2">↻ 다시 하기</button>
-        <button class="ghost" id="closeBtn">설정으로 돌아가기</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section class="screen" id="result">
+      <div class="wrap">
+        <div class="big-emoji">🎉</div>
+        <div class="pause-title">수고했어요!</div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">점수</div><div class="v" id="rScore">0</div></div>
+          <div class="stat"><div class="k">동작</div><div class="v" id="rMoves">0</div></div>
+          <div class="stat"><div class="k">최고 콤보</div><div class="v" id="rCombo">0</div></div>
+        </div>
+        <p class="start-desc" id="rMsg">다 같이 박자에 맞춰 잘 따라 했어요!</p>
+        <div class="btns">
+          <button class="btn primary" id="btnAgain">한 번 더</button>
+          <button class="btn" id="btnHome">모드 고르기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 설정 -->
+    <div id="settings">
+      <div class="sheet">
+        <div class="sheet-head"><h2>⚙️ 설정</h2><button class="x" id="btnCloseSettings">✕</button></div>
+
+        <div class="row">
+          <div class="row-label">속도 <small>BPM · 70~130</small></div>
+          <div class="rng"><input type="range" id="bpm" min="70" max="130" step="2" value="96"><output id="bpmOut">96</output></div>
+          <div class="chips" id="bpmChips">
+            <button data-bpm="70">70</button><button data-bpm="80">80</button><button data-bpm="96">96</button>
+            <button data-bpm="110">110</button><button data-bpm="120">120</button><button data-bpm="130">130</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">난이도 <small>동작 따라하기</small></div>
+          <div class="seg" id="diffSeg">
+            <button data-diff="1">쉬움<small> · 4박에 한 동작</small></button>
+            <button data-diff="2" class="on">보통<small> · 2박에 한 동작</small></button>
+            <button data-diff="3">어려움<small> · 1박에 한 동작</small></button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">박자 <small>지휘 궤적</small></div>
+          <div class="seg" id="sigSeg">
+            <button data-sig="4" class="on">4/4 · 1↓ 2← 3→ 4↑</button>
+            <button data-sig="3">3/4 · 1↓ 2→ 3↑</button>
+            <button data-sig="2">2/4 · 1↓ 2↑</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-label">반주 소리</div>
+          <button class="toggle on" id="soundToggle"><span>🔊 켜짐</span><span>탭해서 끄기</span></button>
+        </div>
+
+        <div class="row">
+          <div class="row-label">카운트다운</div>
+          <button class="toggle on" id="countToggle"><span>4박 준비</span><span>탭해서 끄기</span></button>
+        </div>
+
+        <p class="sheet-note">카메라·마이크를 쓰지 않아요. 화면에 보이는 동작만으로 진행되니 교실 큰 화면·전자칠판·태블릿 어디서든 바로 열립니다.</p>
       </div>
     </div>
-
-    <div class="countdown" id="countdown"></div>
-    <div class="toast" id="toast"></div>
-    <button class="focusExit" id="focusExit">조작 보이기</button>
   </main>
-
-  <footer class="controls">
-    <div class="ctl">
-      <span class="lab">박자</span>
-      <div class="seg" id="meterSeg">
-        <button data-m="4" class="on">4/4</button>
-        <button data-m="3">3/4</button>
-        <button data-m="2">2/4</button>
-      </div>
-    </div>
-    <div class="ctl">
-      <span class="lab">템포 <b id="bpmLab">96</b> BPM</span>
-      <input type="range" id="bpmRange" min="70" max="130" step="1" value="96" aria-label="템포">
-    </div>
-    <div class="ctl">
-      <span class="lab">코스</span>
-      <div class="seg" id="lenSeg">
-        <button data-l="60" class="on">1분</button>
-        <button data-l="120">2분</button>
-        <button data-l="0">자유</button>
-      </div>
-    </div>
-    <div class="ctl">
-      <span class="lab">손 민감도 <b id="sensLab">5</b></span>
-      <input type="range" id="sensRange" min="1" max="10" step="1" value="5" aria-label="움직임 민감도">
-    </div>
-    <div class="keyhint"><kbd>A</kbd><kbd>←</kbd> 왼손 · <kbd>L</kbd><kbd>→</kbd> 오른손 · <kbd>Space</kbd> 양손</div>
-  </footer>
 </div>
 
 <script>
 (function(){
-  'use strict';
+'use strict';
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const nowSec=()=>performance.now()/1000;
 
-  /* =========================================================
-     constants
-     ========================================================= */
-  const STAGES = [
-    { name: '1단계 · 천천히' },
-    { name: '2단계 · 리듬 타기' },
-    { name: '3단계 · 엇박으로' },
-    { name: '4단계 · 지휘 대장' }
-  ];
-  const COL = {
-    L: { hi:'#FF9AC8', mid:'#FF3D8B', lo:'#B00056', glow:'rgba(255,61,139,.60)' },
-    R: { hi:'#9BEFFF', mid:'#35D6FF', lo:'#056C93', glow:'rgba(53,214,255,.60)' }
-  };
-  const GOLDC = '#FFC93D';
-  const KEY = 'conduct.rhythm.v1';
+/* ══════════════════ 상태 ══════════════════ */
+const S={
+  mode:'move', screen:'start',
+  bpm:96, sig:4, diff:2, sound:true, countdown:true,
+  t0:0, beat:-1, lastBeat:-99, inBar:0, phase:0,
+  poseIdx:'down', nextIdx:'down', moveIdx:-1, seq:[],
+  combo:0, mult:1, score:0, moves:0, bestCombo:0,
+  hands:{L:[64,6], R:[-64,6]},
+  acc:{n:0,sum:0}, dragging:false, tracePts:[],
+  hideUI:false, startedAt:0, finished:false
+};
+const BEATS_PER_MOVE={1:4,2:2,3:1};
+const beatDur=()=>60/S.bpm;
 
-  const HIT_PERFECT = 0.09;   // sec
-  const HIT_GOOD    = 0.20;   // sec
-  const MISS_AFTER  = 0.20;   // sec past note time
-  const APPROACH_BEATS = 2.0;
+/* ══════════════════ 포즈 ══════════════════ */
+/* 좌표계: 몸 중심 x=0, 화면 위가 -y. 캐릭터가 아이들을 마주 보므로
+   연주자의 '오른손'은 화면 왼쪽(-x)에 그려진다. */
+const POSES={
+  down:      {name:'양손 내리고',   sub:'양손을 내리고 준비',            L:[ 64,  6], R:[-64,  6], tag:'rest'},
+  rightUp:   {name:'오른손 위로',   sub:'오른손을 하늘로 쭉!',          L:[ 64,  6], R:[-58,-208], tag:'up'},
+  leftUp:    {name:'왼손 위로',     sub:'왼손을 하늘로 쭉!',            L:[ 58,-208], R:[-64,  6], tag:'up'},
+  bothUp:    {name:'양손 만세',     sub:'양손을 쭉 올려요!',            L:[ 88,-206], R:[-88,-206], tag:'up'},
+  bothOut:   {name:'양손 옆으로',   sub:'팔을 옆으로 쫙 펴요',          L:[168, -92], R:[-168,-92], tag:'out'},
+  clap:      {name:'박수 짝!',      sub:'손뼉을 짝!',                   L:[ 14, -70], R:[-14, -70], tag:'clap'},
+  cross:     {name:'크로스!',       sub:'두 팔을 엇갈리게!',            L:[-62, -96], R:[ 62, -96], tag:'cross'},
+  rightFront:{name:'오른손 앞으로', sub:'오른손을 앞으로 쭉',           L:[ 64,  6], R:[-14,-130], tag:'front'},
+  leftFront: {name:'왼손 앞으로',   sub:'왼손을 앞으로 쭉',             L:[ 14,-130], R:[-64,  6], tag:'front'},
+  hips:      {name:'허리 짚고',     sub:'허리에 손을 얹어요',           L:[ 36,  -8], R:[-36,  -8], tag:'hip', elb:'out'},
+  rightDiag: {name:'오른손 대각선', sub:'오른손을 비스듬히 위로!',      L:[ 64,  6], R:[-146,-186], tag:'up'},
+  leftDiag:  {name:'왼손 대각선',   sub:'왼손을 비스듬히 위로!',        L:[146,-186], R:[-64,  6], tag:'up'}
+};
+const POOL={
+  1:['down','rightUp','leftUp','bothUp','bothOut','clap'],
+  2:['down','rightUp','leftUp','bothUp','bothOut','clap','cross','rightFront','leftFront','hips'],
+  3:['rightUp','leftUp','bothUp','bothOut','clap','cross','rightFront','leftFront','hips','rightDiag','leftDiag','bothUp']
+};
 
-  /* =========================================================
-     helpers
-     ========================================================= */
-  const $ = id => document.getElementById(id);
-  const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
-  const lerp = (a,b,t) => a + (b-a)*t;
-  function fmtTime(sec){
-    sec = Math.max(0, Math.round(sec));
-    const m = Math.floor(sec/60), s = sec%60;
-    return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+/* ══════════════════ 지휘 도형 ══════════════════ */
+const PATTERNS={
+  4:{pts:[[0,-1],[0,1],[-1.28,0.2],[1.28,0.2]], arrows:['↓','←','→','↑'],
+     accent:['강','약','중강','약'], desc:['아래로 세게','왼쪽으로','오른쪽으로','위로'],
+     tip:'도형 1↓ 2← 3→ 4↑'},
+  3:{pts:[[0,-1],[0,1],[1.28,0.2]], arrows:['↓','→','↑'],
+     accent:['강','약','약'], desc:['아래로 세게','오른쪽으로','위로'],
+     tip:'도형 1↓ 2→ 3↑'},
+  2:{pts:[[0,-1],[0,1]], arrows:['↓','↑'],
+     accent:['강','약'], desc:['아래로 세게','위로'],
+     tip:'도형 1↓ 2↑'}
+};
+const ACC_COLOR={'강':'#ffd34d','중강':'#ff3d8b','약':'#35d6ff'};
+
+/* ══════════════════ 사운드 ══════════════════ */
+const SND={
+  ctx:null, master:null, noise:null,
+  ensure(){
+    if(!this.ctx){
+      const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      this.ctx=new AC();
+      this.master=this.ctx.createGain(); this.master.gain.value=.6; this.master.connect(this.ctx.destination);
+      const n=Math.floor(this.ctx.sampleRate*.3);
+      const buf=this.ctx.createBuffer(1,n,this.ctx.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4);
+      this.noise=buf;
+    }
+    if(this.ctx.state==='suspended') this.ctx.resume();
+  },
+  tone(freq,dur,gain,type,delay,glide){
+    if(!this.ctx||!S.sound) return;
+    const t=this.ctx.currentTime+(delay||0);
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+    if(glide) o.frequency.exponentialRampToValueAtTime(Math.max(30,glide),t+dur);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(.0003,gain),t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+.03);
+  },
+  click(inBar,delay){
+    const strong=inBar===0;
+    this.tone(strong?1760:1180,.06,strong?.42:.2,'triangle',delay);
+    this.tone(strong?230:170,.11,strong?.26:.1,'sine',delay);
+  },
+  clap(delay){
+    if(!this.ctx||!S.sound) return;
+    const t=this.ctx.currentTime+(delay||0);
+    const src=this.ctx.createBufferSource(); src.buffer=this.noise;
+    const bp=this.ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2100; bp.Q.value=.9;
+    const g=this.ctx.createGain(); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+    src.connect(bp); bp.connect(g); g.connect(this.master); src.start(t); src.stop(t+.2);
+  },
+  chime(delay){
+    [784,1046,1318].forEach((f,i)=>this.tone(f,.2,.16,'sine',(delay||0)+i*.055));
+  },
+  cue(delay){
+    [523,659,784,1046].forEach((f,i)=>this.tone(f,.22,.15,'triangle',(delay||0)+i*.07));
+  },
+  whoosh(delay){
+    if(!this.ctx||!S.sound) return;
+    const t=this.ctx.currentTime+(delay||0);
+    const src=this.ctx.createBufferSource(); src.buffer=this.noise;
+    const bp=this.ctx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=2.4;
+    bp.frequency.setValueAtTime(900,t); bp.frequency.exponentialRampToValueAtTime(2600,t+.13);
+    const g=this.ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.14,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+    src.connect(bp); bp.connect(g); g.connect(this.master); src.start(t); src.stop(t+.18);
   }
+};
 
-  /* =========================================================
-     settings state
-     ========================================================= */
-  const saved = (function(){
-    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ return {}; }
-  })();
-  const S = {
-    phase: 'idle',            // idle | countdown | playing | paused | ended
-    meter: [2,3,4].indexOf(saved.meter|0) >= 0 ? (saved.meter|0) : 4,
-    bpm: clamp((saved.bpm|0) || 96, 70, 130),
-    lengthSec: [0,60,120].indexOf(saved.lengthSec) >= 0 ? saved.lengthSec : 60,
-    sens: clamp((saved.sens|0) || 5, 1, 10),
-    sound: saved.sound !== false,
-    focus: false,
-    notes: [],
-    totalBeats: 0,
-    stageBars: 8,
-    anchorBeat: 0, anchorTime: 0, frozenBeat: 0,
-    nextMetroBeat: 0,
-    combo: 0, maxCombo: 0, score: 0,
-    perfect: 0, good: 0, miss: 0, judged: 0,
-    cdShown: -1,
-    lastStage: '', lastBar: -1, lastTimeLabel: ''
-  };
-  function saveSettings(){
-    try {
-      localStorage.setItem(KEY, JSON.stringify({
-        meter: S.meter, bpm: S.bpm, lengthSec: S.lengthSec, sens: S.sens, sound: S.sound
-      }));
-    } catch(e){}
+/* ══════════════════ 캔버스 ══════════════════ */
+const cv=$('#cv'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const view={cx:0,feetY:0,s:1,u:100,py:0,portrait:false};
+
+function resize(){
+  const r=cv.getBoundingClientRect();
+  W=Math.max(1,r.width); H=Math.max(1,r.height);
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  layout();
+}
+function layout(){
+  const portrait=W<H*.92;
+  view.portrait=portrait;
+  if(S.mode==='conduct'){
+    if(portrait){
+      view.s=H*.34/311; view.feetY=H*.93; view.cx=W*.5; view.pcx=W*.5;
+      view.u=Math.min(W*.26,H*.118); view.py=H*.20;
+    }else{
+      view.s=H*.50/311; view.feetY=H*.935; view.cx=W*.60; view.pcx=W*.365;
+      view.u=Math.min(W*.15,H*.245); view.py=H*.335;
+    }
+  }else{
+    view.s=(portrait?H*.44:H*.62)/311;
+    view.feetY=H*(portrait?.80:.88);
+    view.cx=W*.5;
+    view.u=Math.min(W,H)*.14;
+    view.py=H*.35;
   }
+}
+window.addEventListener('resize',resize);
+if(window.ResizeObserver) new ResizeObserver(resize).observe($('#stage'));
 
-  /* =========================================================
-     dom
-     ========================================================= */
-  const field = $('field'), cvs = $('stage'), ctx = cvs.getContext('2d');
-  const camVideo = $('cam');
-  const comboNum = $('comboNum'), scoreNum = $('scoreNum'), multNum = $('multNum');
-  const judgeEl = $('judge'), countdownEl = $('countdown'), toastEl = $('toast');
-  const stageName = $('stageName'), barInfo = $('barInfo'), progEl = $('prog');
-  const chipTime = $('chipTime'), beatdotsEl = $('beatdots');
-  const startPanel = $('startPanel'), pausePanel = $('pausePanel'), endPanel = $('endPanel');
-  const labelL = $('labelL'), labelR = $('labelR');
-  const mL = $('mL'), mR = $('mR');
-  const camBtn = $('camBtn'), soundBtn = $('soundBtn'), focusBtn = $('focusBtn'), fsBtn = $('fsBtn');
-  const bpmRange = $('bpmRange'), bpmLab = $('bpmLab'), sensRange = $('sensRange'), sensLab = $('sensLab');
-  const tL = $('tL'), tR = $('tR');
-
-  /* =========================================================
-     layout / geometry
-     ========================================================= */
-  let W = 0, H = 0, DPR = 1;
-  const G = { judgeY: 0, ringR: 50, noteR: 34, xL: 0, xR: 0 };
-
-  function layout(){
-    const rect = cvs.getBoundingClientRect();
-    W = Math.max(1, rect.width);
-    H = Math.max(1, rect.height);
-    G.ringR = clamp(Math.min(W, H) * 0.118, 34, 92);
-    G.noteR = G.ringR * 0.72;
-    G.judgeY = H - Math.max(G.ringR + 86, H * 0.22);
-    // wide screens: spread arms a bit further
-    const spread = W > 760 ? 0.305 : 0.285;
-    G.xL = W * (0.5 - spread);
-    G.xR = W * (0.5 + spread);
-    labelL.style.left = G.xL + 'px';
-    labelR.style.left = G.xR + 'px';
-    labelL.style.top = '52px';
-    labelR.style.top = '52px';
-    // beat dots
-    buildBeatdots();
+/* ══════════════════ 시퀀스 ══════════════════ */
+function buildSeq(n){
+  const pool=POOL[S.diff], out=[]; let p1=null,p2=null;
+  for(let i=0;i<n;i++){
+    let p,t=0;
+    do{ p=pool[(Math.random()*pool.length)|0]; t++; }
+    while(t<40 && (p===p1 || (p===p2 && Math.random()<.5)));
+    out.push(p); p2=p1; p1=p;
   }
+  return out;
+}
 
-  function buildBeatdots(){
-    if (beatdotsEl.childElementCount !== S.meter){
-      beatdotsEl.innerHTML = '';
-      for (let i=0;i<S.meter;i++) beatdotsEl.appendChild(document.createElement('i'));
+/* ══════════════════ 화면 전환 ══════════════════ */
+function setScreen(s){
+  S.screen=s;
+  const map={start:'#start',pause:'#pause',result:'#result'};
+  Object.keys(map).forEach(k=>$(map[k]).classList.toggle('on',k===s));
+  $('#count').classList.toggle('on',s==='countin');
+  document.body.classList.toggle('playing',s==='play'||s==='countin');
+  if(s==='result') fillResult();
+}
+
+function startGame(mode){
+  if(mode) S.mode=mode;
+  const app=$('#app'); app.classList.toggle('mode-move',S.mode==='move'); app.classList.toggle('mode-conduct',S.mode==='conduct');
+  $$('#modes .tab').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+  layout();
+  S.combo=0;S.mult=1;S.score=0;S.moves=0;S.bestCombo=0;S.moveIdx=-1;S.lastBeat=-99;S.beat=-1;
+  S.acc={n:0,sum:0}; S.tracePts=[]; S.finished=false;
+  S.hands={L:[64,6],R:[-64,6]};
+  if(S.mode==='move'){ S.seq=buildSeq(240); S.poseIdx='down'; S.nextIdx=S.seq[0]; }
+  else { S.poseIdx='down'; }
+  lastActionKey=''; refreshStatic();
+  SND.ensure();
+  S.t0=nowSec()+(S.countdown?4*beatDur():0);
+  audioBeat=S.countdown?-4:0;
+  S.startedAt=nowSec();
+  setScreen(S.countdown?'countin':'play');
+  $('#actionMain').textContent='준비!';
+  $('#actionSub').textContent='화면 속 움직임을 보고 그대로 따라 해요';
+  buildDots(); updateHUD(); syncSettings();
+  if(!S.countdown) SND.cue(0);
+}
+
+function quitToStart(){ setScreen('start'); S.finished=false; $('#count').classList.remove('on'); }
+
+/* ══════════════════ 박자 처리 ══════════════════ */
+let audioBeat=0;
+function scheduleAudio(){
+  if(!SND.ctx){ audioBeat=Math.max(audioBeat,curBeat()+1); return; }
+  if(!S.sound){ audioBeat=Math.max(audioBeat,curBeat()+1); return; }
+  const horizon=nowSec()+.2;
+  let b=audioBeat, guard=0;
+  while(S.t0+b*beatDur()<horizon && guard++<8){
+    const at=S.t0+b*beatDur(), d=Math.max(.01,at-nowSec());
+    const inBar=((b%S.sig)+S.sig)%S.sig;
+    SND.click(inBar,d);
+    b++;
+  }
+  audioBeat=Math.max(audioBeat,b);
+}
+const curBeat=()=>Math.floor((nowSec()-S.t0)/beatDur());
+
+function onBeat(b){
+  S.beat=b;
+  const inBar=((b%S.sig)+S.sig)%S.sig;
+  const changed=(inBar!==S.inBar);
+  S.inBar=inBar;
+  if(S.mode==='move'){
+    const per=BEATS_PER_MOVE[S.diff];
+    const mi=Math.floor(b/per);
+    if(mi!==S.moveIdx){
+      S.moveIdx=mi;
+      S.poseIdx=S.seq[mi%S.seq.length];
+      S.nextIdx=S.seq[(mi+1)%S.seq.length];
+      S.moves++; S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo);
+      S.mult=1+Math.min(10,Math.floor(S.combo/10))*.1;
+      S.score+=Math.round(100*S.mult);
+      const P=POSES[S.poseIdx];
+      if(P.tag==='clap'||P.tag==='cross'){ SND.clap(0); ring(); }
+      if(S.combo>0 && S.combo%10===0){ popup('COMBO '+S.combo+' 🔥'); SND.chime(0); }
+      updateAction(true); updateHUD();
     }
   }
+  if(changed) updateDots();
+  if(S.mode==='conduct'){ updateAction(true); updateHUD(); }
+}
 
-  function resize(){
-    DPR = Math.min(2, window.devicePixelRatio || 1);
-    const rect = cvs.getBoundingClientRect();
-    cvs.width = Math.max(1, Math.round(rect.width * DPR));
-    cvs.height = Math.max(1, Math.round(rect.height * DPR));
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    layout();
+/* ══════════════════ HUD ══════════════════ */
+const hudCache={beat:'',score:'',combo:'',pct:''};
+function buildDots(){
+  const n=S.mode==='move'?4:S.sig;
+  const d=$('#dots'); d.innerHTML='';
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');
+    el.className='dot'+(i===0?' strong':'');
+    d.appendChild(el);
   }
+}
+function updateDots(){
+  const dots=$$('#dots .dot');
+  if(!dots.length) return;
+  const i=S.inBar%dots.length;
+  dots.forEach((el,k)=>el.classList.toggle('on',k===i));
+}
+function refreshStatic(){
+  if(S.mode==='move'){
+    $('#scoreLab').textContent='SCORE';
+    $('#scoreSub').textContent='함께 춤춘 동작';
+    $('#scoreVal').textContent=S.score.toLocaleString('ko-KR');
+  }else{
+    $('#scoreLab').textContent='박자';
+    $('#scoreSub').textContent=PATTERNS[S.sig].tip;
+    $('#scoreVal').textContent=S.sig+'/4';
+  }
+  hudCache.beat=''; hudCache.score=''; hudCache.combo=''; hudCache.pct='';
+}
+function updateHUD(){
+  const beatNo=String(S.inBar+1);
+  if(hudCache.beat!==beatNo){
+    hudCache.beat=beatNo;
+    const bb=$('#beatBig');
+    if(bb.firstChild) bb.firstChild.nodeValue=beatNo;
+    bb.classList.add('hit'); clearTimeout(bb._t); bb._t=setTimeout(()=>bb.classList.remove('hit'),120);
+  }
+  if(S.mode==='move'){
+    if(hudCache.score!==S.score){ hudCache.score=S.score; $('#scoreVal').textContent=S.score.toLocaleString('ko-KR'); }
+    const ck=S.mult.toFixed(1)+'|'+S.combo;
+    if(hudCache.combo!==ck){ hudCache.combo=ck; $('#combo').innerHTML='<b>×'+S.mult.toFixed(1)+'</b><span>콤보 '+S.combo+'</span>'; }
+  }else{
+    const pct=Math.round(100*(S.acc.n?S.acc.sum/S.acc.n:0));
+    if(hudCache.pct!==pct){ hudCache.pct=pct; $('#combo').innerHTML='<b>'+pct+'%</b><span>따라 그린 정확도</span>'; }
+  }
+}
+let lastActionKey='';
+function updateAction(animate){
+  const am=$('#actionMain'), as=$('#actionSub');
+  let key,next,mainHtml,sub;
+  if(S.mode==='move'){
+    const P=POSES[S.poseIdx]||POSES.down;
+    key='m:'+S.poseIdx;
+    mainHtml=P.name; sub=P.sub;
+    next=POSES[S.nextIdx]?POSES[S.nextIdx].name:'—';
+  }else{
+    const P=PATTERNS[S.sig], i=S.inBar%P.pts.length;
+    key='c:'+S.sig+':'+i;
+    mainHtml=P.arrows[i]+' <span class="arw">'+P.accent[i]+'</span>';
+    sub=(i+1)+'박 · '+P.desc[i];
+    next=P.tip;
+  }
+  const nv=$('#nextVal'); if(nv) nv.textContent=next;
+  if(key===lastActionKey) return;
+  lastActionKey=key;
+  am.innerHTML=mainHtml; as.textContent=sub;
+  if(animate){ am.classList.remove('pop'); void am.offsetWidth; am.classList.add('pop'); }
+}
 
-  /* =========================================================
-     audio (all synthesized — no external files)
-     ========================================================= */
-  const A = { ctx: null, master: null, comp: null, noise: null };
-  function ensureAudio(){
-    if (A.ctx){
-      if (A.ctx.state === 'suspended') A.ctx.resume();
-      return;
-    }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    A.ctx = new AC({ latencyHint: 'interactive' });
-    A.comp = A.ctx.createDynamicsCompressor();
-    A.comp.threshold.value = -14; A.comp.knee.value = 16; A.comp.ratio.value = 4;
-    A.comp.attack.value = 0.003; A.comp.release.value = 0.18;
-    A.master = A.ctx.createGain();
-    A.master.gain.value = 0.82;
-    A.master.connect(A.comp);
-    A.comp.connect(A.ctx.destination);
-    const len = Math.floor(A.ctx.sampleRate * 0.6);
-    A.noise = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
-    const d = A.noise.getChannelData(0);
-    for (let i=0;i<len;i++) d[i] = Math.random()*2 - 1;
-    if (A.ctx.state === 'suspended') A.ctx.resume();
-  }
-  function noiseSrc(){ const s = A.ctx.createBufferSource(); s.buffer = A.noise; return s; }
-  function env(gain, t, peak, attack, dur){
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(peak, t + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + attack + dur);
-  }
-  // 강박 — 또렷한 우드블록/벨
-  function soundAccent(t){
-    if (!A.ctx || !S.sound) return;
-    const o = A.ctx.createOscillator(), g = A.ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(1180, t);
-    o.frequency.exponentialRampToValueAtTime(940, t + 0.05);
-    env(g, t, 0.30, 0.003, 0.10);
-    o.connect(g); g.connect(A.master);
-    o.start(t); o.stop(t + 0.16);
+/* ══════════════════ 팝업·연출 ══════════════════ */
+function popup(text){
+  const el=document.createElement('div');
+  el.className='popup'; el.textContent=text;
+  el.style.top=(34+Math.random()*12)+'%';
+  $('#popups').appendChild(el);
+  setTimeout(()=>el.remove(),1050);
+}
+let rings=[];
+function ring(){ rings.push({t:nowSec(),x:view.cx,y:toCanvas(0,-70)[1]}); if(rings.length>4) rings.shift(); }
 
-    const n = noiseSrc(), bp = A.ctx.createBiquadFilter(), gn = A.ctx.createGain();
-    bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.4;
-    env(gn, t, 0.16, 0.002, 0.045);
-    n.connect(bp); bp.connect(gn); gn.connect(A.master);
-    n.start(t); n.stop(t + 0.08);
-  }
-  // 약박 — 부드러운 클릭
-  function soundWeak(t){
-    if (!A.ctx || !S.sound) return;
-    const n = noiseSrc(), hp = A.ctx.createBiquadFilter(), g = A.ctx.createGain();
-    hp.type = 'highpass'; hp.frequency.value = 3800;
-    env(g, t, 0.075, 0.001, 0.028);
-    n.connect(hp); hp.connect(g); g.connect(A.master);
-    n.start(t); n.stop(t + 0.05);
+function tap(){
+  if(S.screen!=='play') return;
+  if(nowSec()-(tap.last||0)<.12) return;
+  tap.last=nowSec();
+  SND.clap(0);
+  S.score+=Math.round(50*S.mult);
+  updateHUD();
+  popup('짝! +'+Math.round(50*S.mult));
+  ring();
+}
 
-    const o = A.ctx.createOscillator(), go = A.ctx.createGain();
-    o.type = 'triangle'; o.frequency.value = 1560;
-    env(go, t, 0.05, 0.001, 0.03);
-    o.connect(go); go.connect(A.master);
-    o.start(t); o.stop(t + 0.05);
-  }
-  // 판정 — 경쾌한 차임
-  function soundJudge(kind){
-    if (!A.ctx || !S.sound) return;
-    const t = A.ctx.currentTime + 0.004;
-    if (kind === 'PERFECT'){
-      [880, 1174.7, 1568].forEach(function(f, i){
-        const o = A.ctx.createOscillator(), g = A.ctx.createGain();
-        o.type = 'sine'; o.frequency.value = f;
-        env(g, t + i*0.045, 0.20, 0.003, 0.22);
-        o.connect(g); g.connect(A.master);
-        o.start(t + i*0.045); o.stop(t + i*0.045 + 0.28);
-      });
-    } else if (kind === 'GOOD'){
-      [740, 988].forEach(function(f, i){
-        const o = A.ctx.createOscillator(), g = A.ctx.createGain();
-        o.type = 'sine'; o.frequency.value = f;
-        env(g, t + i*0.04, 0.15, 0.003, 0.18);
-        o.connect(g); g.connect(A.master);
-        o.start(t + i*0.04); o.stop(t + i*0.04 + 0.24);
-      });
-    } else {
-      const o = A.ctx.createOscillator(), g = A.ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(190, t);
-      o.frequency.exponentialRampToValueAtTime(92, t + 0.18);
-      env(g, t, 0.22, 0.004, 0.22);
-      o.connect(g); g.connect(A.master);
-      o.start(t); o.stop(t + 0.3);
-    }
-  }
-  function soundBlip(){
-    if (!A.ctx || !S.sound) return;
-    const t = A.ctx.currentTime + 0.002;
-    const o = A.ctx.createOscillator(), g = A.ctx.createGain();
-    o.type = 'sine'; o.frequency.value = 1320;
-    env(g, t, 0.09, 0.002, 0.06);
-    o.connect(g); g.connect(A.master);
-    o.start(t); o.stop(t + 0.09);
-  }
+/* ══════════════════ 그리기: 배경 ══════════════════ */
+let stars=[];
+function ensureStars(){
+  if(stars.length && stars.length===Math.round(W*H/24000)) return;
+  stars=[];
+  const n=Math.round(W*H/24000);
+  for(let i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.3,a:Math.random()*.6+.15,p:Math.random()*6.28});
+}
+function drawBG(t,ph){
+  ensureStars();
+  const hy=H*.56;
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#08030f'); g.addColorStop(.35,'#180731'); g.addColorStop(.56,'#2d0b4a'); g.addColorStop(.62,'#1b0730'); g.addColorStop(1,'#0d0419');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
 
-  /* =========================================================
-     chart — 지휘 노트 만들기
-     ========================================================= */
-  function barNotes(meter, bar, level){
-    const out = [];
-    const even = bar % 2 === 0;
-    const push = (b,k) => out.push({ b: b, k: k });
-    if (meter === 4){
-      const s2 = even ? 'R' : 'L', s3 = even ? 'L' : 'R';
-      if (level === 0){ push(0,'B'); push(1,s2); push(2,s3); push(3,s2); }
-      else if (level === 1){ push(0,'B'); push(1,s2); push(1.5,s3); push(2,s3); push(3,s2); push(3.5,s3); }
-      else if (level === 2){ push(0,'B'); push(1,s2); push(1.5,s3); push(2.5,s2); push(3,s3); push(3.5,'B'); }
-      else {
-        push(0,'B'); push(0.5,s2); push(1,s3); push(1.5,s2);
-        push(2,'B'); push(2.5,s3); push(3,s2); push(3.5,s3);
-      }
-    } else if (meter === 3){
-      const s2 = even ? 'R' : 'L', s3 = even ? 'L' : 'R';
-      if (level === 0){ push(0,'B'); push(1,s2); push(2,s3); }
-      else if (level === 1){ push(0,'B'); push(1,s2); push(1.5,s3); push(2,s3); }
-      else if (level === 2){ push(0,'B'); push(0.5,s2); push(1.5,s3); push(2,s2); }
-      else { push(0,'B'); push(0.5,s2); push(1,s3); push(1.5,s2); push(2,'B'); push(2.5,s3); }
-    } else {
-      const s2 = even ? 'R' : 'L', s3 = even ? 'L' : 'R';
-      if (level === 0){ push(0,'B'); push(1,s2); }
-      else if (level === 1){ push(0,'B'); push(0.5,s2); push(1,s3); }
-      else if (level === 2){ push(0,'B'); push(0.5,s2); push(1,'B'); }
-      else { push(0,'B'); push(0.5,s2); push(1,s3); push(1.5,s2); }
-    }
-    return out;
+  // 별
+  for(const s of stars){
+    const tw=.55+.45*Math.sin(t*1.4+s.p);
+    ctx.globalAlpha=s.a*tw; ctx.fillStyle='#cfe6ff';
+    ctx.fillRect(s.x,s.y,s.r,s.r);
   }
+  ctx.globalAlpha=1;
 
-  function buildChart(){
-    const meter = S.meter;
-    const bars = S.lengthSec
-      ? Math.max(4, Math.round((S.lengthSec * S.bpm / 60) / meter))
-      : 1200;                                   // 자유 모드: 사실상 끝없는 코스
-    S.stageBars = S.lengthSec ? Math.max(2, Math.ceil(bars / 4)) : 8;
-    const notes = [];
-    for (let bar=0; bar<bars; bar++){
-      const level = S.lengthSec
-        ? Math.min(3, Math.floor(bar / S.stageBars))
-        : Math.floor(bar / 8) % 4;
-      const list = barNotes(meter, bar, level);
-      for (let i=0;i<list.length;i++){
-        const n = list[i];
-        notes.push({ b: bar*meter + n.b, k: n.k, done: false, hL: false, hR: false, res: '' });
-      }
-    }
-    notes.sort(function(a,b){ return a.b - b.b; });
-    S.notes = notes;
-    S.totalBeats = bars * meter;
+  // 지평선 글로우
+  const rg=ctx.createRadialGradient(W*.5,hy,0,W*.5,hy,Math.max(W,H)*.62);
+  const pulse=1+.18*(1-S.phase);
+  rg.addColorStop(0,'rgba(255,45,143,'+(.26*pulse).toFixed(3)+')');
+  rg.addColorStop(.45,'rgba(123,45,255,.10)');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+
+  // 아치
+  ctx.save();
+  ctx.strokeStyle='rgba(255,61,139,.45)'; ctx.lineWidth=3;
+  ctx.shadowColor='rgba(255,61,139,.8)'; ctx.shadowBlur=26;
+  ctx.beginPath(); ctx.ellipse(W*.5,hy,W*.30,H*.17,0,Math.PI,0); ctx.stroke();
+  ctx.strokeStyle='rgba(53,214,255,.22)'; ctx.lineWidth=1.5; ctx.shadowBlur=14; ctx.shadowColor='rgba(53,214,255,.7)';
+  ctx.beginPath(); ctx.ellipse(W*.5,hy,W*.245,H*.135,0,Math.PI,0); ctx.stroke();
+  ctx.restore();
+
+  // 바닥 격자
+  const vx=W*.5, vy=hy;
+  ctx.save();
+  ctx.lineWidth=1;
+  for(let i=-14;i<=14;i++){
+    const xb=vx+i*(W*1.5/14);
+    ctx.strokeStyle= i===0?'rgba(255,61,143,.24)':'rgba(255,61,139,.13)';
+    ctx.beginPath(); ctx.moveTo(vx,vy); ctx.lineTo(xb,H+2); ctx.stroke();
   }
-
-  function stageIndexOfBar(bar){
-    if (S.lengthSec) return Math.min(3, Math.floor(bar / S.stageBars));
-    return Math.floor(bar / 8) % 4;
+  const off=(t*.16)%1;
+  for(let k=0;k<15;k++){
+    const f=(k+off)/15, y=vy+(H-vy)*f*f;
+    const a=.05+.30*f;
+    ctx.strokeStyle='rgba(255,90,170,'+a.toFixed(3)+')';
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
   }
+  // 바닥 원
+  ctx.strokeStyle='rgba(53,214,255,.18)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(W*.5,view.feetY+2*view.s,150*view.s,40*view.s,0,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+}
 
-  /* =========================================================
-     time / playback
-     ========================================================= */
-  function nowA(){ return A.ctx ? A.ctx.currentTime : performance.now()/1000; }
-  function beatNow(t){ return S.anchorBeat + (t - S.anchorTime) * S.bpm / 60; }
-  function timeForBeat(b){ return S.anchorTime + (b - S.anchorBeat) * 60 / S.bpm; }
-  function approachSec(){ return APPROACH_BEATS * 60 / S.bpm; }
-  function currentBeat(){
-    if (S.phase === 'playing' || S.phase === 'countdown') return beatNow(nowA());
-    return S.frozenBeat;
+/* ══════════════════ 그리기: 캐릭터 ══════════════════ */
+function ik(sx,sy,tx,ty,l1,l2,elb){
+  let dx=tx-sx, dy=ty-sy, d=Math.hypot(dx,dy);
+  const maxd=l1+l2-2;
+  if(d>maxd){ tx=sx+dx/d*maxd; ty=sy+dy/d*maxd; dx=tx-sx; dy=ty-sy; d=maxd; }
+  d=Math.max(1,Math.hypot(dx,dy));
+  const a=(l1*l1-l2*l2+d*d)/(2*d);
+  const h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  const ux=dx/d, uy=dy/d;
+  const mx=sx+ux*a, my=sy+uy*a;
+  const e1={x:mx-uy*h, y:my+ux*h}, e2={x:mx+uy*h, y:my-ux*h};
+  const out = elb==='out' || (elb!=='down' && ty<sy-30);
+  if(out) return Math.abs(e1.x)>Math.abs(e2.x)?e1:e2;
+  return e1.y>e2.y?e1:e2;
+}
+function strokePts(pts){
+  ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.stroke();
+}
+function glow(pts,color,w,blur,light){
+  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle=color; ctx.globalAlpha=.30; ctx.shadowColor=color; ctx.shadowBlur=blur; ctx.lineWidth=w+9; strokePts(pts);
+  ctx.globalAlpha=1; ctx.lineWidth=w; ctx.shadowBlur=blur*.55; strokePts(pts);
+  if(light!==false){ ctx.strokeStyle='rgba(255,255,255,.88)'; ctx.lineWidth=Math.max(1.5,w*.24); ctx.shadowBlur=blur*.3; strokePts(pts); }
+  ctx.restore();
+}
+
+const BODY={hip:-2,sh:-112,head:-158,headR:27,shHalf:44,hipHalf:18,l1:76,l2:68,foot:126};
+function toBody(px,py){ return [(px-view.cx)/view.s,(py-(view.feetY-BODY.foot*view.s))/view.s]; }
+function toCanvas(bx,by){ return [view.cx+bx*view.s, view.feetY-BODY.foot*view.s+by*view.s]; }
+
+function drawFigure(cx,feetY,s,hands,opt){
+  opt=opt||{};
+  const bob=opt.bob||0, sway=opt.sway||0;
+  ctx.save();
+  ctx.translate(cx,feetY); ctx.scale(s,s); ctx.translate(sway*.5,-BODY.foot+bob);
+  ctx.lineCap='round'; ctx.lineJoin='round';
+
+  // 바닥 그림자
+  const sg=ctx.createRadialGradient(0,BODY.foot,0,0,BODY.foot,120);
+  sg.addColorStop(0,'rgba(255,211,77,.30)'); sg.addColorStop(1,'rgba(255,211,77,0)');
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.ellipse(0,BODY.foot+2,108,28,0,0,Math.PI*2); ctx.fill();
+
+  // 다리 (연주자 왼쪽=화면 오른쪽 = 분홍, 오른쪽=파랑)
+  glow([[-BODY.hipHalf,BODY.hip],[-27,62],[-31,BODY.foot-2]],'#35d6ff',17,20);
+  glow([[ BODY.hipHalf,BODY.hip],[ 27,62],[ 31,BODY.foot-2]],'#ff3d8b',17,20);
+
+  // 몸통 (어깨 → 허리)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-BODY.shHalf,BODY.sh+10);
+  ctx.quadraticCurveTo(-36,-52,-28,BODY.hip);
+  ctx.quadraticCurveTo(0,BODY.hip+14,28,BODY.hip);
+  ctx.quadraticCurveTo(36,-52,BODY.shHalf,BODY.sh+10);
+  ctx.quadraticCurveTo(0,BODY.sh-20,-BODY.shHalf,BODY.sh+10);
+  ctx.closePath();
+  const tg=ctx.createLinearGradient(0,BODY.sh,0,BODY.hip+12);
+  tg.addColorStop(0,'#fff6d0'); tg.addColorStop(.45,'#ffd94d'); tg.addColorStop(1,'#eda500');
+  ctx.fillStyle=tg; ctx.shadowColor='#ffd34d'; ctx.shadowBlur=34; ctx.fill();
+  ctx.strokeStyle='rgba(255,244,190,.9)'; ctx.lineWidth=2.4; ctx.shadowBlur=14; ctx.stroke();
+  ctx.restore();
+
+  // 어깨
+  const shL=[ BODY.shHalf-5,BODY.sh+8], shR=[-BODY.shHalf+5,BODY.sh+8];
+  const eL=ik(shL[0],shL[1],hands.L[0],hands.L[1],BODY.l1,BODY.l2,opt.elb);
+  const eR=ik(shR[0],shR[1],hands.R[0],hands.R[1],BODY.l1,BODY.l2,opt.elb);
+  glow([shL,[eL.x,eL.y],hands.L],'#ff3d8b',16,22);
+  glow([shR,[eR.x,eR.y],hands.R],'#35d6ff',16,22);
+
+  // 손
+  [[hands.L,'#ffb3d2'],[hands.R,'#b3ecff']].forEach(([h,c])=>{
+    ctx.save(); ctx.fillStyle=c; ctx.shadowColor=c; ctx.shadowBlur=18;
+    ctx.beginPath(); ctx.arc(h[0],h[1],9,0,Math.PI*2); ctx.fill(); ctx.restore();
+  });
+
+  // 목·머리
+  glow([[0,BODY.sh-4],[0,BODY.head+20]],'#ffd34d',18,14,false);
+  ctx.save();
+  const hg=ctx.createRadialGradient(-8,BODY.head-10,4,0,BODY.head,44);
+  hg.addColorStop(0,'#fff6cf'); hg.addColorStop(.55,'#ffd94d'); hg.addColorStop(1,'#e8a300');
+  ctx.fillStyle=hg; ctx.shadowColor='#ffd34d'; ctx.shadowBlur=34;
+  ctx.beginPath(); ctx.arc(0,BODY.head,BODY.headR,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  // 얼굴
+  ctx.save(); ctx.fillStyle='#3a2600';
+  ctx.beginPath(); ctx.arc(-9,BODY.head-4,3.1,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(8,BODY.head-4,3.1,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#3a2600'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,BODY.head+2,10,.25*Math.PI,.75*Math.PI); ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+  return {shL,shR,eL,eR};
+}
+
+/* 손 위치 → 화면 좌표 */
+function handCanvas(h){ return toCanvas(h.L[0],h.L[1]); }
+
+/* ══════════════════ 그리기: 화살표 ══════════════════ */
+function drawArrow(x,y,angle,len,w,color,glowBlur){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.shadowColor=color; ctx.shadowBlur=glowBlur||22;
+  ctx.lineWidth=w; ctx.lineCap='round'; ctx.globalAlpha=.9;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(len*.62,0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(len,-w*.5); ctx.lineTo(len*.58,-w*.95); ctx.lineTo(len*.58,w*.95); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ══════════════════ 모드1 ══════════════════ */
+function drawMove(t,dt,ph){
+  const P=POSES[S.poseIdx]||POSES.down;
+  const beatPulse=1-ph;
+  const bob=-Math.abs(Math.sin(ph*Math.PI))*5*Math.min(1.4,S.bpm/96);
+  const sway=Math.sin(t*1.6)*2.5;
+  // 목표 손 위치(리듬 흔들림 포함)
+  const wob=Math.sin(ph*Math.PI*2)*4;
+  const tL=[P.L[0]+wob*.5,P.L[1]+Math.abs(wob)*.4];
+  const tR=[P.R[0]-wob*.5,P.R[1]+Math.abs(wob)*.4];
+  const k=1-Math.exp(-dt*15);
+  S.hands.L[0]+=(tL[0]-S.hands.L[0])*k; S.hands.L[1]+=(tL[1]-S.hands.L[1])*k;
+  S.hands.R[0]+=(tR[0]-S.hands.R[0])*k; S.hands.R[1]+=(tR[1]-S.hands.R[1])*k;
+
+  drawFigure(view.cx,view.feetY,view.s,S.hands,{bob,sway,elb:P.elb});
+
+  // 동작 화살표 — 든 손 쪽에 큰 화살표
+  const s=view.s;
+  const showArrows=(P.tag==='up'||P.tag==='out');
+  [[S.hands.L,'#ff3d8b'],[S.hands.R,'#35d6ff']].forEach(([h,col])=>{
+    if(!showArrows || h[1]>-72) return;        // 든 손(위·옆)일 때만 표시
+    const hc=handCanvas({L:h});
+    const dx=h[0], dy=h[1]+112;                // 몸 중심 → 손 방향
+    const ang=Math.atan2(dy,dx);
+    const gap=18*s;
+    drawArrow(hc[0]+Math.cos(ang)*gap, hc[1]+Math.sin(ang)*gap, ang, Math.max(46,64*s), Math.max(7,12*s), col, 26);
+  });
+
+  // 박수 링
+  if(P.tag==='clap'||P.tag==='cross'){
+    const [hx,hy]=handCanvas({L:[(P.L[0]+P.R[0])/2,(P.L[1]+P.R[1])/2]});
+    const r=(26+beatPulse*46)*s;
+    ctx.save(); ctx.strokeStyle=P.tag==='clap'?'#ffd34d':'#ff5db1'; ctx.globalAlpha=.5*beatPulse+.15; ctx.lineWidth=4;
+    ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=30;
+    ctx.beginPath(); ctx.arc(hx,hy,r,0,Math.PI*2); ctx.stroke(); ctx.restore();
   }
-  // 화면에 그릴 때 쓰는 시간 — 일시정지 중에는 얼어붙은 박자의 시각
-  function viewTime(){
-    return S.phase === 'paused' ? timeForBeat(S.frozenBeat) : nowA();
+  // 링 연출
+  rings=rings.filter(r=>nowSec()-r.t<.6);
+  rings.forEach(r=>{
+    const k2=(nowSec()-r.t)/.6;
+    ctx.save(); ctx.globalAlpha=(1-k2)*.55; ctx.strokeStyle='#ffd34d'; ctx.lineWidth=5*(1-k2)+1;
+    ctx.shadowColor='#ffd34d'; ctx.shadowBlur=24;
+    ctx.beginPath(); ctx.arc(r.x,r.y,(30+220*k2)*view.s,0,Math.PI*2); ctx.stroke(); ctx.restore();
+  });
+}
+
+/* ══════════════════ 모드2 ══════════════════ */
+function conductGeom(){
+  const P=PATTERNS[S.sig];
+  const cx=view.pcx||W*.5, cy=view.py, u=view.u;
+  return {P,cx,cy,u};
+}
+function pathPoint(P,t,ph){
+  const n=P.pts.length;
+  const i=t%n, seg=Math.floor(i), f=i-seg;
+  const A=P.pts[seg], B=P.pts[(seg+1)%n];
+  const e=f*f*(3-2*f);             // smoothstep
+  const ex=A[0]+(B[0]-A[0])*e, ey=A[1]+(B[1]-A[1])*e;
+  // 바깥쪽으로 살짝 휘는 붓질
+  let dx=B[0]-A[0], dy=B[1]-A[1]; const dl=Math.hypot(dx,dy)||1;
+  let nx=-dy/dl, ny=dx/dl;
+  const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2;
+  if(nx*mx+ny*my<0){ nx=-nx; ny=-ny; }
+  const bulge=Math.sin(Math.PI*f)*.13;
+  return {x:ex+nx*bulge, y:ey+ny*bulge, seg, f};
+}
+let trail=[];
+function drawConduct(t,dt,ph){
+  const {P,cx,cy,u}=conductGeom();
+  const beatF=S.beat>=0? S.beat : 0;
+  const pos=pathPoint(P,beatF+ph,ph);
+  const bx=cx+pos.x*u, by=cy+pos.y*u;
+
+  // 궤적 전체(점선)
+  ctx.save();
+  ctx.setLineDash([2,10]); ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,.20)';
+  ctx.beginPath();
+  P.pts.forEach((p,i)=>{ const x=cx+p[0]*u,y=cy+p[1]*u; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.closePath(); ctx.stroke();
+  ctx.restore();
+
+  // 지난 궤적 trail
+  trail.push({x:bx,y:by,t:nowSec()});
+  if(trail.length>90) trail.shift();
+  const now=nowSec();
+  ctx.save(); ctx.lineCap='round';
+  for(let i=1;i<trail.length;i++){
+    const a=trail[i], b=trail[i-1];
+    const age=(now-a.t)/1.1; if(age>1) continue;
+    ctx.globalAlpha=(1-age)*.55; ctx.strokeStyle=ACC_COLOR[P.accent[pos.seg]]||'#ffd34d';
+    ctx.lineWidth=(1-age)*10+1; ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=18;
+    ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(a.x,a.y); ctx.stroke();
   }
+  ctx.restore();
 
-  function startGame(withCountIn){
-    ensureAudio();
-    closeOverlays();
-    buildChart();
-    S.combo = 0; S.maxCombo = 0; S.score = 0;
-    S.perfect = 0; S.good = 0; S.miss = 0; S.judged = 0;
-    S.cdShown = -1;
-    S.fx.length = 0;
-    const t0 = nowA() + 0.10;
-    S.anchorBeat = 0;
-    S.frozenBeat = 0;
-    S.nextMetroBeat = 0;
-    if (withCountIn){
-      S.anchorTime = t0 + 4 * (60 / S.bpm);
-      S.phase = 'countdown';
-      scheduleCountIn(t0);
-    } else {
-      S.anchorTime = t0;
-      S.phase = 'playing';
-    }
-    syncUI();
-  }
+  // 강조 세그먼트
+  const A=P.pts[pos.seg], B=P.pts[(pos.seg+1)%P.pts.length];
+  const col=ACC_COLOR[P.accent[pos.seg]]||'#ffd34d';
+  ctx.save();
+  ctx.strokeStyle=col; ctx.lineWidth=7; ctx.globalAlpha=.55; ctx.shadowColor=col; ctx.shadowBlur=28; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(cx+A[0]*u,cy+A[1]*u); ctx.lineTo(cx+B[0]*u,cy+B[1]*u); ctx.stroke();
+  ctx.restore();
 
-  function pauseGame(){
-    if (S.phase !== 'playing' && S.phase !== 'countdown') return;
-    S.frozenBeat = clamp(S.phase === 'countdown' ? 0 : beatNow(nowA()), 0, S.totalBeats);
-    S.phase = 'paused';
-    pausePanel.classList.add('show');
-    $('pauseStat').textContent = '콤보 ' + S.combo + ' · 점수 ' + S.score;
-    syncUI();
-  }
-
-  function resumeGame(){
-    if (S.phase !== 'paused') return;
-    closeOverlays();
-    ensureAudio();
-    S.anchorBeat = S.frozenBeat;
-    S.anchorTime = nowA() + 0.12;
-    S.nextMetroBeat = Math.ceil(S.frozenBeat - 1e-6);
-    S.phase = 'playing';
-    syncUI();
-  }
-
-  function restartGame(){
-    closeOverlays();
-    startGame(true);
-  }
-
-  function seekBeat(b){
-    b = clamp(b, 0, S.totalBeats);
-    S.frozenBeat = b;
-    S.anchorBeat = b;
-    S.anchorTime = nowA() + 0.05;
-    S.nextMetroBeat = Math.ceil(b - 1e-6);
-    for (let i=0;i<S.notes.length;i++){
-      const n = S.notes[i];
-      n.done = false; n.res = ''; n.hL = false; n.hR = false; n.eL = 0; n.eR = 0;
-    }
-    if (S.phase === 'idle') S.phase = 'playing';
-    syncUI();
-  }
-
-  function endGame(){
-    S.phase = 'ended';
-    S.frozenBeat = S.totalBeats;
-    const total = S.perfect + S.good + S.miss;
-    const acc = total ? (S.perfect + S.good*0.6) / total : 0;
-    const grade = acc >= 0.95 ? 'S' : acc >= 0.88 ? 'A' : acc >= 0.75 ? 'B' : acc >= 0.55 ? 'C' : 'D';
-    $('grade').textContent = grade;
-    $('endScore').textContent = S.score.toLocaleString();
-    $('endCombo').textContent = S.maxCombo;
-    $('endPerfect').textContent = S.perfect;
-    $('endGood').textContent = S.good + ' · ' + S.miss;
-    $('endTitle').textContent = acc >= 0.95 ? '완벽한 지휘!' : acc >= 0.88 ? '지휘 완주!' : acc >= 0.75 ? '잘했어요!' : '한 번 더!';
-    endPanel.classList.add('show');
-    syncUI();
-  }
-
-  function closeOverlays(){
-    startPanel.classList.remove('show');
-    pausePanel.classList.remove('show');
-    endPanel.classList.remove('show');
-  }
-
-  function backToIdle(){
-    closeOverlays();
-    S.phase = 'idle';
-    S.frozenBeat = 0;
-    S.combo = 0; S.score = 0; S.perfect = 0; S.good = 0; S.miss = 0; S.maxCombo = 0;
-    S.notes = [];
-    S.fx.length = 0;
-    startPanel.classList.add('show');
-    syncUI();
-  }
-
-  /* =========================================================
-     metronome scheduling
-     ========================================================= */
-  function scheduleCountIn(t0){
-    if (!A.ctx) return;
-    const beatSec = 60 / S.bpm;
-    for (let i=0;i<4;i++){
-      const t = t0 + i * beatSec;
-      if (S.sound){
-        if (i === 0) soundAccent(t); else soundWeak(t);
-      }
-    }
-  }
-
-  function scheduleMetro(){
-    if (!A.ctx || S.phase !== 'playing') return;
-    const until = A.ctx.currentTime + 0.18;
-    let guard = 0;
-    while (guard++ < 64){
-      const bt = S.nextMetroBeat;
-      if (!S.lengthSec && bt > S.totalBeats - 1) break;
-      const tb = timeForBeat(bt);
-      if (tb > until) break;
-      if (tb >= A.ctx.currentTime - 0.02){
-        const inBar = ((bt % S.meter) + S.meter) % S.meter;
-        if (inBar === 0) soundAccent(tb); else soundWeak(tb);
-      }
-      S.nextMetroBeat++;
-    }
-  }
-
-  /* =========================================================
-     input & judging
-     ========================================================= */
-  const FX = { list: [] };
-  S.fx = FX.list;
-  const GLOW = { L: 0, R: 0 };
-
-  function showJudge(text, color){
-    judgeEl.textContent = text;
-    judgeEl.style.color = color;
-    judgeEl.classList.remove('show');
-    void judgeEl.offsetWidth;
-    judgeEl.classList.add('show');
-  }
-
-  function addFx(x, y, side, kind){
-    const color = side === 'L' ? COL.L.mid : COL.R.mid;
-    FX.list.push({ x: x, y: y, side: side, kind: kind, t0: performance.now(), color: color, seed: Math.random()*6.283 });
-    if (FX.list.length > 60) FX.list.shift();
-  }
-
-  function registerHit(side){
-    GLOW[side] = 1;
-    const btn = side === 'L' ? tL : tR;
-    btn.classList.add('hit');
-    setTimeout(function(){ btn.classList.remove('hit'); }, 90);
-  }
-
-  function onHand(side, src){
-    registerHit(side);
-    if (S.phase === 'idle' || S.phase === 'ended' || S.phase === 'paused'){
-      soundBlip();
-      return;
-    }
-    if (S.phase === 'countdown'){ soundBlip(); return; }
-    if (S.phase !== 'playing') return;
-    hitInput(side, nowA());
-  }
-
-  function hitInput(side, tSec){
-    if (S.phase !== 'playing') return;
-    let best = null, bestErr = Infinity;
-    const notes = S.notes;
-    for (let i=0;i<notes.length;i++){
-      const n = notes[i];
-      if (n.done) continue;
-      const nt = timeForBeat(n.b);
-      const err = tSec - nt;
-      if (err < -HIT_GOOD || err > HIT_GOOD) continue;
-      const ae = Math.abs(err);
-      if (n.k === 'B'){
-        if (side === 'L' && n.hL) continue;
-        if (side === 'R' && n.hR) continue;
-        const bonus = (n.hL || n.hR) ? -0.4 : 0;    // 이미 한 손이 올라간 노트 우선
-        if (ae + bonus < bestErr){ bestErr = ae + bonus; best = { n: n, err: err }; }
-      } else if (n.k === side){
-        if (ae < bestErr){ bestErr = ae; best = { n: n, err: err }; }
-      }
-    }
-    if (!best) return;                       // 빈손 동작 — 벌점 없음
-    const n = best.n;
-    if (n.k === 'B'){
-      if (side === 'L'){ n.hL = true; n.eL = Math.abs(best.err); }
-      else { n.hR = true; n.eR = Math.abs(best.err); }
-      if (n.hL && n.hR){
-        finishNote(n, Math.max(n.eL || 0, n.eR || 0));
-      } else {
-        addFx(side === 'L' ? G.xL : G.xR, G.judgeY, side, 'partial');
-      }
-    } else {
-      finishNote(n, Math.abs(best.err));
-    }
-  }
-
-  function finishNote(n, absErr){
-    if (n.done) return;
-    n.done = true;
-    S.judged++;
-    let res;
-    if (absErr <= HIT_PERFECT){ res = 'PERFECT'; S.perfect++; S.score += Math.round(100 * mult()); }
-    else { res = 'GOOD'; S.good++; S.score += Math.round(60 * mult()); }
-    n.res = res;
-    if (n.k === 'B'){
-      addFx(G.xL, G.judgeY, 'L', 'hit');
-      addFx(G.xR, G.judgeY, 'R', 'hit');
-    } else {
-      addFx(n.k === 'L' ? G.xL : G.xR, G.judgeY, n.k, 'hit');
-    }
-    S.combo++;
-    if (S.combo > S.maxCombo) S.maxCombo = S.combo;
-    showJudge(res, res === 'PERFECT' ? GOLDC : '#9BEFFF');
-    soundJudge(res);
-    updateHud();
-  }
-
-  function missNote(n){
-    n.done = true;
-    n.res = 'MISS';
-    S.judged++;
-    S.miss++;
-    S.combo = 0;
-    if (n.hL || n.hR){
-      addFx(G.xL, G.judgeY, 'L', 'miss');
-      addFx(G.xR, G.judgeY, 'R', 'miss');
-    } else if (n.k !== 'B'){
-      addFx(n.k === 'L' ? G.xL : G.xR, G.judgeY, n.k, 'miss');
-    }
-    showJudge('MISS', '#FF6B6B');
-    soundJudge('MISS');
-    updateHud();
-  }
-
-  function mult(){
-    return 1 + Math.min(1, Math.floor(S.combo / 10) * 0.1);
-  }
-
-  function updateHud(){
-    comboNum.textContent = S.combo;
-    scoreNum.textContent = S.score.toLocaleString();
-    multNum.textContent = '점수 ×' + mult().toFixed(1);
-  }
-
-  /* =========================================================
-     camera — frame-difference motion zones
-     ========================================================= */
-  const CAM = {
-    stream: null, ready: false, on: false, aw: 160, ah: 120,
-    ac: null, actx: null, gray: null, prev: null,
-    left: 0, right: 0, sL: 0, sR: 0,
-    trig: { L: { armed: true, last: 0 }, R: { armed: true, last: 0 } },
-    lastAnalyze: 0, err: ''
-  };
-  (function initCamBuffers(){
-    CAM.ac = document.createElement('canvas');
-    CAM.ac.width = CAM.aw; CAM.ac.height = CAM.ah;
-    CAM.actx = CAM.ac.getContext('2d', { willReadFrequently: true });
-    CAM.gray = new Uint8Array(CAM.aw * CAM.ah);
-    CAM.prev = null;
-  })();
-
-  function toast(msg, ms){
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 3200);
-  }
-
-  async function startCamera(){
-    CAM.err = '';
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      CAM.err = '이 브라우저에서는 카메라를 쓸 수 없어요.';
-      toast(CAM.err + ' 키보드·화면 버튼으로 즐겨 주세요.');
-      return false;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false
-      });
-      CAM.stream = stream;
-      camVideo.srcObject = stream;
-      try { await camVideo.play(); } catch(e){}
-      CAM.on = true;
-      CAM.ready = false;
-      CAM.prev = null;
-      camBtn.classList.add('on');
-      camBtn.textContent = '📸';
-      field.classList.add('cam');
-      toast('카메라 손 인식이 켜졌어요. 손을 크게 움직여 보세요!', 2600);
-      return true;
-    } catch(e){
-      const name = e && e.name || '';
-      CAM.err = name === 'NotAllowedError' ? '카메라 권한이 꺼져 있어요.'
-        : name === 'NotFoundError' ? '카메라가 연결되어 있지 않아요.'
-        : '카메라를 켜지 못했어요.';
-      camBtn.classList.remove('on');
-      field.classList.remove('cam');
-      toast(CAM.err + ' 키보드·화면 버튼으로 즐겨 주세요.');
-      return false;
-    }
-  }
-
-  function stopCamera(){
-    if (CAM.stream){
-      CAM.stream.getTracks().forEach(function(tr){ try { tr.stop(); } catch(e){} });
-    }
-    CAM.stream = null;
-    camVideo.srcObject = null;
-    CAM.on = false; CAM.ready = false; CAM.prev = null;
-    CAM.left = 0; CAM.right = 0; CAM.sL = 0; CAM.sR = 0;
-    camBtn.classList.remove('on');
-    camBtn.textContent = '📷';
-    field.classList.remove('cam');
-  }
-
-  async function toggleCamera(){
-    if (CAM.on) { stopCamera(); toast('카메라를 껐어요.', 1800); return; }
-    await startCamera();
-  }
-
-  function analyzeCamera(nowMs){
-    if (!CAM.on) return;
-    const v = camVideo;
-    if (!v || v.readyState < 2 || !v.videoWidth) return;
-    if (nowMs - CAM.lastAnalyze < 45) return;
-    CAM.lastAnalyze = nowMs;
-    const aw = CAM.aw, ah = CAM.ah;
-    const ac = CAM.actx;
-    ac.save();
-    ac.translate(aw, 0); ac.scale(-1, 1);           // 거울 모드 — 화면 좌표와 일치
-    try { ac.drawImage(v, 0, 0, aw, ah); } catch(e){ ac.restore(); return; }
-    ac.restore();
-    let img;
-    try { img = ac.getImageData(0, 0, aw, ah).data; } catch(e){ return; }
-    const g = CAM.gray;
-    for (let i=0, p=0; i<img.length; i+=4, p++){
-      g[p] = (img[i]*0.299 + img[i+1]*0.587 + img[i+2]*0.114) | 0;
-    }
-    CAM.ready = true;
-    if (!CAM.prev){ CAM.prev = new Uint8Array(g); return; }
-    const prev = CAM.prev;
-    const y0 = Math.floor(ah*0.06), y1 = Math.floor(ah*0.96);
-    const mid = aw >> 1;
-    let cL = 0, cR = 0, nL = 0, nR = 0;
-    const thrPix = 24;
-    for (let y=y0; y<y1; y++){
-      const row = y*aw;
-      for (let x=0; x<aw; x++){
-        const i = row + x;
-        const d = Math.abs(g[i] - prev[i]);
-        if (x < mid - 2){ nL++; if (d > thrPix) cL++; }
-        else if (x > mid + 2){ nR++; if (d > thrPix) cR++; }
-      }
-    }
-    prev.set(g);
-    const eL = cL / Math.max(1, nL), eR = cR / Math.max(1, nR);
-    CAM.left = eL; CAM.right = eR;
-    CAM.sL = CAM.sL * 0.55 + eL * 0.45;
-    CAM.sR = CAM.sR * 0.55 + eR * 0.45;
-    const thr = 0.004 + (10 - S.sens) * 0.0075;
-    checkZone('L', eL, thr, nowMs);
-    checkZone('R', eR, thr, nowMs);
-    if (mL) mL.style.width = Math.min(100, CAM.sL * 420) + '%';
-    if (mR) mR.style.width = Math.min(100, CAM.sR * 420) + '%';
-  }
-
-  function checkZone(side, energy, thr, nowMs){
-    // 입력이 아니어도 움직임이 보이면 링이 빛나 아이들이 인식을 체감한다
-    if (energy > thr * 0.35){
-      GLOW[side] = Math.max(GLOW[side], Math.min(1, energy / (thr * 1.6)));
-    }
-    const st = CAM.trig[side];
-    if (st.armed && energy > thr){
-      st.armed = false;
-      if (nowMs - st.last > 150){
-        st.last = nowMs;
-        onHand(side, 'cam');
-      }
-    } else if (!st.armed && energy < thr * 0.55){
-      st.armed = true;
-    }
-  }
-
-  /* =========================================================
-     render
-     ========================================================= */
-  function drawBackground(nowMs){
-    const t = nowMs / 1000;
-    // camera (mirrored, cover)
-    let videoDrawn = false;
-    if (CAM.on && CAM.ready && camVideo.videoWidth){
-      const vw = camVideo.videoWidth, vh = camVideo.videoHeight;
-      const scale = Math.max(W / vw, H / vh);
-      const dw = vw * scale, dh = vh * scale;
-      ctx.save();
-      ctx.translate(W, 0); ctx.scale(-1, 1);
-      try { ctx.drawImage(camVideo, (W - dw) / 2, (H - dh) / 2, dw, dh); videoDrawn = true; } catch(e){}
-      ctx.restore();
-    }
-    if (videoDrawn){
-      ctx.fillStyle = 'rgba(7,7,16,0.58)';
-      ctx.fillRect(0, 0, W, H);
-      const vg = ctx.createRadialGradient(W/2, H*0.5, Math.min(W,H)*0.25, W/2, H*0.55, Math.max(W,H)*0.78);
-      vg.addColorStop(0, 'rgba(0,0,0,0)');
-      vg.addColorStop(1, 'rgba(0,0,0,0.62)');
-      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-    } else {
-      const bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#0A0918');
-      bg.addColorStop(0.55, '#0C0A1C');
-      bg.addColorStop(1, '#05040C');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      // 네온 무대 빛
-      const l1 = ctx.createRadialGradient(W*0.22, H*0.18, 10, W*0.22, H*0.18, Math.max(W,H)*0.55);
-      l1.addColorStop(0, 'rgba(255,61,139,0.16)');
-      l1.addColorStop(1, 'rgba(255,61,139,0)');
-      ctx.fillStyle = l1; ctx.fillRect(0,0,W,H);
-      const l2 = ctx.createRadialGradient(W*0.82, H*0.2, 10, W*0.82, H*0.2, Math.max(W,H)*0.55);
-      l2.addColorStop(0, 'rgba(53,214,255,0.16)');
-      l2.addColorStop(1, 'rgba(53,214,255,0)');
-      ctx.fillStyle = l2; ctx.fillRect(0,0,W,H);
-    }
-    // 원근 그리드 (무대 바닥)
-    const horizon = H * 0.46;
+  // 박자 지점 + 숫자
+  P.pts.forEach((p,i)=>{
+    const x=cx+p[0]*u, y=cy+p[1]*u;
+    const acc=P.accent[i], c=ACC_COLOR[acc];
+    const active=(i===pos.seg);
+    const r=(active?26:20);
     ctx.save();
-    ctx.globalAlpha = videoDrawn ? 0.22 : 0.34;
-    ctx.strokeStyle = 'rgba(120,160,255,0.35)';
-    ctx.lineWidth = 1;
-    for (let i=-7;i<=7;i++){
-      const xb = W/2 + i * (W/5.2);
-      ctx.beginPath();
-      ctx.moveTo(W/2 + i*8, horizon);
-      ctx.lineTo(xb, H);
-      ctx.stroke();
-    }
-    for (let k=1;k<=7;k++){
-      const yy = horizon + Math.pow(k/7, 2.1) * (H - horizon);
-      ctx.beginPath();
-      ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
-    }
+    ctx.globalAlpha=active?1:.55;
+    ctx.fillStyle='rgba(10,4,22,.85)';
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=c; ctx.lineWidth=active?4:2.5; ctx.shadowColor=c; ctx.shadowBlur=active?30:12;
+    ctx.beginPath(); ctx.arc(x,y,active?r+6:r,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle=c; ctx.font='900 '+(active?r*1.15:r*.95)+'px system-ui,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(i+1),x,y+1);
     ctx.restore();
-    // 어두운 상단 페이드 (노트가 자연스럽게 나타나도록)
-    const fade = ctx.createLinearGradient(0, 0, 0, H*0.3);
-    fade.addColorStop(0, 'rgba(5,5,12,0.92)');
-    fade.addColorStop(1, 'rgba(5,5,12,0)');
-    ctx.fillStyle = fade; ctx.fillRect(0, 0, W, H*0.32);
-  }
-
-  function drawLanes(beat, nowSec){
-    // 레인 기둥
-    const pulse = 1 - (beat - Math.floor(beat));
-    const laneW = G.ringR * 1.5;
-    [['L', G.xL], ['R', G.xR]].forEach(function(item){
-      const side = item[0], x = item[1];
-      const col = COL[side];
-      const g = ctx.createLinearGradient(0, 0, 0, G.judgeY);
-      g.addColorStop(0, 'rgba(255,255,255,0)');
-      g.addColorStop(0.75, side === 'L' ? 'rgba(255,61,139,0.05)' : 'rgba(53,214,255,0.05)');
-      g.addColorStop(1, side === 'L' ? 'rgba(255,61,139,0.16)' : 'rgba(53,214,255,0.16)');
-      ctx.fillStyle = g;
-      ctx.fillRect(x - laneW/2, 0, laneW, G.judgeY);
-      // 판정선
-      ctx.save();
-      ctx.strokeStyle = col.mid;
-      ctx.globalAlpha = 0.24 + pulse * 0.18;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x - laneW*0.85, G.judgeY);
-      ctx.lineTo(x + laneW*0.85, G.judgeY);
-      ctx.stroke();
-      ctx.restore();
-    });
-    // 판정 라인 전체
+    // 강세 이름
     ctx.save();
-    ctx.globalAlpha = 0.20;
-    const lg = ctx.createLinearGradient(0, 0, W, 0);
-    lg.addColorStop(0, 'rgba(255,61,139,0)');
-    lg.addColorStop(0.28, 'rgba(255,61,139,0.8)');
-    lg.addColorStop(0.5, 'rgba(255,255,255,0.5)');
-    lg.addColorStop(0.72, 'rgba(53,214,255,0.8)');
-    lg.addColorStop(1, 'rgba(53,214,255,0)');
-    ctx.fillStyle = lg;
-    ctx.fillRect(0, G.judgeY - 1, W, 2);
+    ctx.globalAlpha=active?.95:.45; ctx.fillStyle=c; ctx.font='900 '+Math.max(11,u*.17)+'px system-ui,sans-serif';
+    if(Math.abs(p[1])>.5){ ctx.textAlign='left'; ctx.fillText(acc, x+r+u*.12, y+u*.06); }
+    else { ctx.textAlign='center'; ctx.fillText(acc, x, y+(p[1]>0? r+u*.24 : -r-u*.18)); }
     ctx.restore();
-  }
-
-  function drawRing(side, x, beatPulse){
-    const col = COL[side];
-    const r = G.ringR;
-    const glow = GLOW[side];
-    ctx.save();
-    // 바깥 글로우
-    const g = ctx.createRadialGradient(x, G.judgeY, r*0.1, x, G.judgeY, r*(1.9 + glow*0.6));
-    g.addColorStop(0, col.glow);
-    g.addColorStop(0.55, side === 'L' ? 'rgba(255,61,139,0.18)' : 'rgba(53,214,255,0.18)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, G.judgeY, r*(1.9 + glow*0.6), 0, Math.PI*2); ctx.fill();
-    // 링
-    ctx.beginPath();
-    ctx.arc(x, G.judgeY, r * (1 + glow*0.09 + beatPulse*0.03), 0, Math.PI*2);
-    ctx.lineWidth = Math.max(3, r*0.10);
-    ctx.strokeStyle = col.mid;
-    ctx.globalAlpha = 0.85 + glow*0.15;
-    ctx.stroke();
-    // 안쪽 얇은 링
-    ctx.beginPath();
-    ctx.arc(x, G.judgeY, r*0.72, 0, Math.PI*2);
-    ctx.lineWidth = Math.max(1.5, r*0.035);
-    ctx.globalAlpha = 0.45 + glow*0.4;
-    ctx.strokeStyle = col.hi;
-    ctx.stroke();
-    // 중심
-    ctx.globalAlpha = 0.22 + glow*0.5;
-    ctx.fillStyle = col.glow;
-    ctx.beginPath(); ctx.arc(x, G.judgeY, r*0.72, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
-  }
-
-  function drawChevron(x, y, s, dir, color, lw){
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lw;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (let k=0;k<2;k++){
-      const ox = x - dir * (k * s * 0.52 - s * 0.10);
-      ctx.beginPath();
-      ctx.moveTo(ox - dir * s * 0.30, y - s * 0.44);
-      ctx.lineTo(ox + dir * s * 0.30, y);
-      ctx.lineTo(ox - dir * s * 0.30, y + s * 0.44);
-      ctx.stroke();
-    }
-  }
-
-  function drawNoteDisc(x, y, side, alpha, hot){
-    const col = COL[side];
-    const r = G.noteR * (hot ? 1.06 : 1);
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    // 글로우
-    const g = ctx.createRadialGradient(x, y, r*0.2, x, y, r*2.0);
-    g.addColorStop(0, col.glow);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, r*2.0, 0, Math.PI*2); ctx.fill();
-    // 원판
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
-    const fg = ctx.createLinearGradient(x, y - r, x, y + r);
-    fg.addColorStop(0, col.hi);
-    fg.addColorStop(0.5, col.mid);
-    fg.addColorStop(1, col.lo);
-    ctx.fillStyle = fg;
-    ctx.fill();
-    ctx.lineWidth = Math.max(2, r*0.09);
-    ctx.strokeStyle = 'rgba(255,255,255,0.90)';
-    ctx.stroke();
-    // 안쪽 어두운 판
-    ctx.beginPath(); ctx.arc(x, y, r*0.64, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(8,7,18,0.76)';
-    ctx.fill();
-    // 화살표(손 방향)
-    const dir = side === 'L' ? -1 : 1;
-    drawChevron(x, y, r*0.46, dir, col.hi, Math.max(2.5, r*0.12));
-    ctx.restore();
-  }
-
-  function drawNotes(nowSec, beat){
-    const app = approachSec();
-    const notes = S.notes;
-    // 현재 시각 근처만 그린다
-    for (let i=0;i<notes.length;i++){
-      const n = notes[i];
-      if (n.done) continue;
-      const nt = timeForBeat(n.b);
-      const rel = nt - nowSec;
-      if (rel > app) break;
-      if (rel < -MISS_AFTER - 0.1) continue;
-      const p = 1 - rel / app;
-      if (p < -0.12) continue;
-      const y = lerp(-G.noteR*2.4, G.judgeY, p);
-      let a = clamp(p*2.0 + 0.02, 0.02, 1);
-      if (rel < 0) a *= clamp(1 + rel / MISS_AFTER, 0.05, 1);   // 판정선을 지나면 흐려진다
-      const hot = rel < 0.16 && rel > -0.12;
-      if (n.k === 'B'){
-        // 두 손 연결선
-        ctx.save();
-        ctx.globalAlpha = a*0.85;
-        ctx.strokeStyle = 'rgba(255,201,61,0.85)';
-        ctx.lineWidth = Math.max(3, G.noteR*0.14);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(G.xL, y); ctx.lineTo(G.xR, y);
-        ctx.stroke();
-        ctx.restore();
-        if (n.hL) drawNoteDisc(G.xL, y, 'L', 0.42*a, hot);
-        else drawNoteDisc(G.xL, y, 'L', a, hot);
-        if (n.hR) drawNoteDisc(G.xR, y, 'R', 0.42*a, hot);
-        else drawNoteDisc(G.xR, y, 'R', a, hot);
-      } else {
-        const x = n.k === 'L' ? G.xL : G.xR;
-        drawNoteDisc(x, y, n.k, a, hot);
-      }
-    }
-  }
-
-  function drawFx(nowMs){
-    for (let i=FX.list.length-1; i>=0; i--){
-      const f = FX.list[i];
-      const age = (nowMs - f.t0) / 1000;
-      const dur = f.kind === 'miss' ? 0.42 : 0.55;
-      if (age > dur){ FX.list.splice(i,1); continue; }
-      const t = age / dur;
-      ctx.save();
-      ctx.globalAlpha = 1 - t;
-      const r0 = G.noteR * 1.0;
-      const r1 = G.noteR * (f.kind === 'miss' ? 1.6 : 2.9);
-      ctx.strokeStyle = f.kind === 'miss' ? 'rgba(255,80,80,0.9)' : f.color;
-      ctx.lineWidth = Math.max(2.5, G.noteR*0.16) * (1 - t*0.6);
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, lerp(r0, r1, t), 0, Math.PI*2);
-      ctx.stroke();
-      if (f.kind === 'hit'){
-        for (let k=0;k<7;k++){
-          const ang = f.seed + k * (Math.PI*2/7);
-          const d = lerp(G.noteR*0.6, G.noteR*2.2, t);
-          const px = f.x + Math.cos(ang) * d;
-          const py = f.y + Math.sin(ang) * d;
-          ctx.globalAlpha = (1 - t) * 0.9;
-          ctx.fillStyle = f.color;
-          ctx.beginPath();
-          ctx.arc(px, py, Math.max(1.4, G.noteR*0.10*(1-t)), 0, Math.PI*2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
-  }
-
-  function drawIdleAttract(nowMs){
-    // 대기 화면 — 링이 천천히 숨쉬고, 카메라에 손이 보이면 그만큼 더 밝아진다
-    const s = 0.6 + 0.4 * Math.sin(nowMs / 620);
-    GLOW.L = Math.max(GLOW.L, s * 0.5);
-    GLOW.R = Math.max(GLOW.R, s * 0.5);
-  }
-
-  function draw(t){
-    const nowMs = performance.now();
-    const beat = currentBeat();
-    const beatPulse = S.phase === 'playing' ? 1 - ((beat % 1) + 1) % 1 : 0.4;
-    ctx.clearRect(0, 0, W, H);
-    drawBackground(nowMs);
-    if (S.phase === 'idle') drawIdleAttract(nowMs);
-    drawLanes(beat, t);
-    drawRing('L', G.xL, beatPulse);
-    drawRing('R', G.xR, beatPulse);
-    if (S.phase === 'playing' || S.phase === 'countdown' || S.phase === 'paused'){
-      drawNotes(viewTime(), beat);
-    }
-    // 상단 페이드 — 노트가 위에서 자연스럽게 사라지도록
-    if (W > 0){
-      const topFade = ctx.createLinearGradient(0, 0, 0, H*0.17);
-      topFade.addColorStop(0, 'rgba(5,5,12,0.85)');
-      topFade.addColorStop(1, 'rgba(5,5,12,0)');
-      ctx.fillStyle = topFade;
-      ctx.fillRect(0, 0, W, H*0.17);
-    }
-    drawFx(nowMs);
-    GLOW.L = Math.max(0, GLOW.L - 0.06);
-    GLOW.R = Math.max(0, GLOW.R - 0.06);
-  }
-
-  /* =========================================================
-     frame loop
-     ========================================================= */
-  let lastUi = 0, lastBeatDots = -1;
-
-  function tick(){
-    const nowMs = performance.now();
-    const t = nowA();
-    if (S.phase === 'playing' || S.phase === 'countdown'){
-      const beat = beatNow(t);
-      // 카운트다운 숫자
-      if (S.phase === 'countdown'){
-        const remain = (S.anchorTime - t) * S.bpm / 60;
-        const cd = Math.ceil(remain);
-        if (cd > 0 && cd <= 4 && cd !== S.cdShown){
-          S.cdShown = cd;
-          countdownEl.textContent = String(cd);
-          countdownEl.classList.add('show');
-          countdownEl.style.animation = 'none';
-          void countdownEl.offsetWidth;
-          countdownEl.style.animation = '';
-        }
-        if (remain <= 0){
-          S.phase = 'playing';
-          countdownEl.textContent = 'GO!';
-          countdownEl.style.animation = 'none';
-          void countdownEl.offsetWidth;
-          countdownEl.style.animation = '';
-          setTimeout(function(){ countdownEl.classList.remove('show'); }, 420);
-          syncUI();
-        }
-      }
-      if (S.phase === 'playing'){
-        scheduleMetro();
-        // 미스 처리
-        for (let i=0;i<S.notes.length;i++){
-          const n = S.notes[i];
-          if (n.done) continue;
-          const nt = timeForBeat(n.b);
-          if (nt - t > 0.4 && n.b > beat + 2) break;
-          if (t - nt > MISS_AFTER) missNote(n);
-        }
-        // 종료
-        if (S.lengthSec && beat >= S.totalBeats){ endGame(); }
-      }
-    }
-    analyzeCamera(nowMs);
-    updateUi(nowMs, t);
-    draw(t);
-    requestAnimationFrame(tick);
-  }
-
-  function updateUi(nowMs, t){
-    if (nowMs - lastUi < 90) return;
-    lastUi = nowMs;
-    const beat = currentBeat();
-    const bar = Math.max(0, Math.floor(beat / S.meter) + 1);
-    // 진행 상황
-    if (S.lengthSec){
-      const ratio = clamp(beat / Math.max(1, S.totalBeats), 0, 1);
-      progEl.style.width = (ratio*100).toFixed(2) + '%';
-      const remainSec = Math.max(0, (S.totalBeats - beat) * 60 / S.bpm);
-      const label = fmtTime(remainSec);
-      if (label !== S.lastTimeLabel){ chipTime.textContent = label; S.lastTimeLabel = label; }
-    } else {
-      progEl.style.width = '100%';
-      const elapsed = Math.max(0, beat * 60 / S.bpm);
-      const label = fmtTime(elapsed);
-      if (label !== S.lastTimeLabel){ chipTime.textContent = label; S.lastTimeLabel = label; }
-    }
-    // 단계 이름
-    const stIdx = stageIndexOfBar(Math.max(0, Math.floor(beat / S.meter)));
-    const stName = STAGES[stIdx].name;
-    if (stName !== S.lastStage){ stageName.textContent = stName; S.lastStage = stName; }
-    if (bar !== S.lastBar){
-      barInfo.textContent = S.lengthSec ? ('마디 ' + Math.min(bar, Math.round(S.totalBeats/S.meter))) : ('마디 ' + bar);
-      S.lastBar = bar;
-    }
-    // 박자 점
-    const inBar = ((Math.floor(beat) % S.meter) + S.meter) % S.meter;
-    if (inBar !== lastBeatDots){
-      lastBeatDots = inBar;
-      for (let i=0;i<beatdotsEl.children.length;i++){
-        beatdotsEl.children[i].classList.toggle('on', i === inBar && S.phase === 'playing');
-      }
-    }
-  }
-
-  function syncUI(){
-    field.classList.toggle('is-idle', S.phase === 'idle');
-    field.classList.toggle('is-playing', S.phase === 'playing');
-    field.classList.toggle('is-paused', S.phase === 'paused');
-    field.classList.toggle('is-ended', S.phase === 'ended');
-    field.classList.toggle('is-countdown', S.phase === 'countdown');
-    if (S.phase === 'idle'){
-      startPanel.classList.add('show');
-    } else if (S.phase === 'ended'){
-      endPanel.classList.add('show');
-    }
-    if (S.phase !== 'paused') pausePanel.classList.remove('show');
-    if (S.phase !== 'countdown') countdownEl.classList.remove('show');
-    updateHud();
-    S.lastBar = -1; S.lastStage = ''; S.lastTimeLabel = '';
-    lastUi = 0;
-    updateUi(performance.now(), nowA());
-    buildBeatdots();
-  }
-
-  /* =========================================================
-     UI wiring
-     ========================================================= */
-  function bindTap(el, fn, delay){
-    let last = 0, fired = false;
-    const go = function(e){
-      if (e) { if (e.cancelable) e.preventDefault(); }
-      const now = performance.now();
-      if (now - last < (delay || 60)) return;
-      last = now;
-      fn(e);
-    };
-    el.addEventListener('pointerdown', go);
-    el.addEventListener('click', function(e){ if (e.detail === 0) go(e); }); // 키보드 접근
-  }
-
-  bindTap($('startBtn'), function(){ startGame(true); }, 300);
-  bindTap($('camStartBtn'), function(){
-    if (CAM.on) { startCamera(); } else { startCamera(); }
-  }, 400);
-  bindTap($('resumeBtn'), function(){ resumeGame(); }, 300);
-  bindTap($('restartBtn2'), function(){ restartGame(); }, 300);
-  bindTap($('againBtn2'), function(){ restartGame(); }, 300);
-  bindTap($('closeBtn'), function(){ backToIdle(); }, 300);
-  bindTap($('pauseBtn'), function(){ if (S.phase === 'playing' || S.phase === 'countdown') pauseGame(); }, 200);
-  bindTap($('againBtn'), function(){ restartGame(); }, 300);
-  bindTap($('tL'), function(){ onHand('L', 'touch'); }, 40);
-  bindTap($('tR'), function(){ onHand('R', 'touch'); }, 40);
-  bindTap($('focusExit'), function(){ setFocus(false); }, 200);
-  bindTap(camBtn, function(){ toggleCamera(); }, 400);
-  bindTap($('fsBtn'), function(){ toggleFullscreen(); }, 300);
-  bindTap(focusBtn, function(){ setFocus(!S.focus); }, 200);
-  bindTap(soundBtn, function(){
-    S.sound = !S.sound;
-    saveSettings();
-    soundBtn.textContent = S.sound ? '🔊' : '🔈';
-    soundBtn.classList.toggle('on', S.sound);
-    soundBtn.classList.toggle('mute', !S.sound);
-    soundBtn.setAttribute('aria-label', S.sound ? '소리 켜짐' : '소리 꺼짐');
-    toast(S.sound ? '소리를 켰어요.' : '소리를 껐어요.', 1500);
-  }, 120);
-
-  // 박자
-  $('meterSeg').addEventListener('click', function(e){
-    const b = e.target.closest('button'); if (!b) return;
-    if (S.phase === 'playing' || S.phase === 'countdown'){ toast('박자는 일시정지한 뒤에 바꿀 수 있어요.', 2200); return; }
-    S.meter = parseInt(b.dataset.m, 10) || 4;
-    saveSettings();
-    Array.prototype.forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
-    buildBeatdots();
-    S.notes = []; S.totalBeats = 0;
-    if (S.phase === 'ended' || S.phase === 'paused') backToIdle();
-    syncUI();
-  });
-  // 코스 길이
-  $('lenSeg').addEventListener('click', function(e){
-    const b = e.target.closest('button'); if (!b) return;
-    if (S.phase === 'playing' || S.phase === 'countdown'){ toast('코스 길이는 일시정지한 뒤에 바꿀 수 있어요.', 2200); return; }
-    S.lengthSec = parseInt(b.dataset.l, 10) || 0;
-    saveSettings();
-    Array.prototype.forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
-    S.notes = []; S.totalBeats = 0;
-    if (S.phase === 'ended' || S.phase === 'paused') backToIdle();
-    syncUI();
-  });
-  // 템포
-  bpmRange.addEventListener('input', function(){
-    const v = clamp(parseInt(this.value, 10) || 96, 70, 130);
-    setBpm(v);
-  });
-  function setBpm(v){
-    if (v === S.bpm){ bpmLab.textContent = v; return; }
-    const t = nowA();
-    const wasPlaying = S.phase === 'playing';
-    const beat = wasPlaying ? beatNow(t) : S.frozenBeat;
-    S.bpm = v;
-    bpmLab.textContent = v;
-    saveSettings();
-    if (wasPlaying){
-      S.anchorBeat = beat;
-      S.anchorTime = t + 0.02;
-      S.nextMetroBeat = Math.ceil(beat - 1e-6);
-    }
-  }
-  // 민감도
-  sensRange.addEventListener('input', function(){
-    S.sens = clamp(parseInt(this.value, 10) || 5, 1, 10);
-    sensLab.textContent = S.sens;
-    saveSettings();
   });
 
-  // 키보드
-  window.addEventListener('keydown', function(e){
-    if (e.repeat) return;
-    const tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    const k = e.key;
-    if (k === 'a' || k === 'A' || k === 'ArrowLeft'){
-      e.preventDefault(); onHand('L', 'key');
-    } else if (k === 'l' || k === 'L' || k === 'ArrowRight'){
-      e.preventDefault(); onHand('R', 'key');
-    } else if (k === ' ' || k === 'Spacebar'){
-      e.preventDefault();
-      if (S.phase === 'idle'){ startGame(true); }
-      else if (S.phase === 'ended'){ restartGame(); }
-      else { onHand('L', 'key'); onHand('R', 'key'); }
-    } else if (k === 'Enter'){
-      if (S.phase === 'idle'){ startGame(true); }
-      else if (S.phase === 'ended'){ restartGame(); }
-    } else if (k === 'p' || k === 'P'){
-      if (S.phase === 'playing' || S.phase === 'countdown') pauseGame();
-      else if (S.phase === 'paused') resumeGame();
-    } else if (k === 'r' || k === 'R'){
-      restartGame();
-    } else if (k === 'h' || k === 'H'){
-      setFocus(!S.focus);
-    } else if (k === 'f' || k === 'F'){
-      toggleFullscreen();
-    } else if (k === 'Escape'){
-      if (S.focus) setFocus(false);
-      else if (S.phase === 'playing' || S.phase === 'countdown') pauseGame();
-      else if (S.phase === 'ended') backToIdle();
+  // 캐릭터: 오른손이 지휘점을 향해
+  const shoulder=[-BODY.shHalf+5,BODY.sh+8];
+  const tipBody=toBody(bx,by);
+  let dx=tipBody[0]-shoulder[0], dy=tipBody[1]-shoulder[1];
+  const dist=Math.hypot(dx,dy)||1;
+  const reach=Math.min(dist,(BODY.l1+BODY.l2)*.94);
+  const target=[shoulder[0]+dx/dist*reach, shoulder[1]+dy/dist*reach];
+  const bob=-Math.abs(Math.sin(ph*Math.PI))*3.5;
+  const k=1-Math.exp(-dt*16);
+  S.hands.R[0]+=(target[0]-S.hands.R[0])*k; S.hands.R[1]+=(target[1]-S.hands.R[1])*k;
+  const lTarget=[66,-6];
+  S.hands.L[0]+=(lTarget[0]-S.hands.L[0])*k; S.hands.L[1]+=(lTarget[1]-S.hands.L[1])*k;
+
+  drawFigure(view.cx,view.feetY,view.s,S.hands,{bob,elb:'out'});
+
+  // 배턴(손 → 지휘점) : 손에서 지휘점으로 뻗는 빛
+  const handC=handCanvas({L:S.hands.R});
+  ctx.save();
+  const bm=ctx.createLinearGradient(handC[0],handC[1],bx,by);
+  bm.addColorStop(0,'rgba(255,255,255,.95)');
+  bm.addColorStop(.55,'rgba(255,255,255,.55)');
+  bm.addColorStop(1,col);
+  ctx.strokeStyle=bm; ctx.lineWidth=Math.max(2.2,3*view.s);
+  ctx.shadowColor='#fff'; ctx.shadowBlur=16; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(handC[0],handC[1]); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.restore();
+
+  // 지휘 포인트
+  const pulse=1-ph*.6;
+  ctx.save();
+  const gr=ctx.createRadialGradient(bx,by,0,bx,by,42*pulse);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,col); gr.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=gr; ctx.globalAlpha=.9;
+  ctx.beginPath(); ctx.arc(bx,by,42*pulse,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.shadowColor=col; ctx.shadowBlur=40;
+  ctx.beginPath(); ctx.arc(bx,by,9*pulse+4,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // 손끝 따라그리기 표시
+  if(S.tracePts.length>1){
+    ctx.save(); ctx.lineCap='round'; ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.lineWidth=4; ctx.shadowColor='#35d6ff'; ctx.shadowBlur=16;
+    ctx.beginPath(); ctx.moveTo(S.tracePts[0][0],S.tracePts[0][1]);
+    S.tracePts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.stroke(); ctx.restore();
+  }
+  return {bx,by};
+}
+
+/* ══════════════════ 렌더 루프 ══════════════════ */
+let lastT=0, fpsAcc=0, fpsN=0, fps=60;
+function frame(ts){
+  requestAnimationFrame(frame);
+  const t=ts/1000;
+  const dt=Math.min(.06,Math.max(.001,t-(lastT||t))); lastT=t;
+  fpsAcc+=dt; fpsN++;
+  if(fpsAcc>1){ fps=fpsN/fpsAcc; fpsAcc=0; fpsN=0; }
+  if(!W||!H) resize();
+
+  const raw=(t-S.t0)/beatDur();
+  const ph=raw-Math.floor(raw);
+  S.phase=ph;
+  const b=Math.floor(raw);
+
+  if(S.screen==='countin'){
+    if(b>=0){ setScreen('play'); SND.cue(0); }
+    else { const n=Math.ceil(-raw); if($('#countNum').textContent!==String(n)){ $('#countNum').textContent=n; $('#countNum').style.animation='none'; void $('#countNum').offsetWidth; $('#countNum').style.animation=''; } $('#countHint').textContent=n<=1?'시작!':'준비!'; }
+  }
+  if(S.screen==='play' && !S.frozen){
+    let guard=0;
+    while(S.lastBeat<b && guard++<64){
+      S.lastBeat++;
+      if(S.lastBeat>=0) onBeat(S.lastBeat);
     }
-  });
-
-  function setFocus(on){
-    S.focus = !!on;
-    field.classList.toggle('focus', S.focus);
-    document.body.classList.toggle('focus', S.focus);
-    focusBtn.classList.toggle('on', S.focus);
-    requestAnimationFrame(resize);
+    if(S.lastBeat>b) S.lastBeat=b-1;
   }
+  if(S.screen==='play'||S.screen==='countin') scheduleAudio();
+  if(S.screen==='play') updateHUD();
 
-  function toggleFullscreen(){
-    const el = document.documentElement;
-    if (!document.fullscreenElement){
-      if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      else toast('이 브라우저는 전체화면을 지원하지 않아요.', 2000);
-    } else {
-      if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
-      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-    }
+  // 배경
+  drawBG(t,ph);
+  let bp=null;
+  if(S.mode==='move') drawMove(t,dt,ph);
+  else bp=drawConduct(t,dt,ph);
+  if(S.mode==='conduct') updateHUD();
+
+  // 정확도 갱신
+  if(S.dragging && bp && S.acc.n){
+    $('#tracePct').textContent=Math.round(100*S.acc.sum/S.acc.n)+'%';
   }
-  document.addEventListener('fullscreenchange', function(){ setTimeout(resize, 120); });
+}
 
-  // 비디오 준비
-  camVideo.addEventListener('loadeddata', function(){ CAM.ready = true; });
-
-  // 창 크기
-  let rzTimer = 0;
-  window.addEventListener('resize', function(){
-    clearTimeout(rzTimer);
-    rzTimer = setTimeout(resize, 80);
-  });
-  if (window.ResizeObserver){
-    new ResizeObserver(function(){ resize(); }).observe(field);
+/* ══════════════════ 입력 ══════════════════ */
+function onPointerDown(e){
+  if(S.screen!=='play') return;
+  if(S.mode==='conduct'){
+    S.dragging=true; S.tracePts=[]; addTrace(e);
+    $('#traceBadge').classList.add('on');
+  }else{
+    const r=cv.getBoundingClientRect();
+    tap();
   }
+}
+function addTrace(e){
+  const r=cv.getBoundingClientRect();
+  const x=e.clientX-r.left, y=e.clientY-r.top;
+  S.tracePts.push([x,y]); if(S.tracePts.length>60) S.tracePts.shift();
+  const {P,cx,cy,u}=conductGeom();
+  const b=S.beat>=0?S.beat:0;
+  const pos=pathPoint(P,b+S.phase,S.phase);
+  const bx=cx+pos.x*u, by=cy+pos.y*u;
+  const d=Math.hypot(x-bx,y-by)/u;
+  const s=clamp(1-d/1.15,0,1);
+  S.acc.sum+=s; S.acc.n++;
+}
 
-  /* =========================================================
-     init
-     ========================================================= */
-  function init(){
-    bpmRange.value = S.bpm;
-    bpmLab.textContent = S.bpm;
-    sensRange.value = S.sens;
-    sensLab.textContent = S.sens;
-    Array.prototype.forEach.call($('meterSeg').children, function(c){
-      c.classList.toggle('on', parseInt(c.dataset.m, 10) === S.meter);
-    });
-    Array.prototype.forEach.call($('lenSeg').children, function(c){
-      c.classList.toggle('on', parseInt(c.dataset.l, 10) === S.lengthSec);
-    });
-    soundBtn.textContent = S.sound ? '🔊' : '🔈';
-    soundBtn.classList.toggle('on', S.sound);
-    soundBtn.classList.toggle('mute', !S.sound);
-    buildBeatdots();
-    updateHud();
-    resize();
-    syncUI();
-    requestAnimationFrame(tick);
+cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); onPointerDown(e); });
+cv.addEventListener('pointermove',e=>{ if(S.dragging) addTrace(e); });
+cv.addEventListener('pointerup',()=>{ S.dragging=false; setTimeout(()=>$('#traceBadge').classList.remove('on'),900); });
+cv.addEventListener('pointercancel',()=>{ S.dragging=false; });
+$('#tapBtn').addEventListener('click',ev=>{ ev.stopPropagation(); tap(); });
+$('#tapBtn').addEventListener('pointerdown',ev=>{ ev.stopPropagation(); });
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ══════════════════ 설정 ══════════════════ */
+function applyBpm(v){
+  const old=beatDur();
+  const elapsed=(nowSec()-S.t0)/old;
+  S.bpm=clamp(Math.round(v),70,130);
+  S.t0=nowSec()-elapsed*beatDur();
+  $('#bpm').value=S.bpm; $('#bpmOut').textContent=S.bpm;
+  $$('#bpmChips button').forEach(b=>b.classList.toggle('on',+b.dataset.bpm===S.bpm));
+}
+function setBpm(v){
+  const old=beatDur();
+  const elapsed=(nowSec()-S.t0)/old;
+  S.bpm=clamp(Math.round(v),70,130);
+  S.t0=nowSec()-elapsed*beatDur();
+  audioBeat=Math.max(audioBeat,curBeat()+1);
+  $('#bpm').value=S.bpm; $('#bpmOut').textContent=S.bpm;
+  $$('#bpmChips button').forEach(b=>b.classList.toggle('on',+b.dataset.bpm===S.bpm));
+}
+function setDiff(d){
+  S.diff=+d;
+  $$('#diffSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.diff===S.diff));
+  if(S.mode==='move'){ S.seq=buildSeq(240); S.moveIdx=-1; S.poseIdx='down'; S.nextIdx=S.seq[0]; }
+}
+function setSig(n){
+  S.sig=+n;
+  $$('#sigSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.sig===S.sig));
+  buildDots(); trail=[]; refreshStatic(); lastActionKey=''; updateAction(false);
+  if(S.screen==='play'||S.screen==='countin'){ S.t0=nowSec(); S.lastBeat=-1; S.beat=-1; audioBeat=0; }
+}
+function setSound(on){
+  S.sound=!!on;
+  $('#btnSound').textContent=S.sound?'🔊':'🔇';
+  $('#btnSound').classList.toggle('off',!S.sound);
+  const tg=$('#soundToggle');
+  tg.classList.toggle('on',S.sound);
+  tg.innerHTML='<span>'+(S.sound?'🔊 켜짐':'🔇 꺼짐')+'</span><span>탭해서 '+(S.sound?'끄기':'켜기')+'</span>';
+}
+function setCountdown(on){
+  S.countdown=!!on;
+  const tg=$('#countToggle'); tg.classList.toggle('on',S.countdown);
+  tg.innerHTML='<span>'+(S.countdown?'4박 준비':'바로 시작')+'</span><span>탭해서 '+(S.countdown?'끄기':'켜기')+'</span>';
+}
+function syncSettings(){
+  $('#bpm').value=S.bpm; $('#bpmOut').textContent=S.bpm;
+  $$('#bpmChips button').forEach(b=>b.classList.toggle('on',+b.dataset.bpm===S.bpm));
+  $$('#diffSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.diff===S.diff));
+  $$('#sigSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.sig===S.sig));
+  setSound(S.sound); setCountdown(S.countdown);
+}
+
+$('#bpm').addEventListener('input',e=>setBpm(e.target.value));
+$$('#bpmChips button').forEach(b=>b.addEventListener('click',()=>setBpm(+b.dataset.bpm)));
+$$('#diffSeg button').forEach(b=>b.addEventListener('click',()=>setDiff(b.dataset.diff)));
+$$('#sigSeg button').forEach(b=>b.addEventListener('click',()=>setSig(b.dataset.sig)));
+$('#soundToggle').addEventListener('click',()=>setSound(!S.sound));
+$('#countToggle').addEventListener('click',()=>setCountdown(!S.countdown));
+$('#btnSound').addEventListener('click',()=>setSound(!S.sound));
+$('#btnPause').addEventListener('click',()=>{
+  if(S.screen==='play'||S.screen==='countin') setScreen('pause');
+  else if(S.screen==='pause') $('#btnResume').click();
+});
+$('#btnSettings').addEventListener('click',()=>$('#settings').classList.add('on'));
+$('#btnCloseSettings').addEventListener('click',()=>$('#settings').classList.remove('on'));
+$('#settings').addEventListener('click',e=>{ if(e.target.id==='settings') $('#settings').classList.remove('on'); });
+
+$('#btnFull').addEventListener('click',toggleFull);
+function toggleFull(){
+  if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
+  else document.exitFullscreen&&document.exitFullscreen();
+}
+function hideUI(force){
+  const on=force!==undefined?force:!S.hideUI;
+  S.hideUI=on; $('#app').classList.toggle('solo',on);
+}
+
+/* 모드 탭 */
+$$('#modes .tab').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.mode===S.mode) return;
+  S.mode=b.dataset.mode;
+  startGame(S.mode);
+  setScreen('start'); $('#count').classList.remove('on');
+}));
+$$('[data-start]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.start)));
+
+$('#btnResume').addEventListener('click',()=>{ S.t0=nowSec()- (S.lastBeat+1)*beatDur(); setScreen('play'); });
+$('#btnRestart').addEventListener('click',()=>startGame());
+$('#btnQuit').addEventListener('click',()=>{ setScreen('result'); });
+$('#btnAgain').addEventListener('click',()=>startGame());
+$('#btnHome').addEventListener('click',()=>quitToStart());
+
+function fillResult(){
+  $('#rScore').textContent=S.score.toLocaleString('ko-KR');
+  $('#rMoves').textContent=S.moves;
+  $('#rCombo').textContent=S.bestCombo;
+  const msg=S.mode==='conduct'
+    ? (S.acc.n? '손끝으로 궤적을 따라 그린 정확도 '+Math.round(100*S.acc.sum/S.acc.n)+'%! 박자 모양을 몸으로 익혔어요.' : '지휘 도형을 눈으로 따라 익혔어요. 다음엔 손끝으로 그려 봐요!')
+    : '다 같이 박자에 맞춰 '+S.moves+'동작을 따라 했어요!';
+  $('#rMsg').textContent=msg;
+}
+
+/* 키보드 */
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k===' '){ e.preventDefault(); if(S.screen==='start') startGame(); else tap(); return; }
+  if(k==='h'){ e.preventDefault(); hideUI(); return; }
+  if(k==='f'){ e.preventDefault(); toggleFull(); return; }
+  if(k==='s'){ e.preventDefault(); setSound(!S.sound); return; }
+  if(k==='p'||k==='escape'){
+    e.preventDefault();
+    if(S.screen==='play'||S.screen==='countin'){ S.pauseAt=nowSec(); setScreen('pause'); }
+    else if(S.screen==='pause'){ $('#btnResume').click(); }
+    return;
   }
+  if(k==='r'){ e.preventDefault(); startGame(); }
+});
 
-  /* =========================================================
-     debug / test API
-     ========================================================= */
-  window.__conduct = {
-    state: function(){
-      return {
-        phase: S.phase, meter: S.meter, bpm: S.bpm, lengthSec: S.lengthSec,
-        combo: S.combo, maxCombo: S.maxCombo, score: S.score,
-        perfect: S.perfect, good: S.good, miss: S.miss,
-        notes: S.notes.length, totalBeats: S.totalBeats,
-        beat: +currentBeat().toFixed(3),
-        camOn: CAM.on, camReady: CAM.ready, focus: S.focus, sound: S.sound,
-        judge: judgeEl.textContent,
-        camErr: CAM.err
-      };
-    },
-    geom: function(){
-      return { w: W, h: H, judgeY: +G.judgeY.toFixed(2), ringR: +G.ringR.toFixed(2),
-        noteR: +G.noteR.toFixed(2), xL: +G.xL.toFixed(2), xR: +G.xR.toFixed(2) };
-    },
-    input: function(side){ hitInput(side, nowA()); },
-    hand: function(side){ onHand(side, 'test'); },
-    motion: function(l, r){
-      if (l) onHand('L', 'test');
-      if (r) onHand('R', 'test');
-    },
-    camera: function(){ return { on: CAM.on, ready: CAM.ready, left: CAM.left, right: CAM.right, sL: CAM.sL, sR: CAM.sR, err: CAM.err }; },
-    glow: function(){ return { L: +GLOW.L.toFixed(3), R: +GLOW.R.toFixed(3) }; },
-    seek: function(b){ seekBeat(b); },
-    start: function(withCount){ startGame(withCount !== false); },
-    pause: pauseGame,
-    resume: resumeGame,
-    idle: backToIdle,
-    visible: function(){
-      const nowSec = viewTime(), app = approachSec();
-      const out = [];
-      for (let i=0;i<S.notes.length;i++){
-        const n = S.notes[i];
-        if (n.done) continue;
-        const rel = timeForBeat(n.b) - nowSec;
-        if (rel > app || rel < -0.4) continue;
-        const p = 1 - rel / app;
-        const y = lerp(-G.noteR*2.4, G.judgeY, p);
-        out.push({ k: n.k, b: n.b, rel: +rel.toFixed(3), y: +y.toFixed(2) });
-        if (out.length > 40) break;
-      }
-      return out;
-    },
-    chart: function(){
-      const byKind = { L: 0, R: 0, B: 0 };
-      S.notes.forEach(function(n){ byKind[n.k]++; });
-      return { total: S.notes.length, byKind: byKind, totalBeats: S.totalBeats, stageBars: S.stageBars };
-    }
-  };
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && (S.screen==='play'||S.screen==='countin')) setScreen('pause');
+});
 
-  init();
+/* ══════════════════ 테스트 훅 ══════════════════ */
+window.__g={
+  version:'3.0',
+  state(){ return {
+    mode:S.mode, screen:S.screen, bpm:S.bpm, sig:S.sig, diff:S.diff, sound:S.sound, countdown:S.countdown,
+    beat:S.beat, inBar:S.inBar, phase:+S.phase.toFixed(3), moveIdx:S.moveIdx,
+    pose:S.poseIdx, poseName:(POSES[S.poseIdx]||{}).name||'', nextName:(POSES[S.nextIdx]||{}).name||'',
+    score:S.score, combo:S.combo, mult:+S.mult.toFixed(2), moves:S.moves, bestCombo:S.bestCombo,
+    acc:Math.round(100*(S.acc.n?S.acc.sum/S.acc.n:0)), hands:{L:S.hands.L.map(v=>+v.toFixed(1)),R:S.hands.R.map(v=>+v.toFixed(1))},
+    fps:+fps.toFixed(1), hideUI:S.hideUI
+  };},
+  hands(){ return {L:handCanvas({L:S.hands.L}), R:handCanvas({L:S.hands.R})}; },
+  baton(){ const {P,cx,cy,u}=conductGeom(); const pos=pathPoint(P,(S.beat>=0?S.beat:0)+S.phase,S.phase);
+    return {x:cx+pos.x*u, y:cy+pos.y*u, seg:pos.seg, accent:P.accent[pos.seg], cx, cy, u}; },
+  pattern(){ const P=PATTERNS[S.sig]; return {pts:P.pts, arrows:P.arrows, accent:P.accent, tip:P.tip}; },
+  start(m){ startGame(m||S.mode); },
+  home(){ quitToStart(); },
+  set(o){ if(o.bpm) setBpm(o.bpm); if(o.sig) setSig(o.sig); if(o.diff) setDiff(o.diff);
+    if(o.sound!==undefined) setSound(o.sound); if(o.countdown!==undefined) setCountdown(o.countdown); },
+  tap(){ tap(); },
+  freeze(v){ S.frozen=!!v; },
+  pause(){ if(S.screen==='play'||S.screen==='countin') setScreen('pause'); },
+  resume(){ $('#btnResume').click(); },
+  finish(){ setScreen('result'); },
+  skipBeats(n){ S.t0-=n*beatDur(); S.lastBeat=Math.min(S.lastBeat,curBeat()-1); },
+  pose(name){ if(POSES[name]){ S.poseIdx=name; S.nextIdx=name; updateAction(true); } },
+  hideUI(v){ hideUI(v); },
+  geom(){ return {W,H,view:{cx:+view.cx.toFixed(1),feetY:+view.feetY.toFixed(1),s:+view.s.toFixed(3),u:+view.u.toFixed(1),py:+view.py.toFixed(1),portrait:view.portrait}}; },
+  ui(){ const r={}; ['#actionMain','#actionSub','#nextVal','#scoreVal','#beatBig','#countNum'].forEach(sel=>{ const el=$(sel); r[sel]=(el.textContent||'').trim(); });
+    r.dots=$$('#dots .dot').length; r.dotOn=$$('#dots .dot.on').length; r.tapVisible=!!$('#tapBtn').offsetParent;
+    return r; },
+  dom(){ const q=s=>{ const el=$(s); if(!el) return null; const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,vis:r.width>0&&r.height>0}; };
+    return {action:q('#actionMain'), beat:q('#beatBig'), score:q('#scoreVal'), tap:q('#tapBtn'), next:q('#nextChip'), cv:q('#cv')}; }
+};
+window.__snd=SND;
+
+/* 시작 */
+resize();
+buildDots();
+syncSettings();
+updateAction(false);
+setScreen('start');
+requestAnimationFrame(frame);
 })();
 </script>
 </body>
