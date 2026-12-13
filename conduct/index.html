@@ -73,6 +73,9 @@
   @keyframes pop{0%{transform:scale(.88);opacity:.75}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
   #actionSub{margin-top:.15em;font-size:clamp(12px,2.1vmin,24px);font-weight:800;opacity:.72;letter-spacing:.01em}
   #actionMain .arw{color:var(--gold);text-shadow:0 0 30px rgba(255,211,77,.9)}
+  #beatBar{width:min(46vmin,420px);height:7px;border-radius:99px;background:rgba(255,255,255,.13);margin:.45em auto 0;overflow:hidden}
+  #beatBar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#35d6ff,#ffd34d,#ff3d8b);box-shadow:0 0 14px rgba(255,211,77,.75)}
+  #app.mode-conduct #beatBar{display:none}
   #app.mode-conduct #action{top:clamp(4px,1.4vmin,18px);bottom:auto;left:clamp(10px,2.6vmin,42px);transform:none;text-align:left;width:auto;max-width:min(74vw,760px)}
   #app.mode-conduct #actionMain{font-size:clamp(26px,5.4vmin,66px)}
   #app.mode-conduct #actionSub{font-size:clamp(11px,1.9vmin,20px)}
@@ -265,6 +268,7 @@
     <div id="action">
       <div id="actionMain">준비!</div>
       <div id="actionSub">화면 속 움직임을 보고 그대로 따라 해요</div>
+      <div id="beatBar"><i></i></div>
     </div>
 
     <div id="nextChip"><span class="lab">다음 동작</span><b id="nextVal">—</b></div>
@@ -1083,6 +1087,8 @@ function frame(ts){
   }
   if(S.screen==='play'||S.screen==='countin') scheduleAudio();
   if(S.screen==='play') updateHUD();
+  const bbI=$('#beatBar').firstElementChild;
+  if(bbI && S.screen==='play' && S.mode==='move') bbI.style.width=(ph*100).toFixed(1)+'%';
 
   // 배경
   drawBG(t,ph);
