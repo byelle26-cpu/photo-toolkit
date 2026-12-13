@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070C">
+<title>모션 지휘 게임 · 수야 수업 자료실</title>
+<meta name="description" content="교실에서 앉아서 양손으로 지휘하는 모션 인식 리듬 게임. 웹캠 손동작과 키보드·화면 버튼을 함께 지원합니다.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070C'/%3E%3Cpath d='M20 46 L44 18' stroke='%23FF3D8B' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='16' r='5' fill='%2335D6FF'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#07070C; --panel:#12121B; --panel2:#191926; --line:#262638;
+    --ink:#F5F3FF; --muted:#9AA0B4; --muted2:#6B7189;
+    --pink:#FF3D8B; --pink-hi:#FF7AB6; --pink-lo:#C4005E;
+    --cyan:#35D6FF; --cyan-hi:#8BE9FF; --cyan-lo:#06739B;
+    --gold:#FFC93D;
+    --font:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Noto Sans","Liberation Sans",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; overflow:hidden; background:var(--bg); color:var(--ink);
+    font-family:var(--font); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    background-image:
+      radial-gradient(1200px 600px at 20% -10%, rgba(255,61,139,.14), transparent 60%),
+      radial-gradient(1100px 620px at 85% 110%, rgba(53,214,255,.12), transparent 62%);
+    user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  }
+  button{font:inherit; color:inherit; cursor:pointer}
+  #app{
+    height:100vh; height:100dvh; max-width:1100px; margin:0 auto;
+    padding:8px clamp(8px,2vw,18px) max(8px,env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:7px;
+  }
+  /* ---------- top bar ---------- */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; flex:none}
+  .brand{display:flex; align-items:center; gap:9px; min-width:0}
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));box-shadow:0 0 16px rgba(255,61,139,.6);flex:none}
+  .brand h1{margin:0; font-size:clamp(15px,2vw,19px); font-weight:900; letter-spacing:-.02em; white-space:nowrap}
+  .brand .sub{font-size:9.5px; font-weight:800; letter-spacing:.18em; color:var(--muted2); white-space:nowrap; margin-top:1px}
+  .badges{display:flex; align-items:center; gap:6px; flex:none}
+  .chip{
+    display:inline-flex; align-items:center; gap:5px; height:27px; padding:0 9px; border-radius:9px;
+    border:1px solid var(--line); background:rgba(255,255,255,.04);
+    font-size:11px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums;
+  }
+  .chip b{color:var(--ink); font-weight:900}
+  .ic{
+    width:36px; height:32px; border-radius:10px; border:1px solid var(--line);
+    background:rgba(255,255,255,.04); font-size:15px; line-height:1; display:inline-flex;
+    align-items:center; justify-content:center; transition:background .15s,border-color .15s,transform .1s;
+  }
+  .ic:active{transform:scale(.94)}
+  .ic.on{border-color:rgba(53,214,255,.55); background:rgba(53,214,255,.16); box-shadow:0 0 16px -6px rgba(53,214,255,.8)}
+  .ic.mute{opacity:.5}
+  /* ---------- meta bar ---------- */
+  .metabar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 3px; flex:none; min-height:16px}
+  #stageName{font-size:11.5px; font-weight:900; letter-spacing:.03em; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .beatdots{display:flex; gap:6px; align-items:center}
+  .beatdots i{width:7px;height:7px;border-radius:50%;background:#31314a; transition:background .1s, box-shadow .1s, transform .1s}
+  .beatdots i.on{background:var(--gold); box-shadow:0 0 12px rgba(255,201,61,.7); transform:scale(1.22)}
+  #barInfo{font-size:10.5px; font-weight:800; color:var(--muted2); letter-spacing:.06em; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .progress{height:3px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden; flex:none}
+  .progress i{display:block; height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,var(--pink),var(--gold),var(--cyan)); transition:width .15s linear}
+  /* ---------- field ---------- */
+  #field{
+    position:relative; flex:1 1 auto; min-height:240px; border-radius:20px; overflow:hidden;
+    border:1px solid #232336; background:#08080F;
+    box-shadow:0 24px 60px -34px #000, inset 0 1px 0 rgba(255,255,255,.05);
+    touch-action:none;
+  }
+  #field canvas{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none}
+  #cam{position:absolute; width:2px; height:2px; opacity:0; pointer-events:none; left:-10px; top:-10px}
+  /* labels above rings */
+  .labels{position:absolute; inset:0; pointer-events:none; z-index:2}
+  .labels .lab{
+    position:absolute; transform:translate(-50%,-50%); padding:4px 11px; border-radius:99px;
+    font-size:clamp(11px,1.5vw,14px); font-weight:900; letter-spacing:.02em; white-space:nowrap;
+    background:rgba(8,8,16,.62); border:1px solid currentColor; backdrop-filter:blur(4px);
+  }
+  .labels .lab.L{color:var(--pink-hi); box-shadow:0 0 18px -6px rgba(255,61,139,.9)}
+  .labels .lab.R{color:var(--cyan-hi); box-shadow:0 0 18px -6px rgba(53,214,255,.9)}
+  /* HUD */
+  .hud{position:absolute; inset:0; pointer-events:none; z-index:3}
+  .comboBox{position:absolute; left:clamp(10px,2.4vw,22px); top:26%; text-align:left}
+  .comboBox .num{font-size:clamp(34px,7vw,62px); font-weight:900; line-height:.92; letter-spacing:-.05em;
+    color:var(--gold); text-shadow:0 0 26px rgba(255,201,61,.5), 0 4px 18px rgba(0,0,0,.7)}
+  .comboBox .cap{font-size:clamp(10px,1.3vw,13px); font-weight:900; letter-spacing:.22em; color:var(--muted); margin-top:2px}
+  .comboBox .mult{font-size:clamp(9.5px,1.2vw,12px); font-weight:800; color:var(--muted2); margin-top:3px; font-variant-numeric:tabular-nums}
+  .scoreBox{position:absolute; right:clamp(10px,2.4vw,22px); top:clamp(10px,2vw,18px); text-align:right}
+  .scoreBox .cap{font-size:clamp(9px,1.2vw,11px); font-weight:900; letter-spacing:.26em; color:var(--muted2)}
+  .scoreBox .num{font-size:clamp(26px,4.6vw,44px); font-weight:900; letter-spacing:-.04em; color:var(--ink);
+    text-shadow:0 0 22px rgba(244,240,255,.35), 0 4px 16px rgba(0,0,0,.7)}
+  .judge{
+    position:absolute; left:0; right:0; top:34%; text-align:center; z-index:5;
+    font-size:clamp(24px,5vw,50px); font-weight:900; letter-spacing:-.03em; opacity:0; pointer-events:none;
+    text-shadow:0 8px 28px rgba(0,0,0,.7);
+  }
+  .judge.show{animation:judgePop .6s cubic-bezier(.2,.8,.3,1)}
+  @keyframes judgePop{
+    0%{opacity:0; transform:scale(.7)}
+    16%{opacity:1; transform:scale(1.14)}
+    64%{opacity:1; transform:scale(1)}
+    100%{opacity:0; transform:scale(.97)}
+  }
+  /* camera badge */
+  .camBadge{
+    position:absolute; left:50%; transform:translateX(-50%); bottom:clamp(78px,11vw,96px); z-index:4;
+    display:none; align-items:center; gap:7px; padding:5px 10px; border-radius:99px;
+    background:rgba(8,8,16,.62); border:1px solid rgba(53,214,255,.35); font-size:10px; font-weight:900;
+    color:var(--cyan-hi); letter-spacing:.06em; pointer-events:none;
+  }
+  #field.cam .camBadge{display:flex}
+  .camBadge .meter{width:34px; height:5px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden; display:block}
+  .camBadge .meter b{display:block; height:100%; width:0%; border-radius:99px}
+  .camBadge .meter.l b{background:var(--pink)}
+  .camBadge .meter.r b{background:var(--cyan)}
+  /* field buttons */
+  .fieldBtns{position:absolute; left:10px; top:10px; z-index:7; display:none; gap:7px}
+  #field.is-playing .fieldBtns, #field.is-paused .fieldBtns{display:flex}
+  .mini{
+    width:42px; height:42px; border-radius:13px; border:1px solid var(--line);
+    background:rgba(12,12,22,.72); backdrop-filter:blur(6px); font-size:16px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .mini:active{transform:scale(.94)}
+  /* touch buttons */
+  .touchbar{
+    position:absolute; left:0; right:0; bottom:10px; z-index:6; display:flex; justify-content:space-between;
+    padding:0 clamp(10px,2.4vw,20px); pointer-events:none; opacity:0; transition:opacity .2s;
+  }
+  #field.is-playing .touchbar, #field.is-paused .touchbar, #field.is-countdown .touchbar{opacity:1}
+  .touch{
+    pointer-events:auto; width:clamp(104px,25vw,164px); height:clamp(54px,8vh,66px);
+    border-radius:18px; border:2px solid; background:rgba(10,10,20,.62); backdrop-filter:blur(6px);
+    font-size:clamp(14px,2vw,18px); font-weight:900; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    transition:transform .06s, background .12s, box-shadow .12s;
+  }
+  .touch span{font-size:.92em}
+  .touch.L{color:var(--pink-hi); border-color:rgba(255,61,139,.65); box-shadow:0 0 26px -12px var(--pink)}
+  .touch.R{color:var(--cyan-hi); border-color:rgba(53,214,255,.65); box-shadow:0 0 26px -12px var(--cyan)}
+  .touch.L.hit{background:rgba(255,61,139,.35); transform:scale(.96)}
+  .touch.R.hit{background:rgba(53,214,255,.35); transform:scale(.96)}
+  /* overlays */
+  .overlay{
+    position:absolute; inset:0; z-index:10; display:none; align-items:center; justify-content:center;
+    padding:clamp(10px,2vw,22px); background:rgba(5,5,10,.66); backdrop-filter:blur(7px);
+  }
+  .overlay.show{display:flex}
+  .card{
+    width:min(560px,100%); max-height:100%; overflow:auto; text-align:center;
+    background:linear-gradient(180deg, rgba(24,24,38,.96), rgba(12,12,22,.96));
+    border:1px solid var(--line); border-radius:20px; padding:clamp(16px,3vw,26px);
+    box-shadow:0 30px 80px -40px #000, inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .kicker{font-size:9.5px; font-weight:900; letter-spacing:.28em; color:var(--muted2)}
+  .card h2{margin:7px 0 6px; font-size:clamp(21px,3.4vw,29px); font-weight:900; letter-spacing:-.03em}
+  .card p{margin:0 0 12px; font-size:clamp(12px,1.7vw,14px); line-height:1.55; color:var(--muted)}
+  .card p b{color:var(--ink)}
+  .howrow{display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:2px 0 14px}
+  .howrow span{display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:9px;
+    background:rgba(255,255,255,.05); border:1px solid var(--line); font-size:11px; font-weight:800; color:var(--muted)}
+  .howrow span kbd{font:inherit; color:var(--ink); background:rgba(255,255,255,.08); border-radius:5px; padding:1px 5px}
+  .primary{
+    display:block; width:100%; padding:15px 18px; border-radius:15px; border:0;
+    font-size:clamp(16px,2.3vw,19px); font-weight:900; letter-spacing:-.01em; color:#12030A;
+    background:linear-gradient(100deg,var(--pink),var(--gold) 58%,var(--cyan));
+    box-shadow:0 16px 34px -18px rgba(255,61,139,.85);
+    transition:transform .08s, filter .12s;
+  }
+  .primary:active{transform:scale(.985); filter:brightness(1.06)}
+  .ghost{
+    display:block; width:100%; margin-top:8px; padding:11px 14px; border-radius:13px;
+    border:1px solid var(--line); background:rgba(255,255,255,.03); font-size:13px; font-weight:800; color:var(--muted);
+  }
+  .ghost:active{transform:scale(.99)}
+  .tip{margin:10px 0 0 !important; font-size:11px !important; color:var(--muted2) !important; line-height:1.5}
+  .results{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0 16px}
+  .results div{padding:10px 8px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid var(--line)}
+  .results .k{font-size:10px; font-weight:900; letter-spacing:.14em; color:var(--muted2)}
+  .results .v{font-size:clamp(17px,2.6vw,22px); font-weight:900; font-variant-numeric:tabular-nums; margin-top:2px}
+  .grade{font-size:clamp(38px,7vw,58px); font-weight:900; line-height:1; letter-spacing:-.06em;
+    background:linear-gradient(100deg,var(--pink),var(--gold),var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  /* countdown */
+  .countdown{
+    position:absolute; inset:0; z-index:11; display:none; align-items:center; justify-content:center;
+    font-size:clamp(72px,18vw,168px); font-weight:900; color:var(--ink); pointer-events:none;
+    text-shadow:0 0 60px rgba(53,214,255,.65), 0 0 120px rgba(255,61,139,.5);
+  }
+  .countdown.show{display:flex; animation:cdPop .42s ease-out}
+  @keyframes cdPop{0%{opacity:.2; transform:scale(1.5)}100%{opacity:1; transform:scale(1)}}
+  /* toast */
+  .toast{
+    position:absolute; left:50%; bottom:clamp(70px,12vw,104px); transform:translate(-50%,10px);
+    padding:9px 14px; border-radius:11px; background:rgba(10,10,20,.92); border:1px solid var(--line);
+    font-size:12px; font-weight:800; color:var(--ink); z-index:14; opacity:0; pointer-events:none;
+    transition:opacity .2s, transform .2s; max-width:86%; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .focusExit{
+    position:absolute; right:10px; top:10px; z-index:9; display:none;
+    padding:7px 11px; border-radius:10px; border:1px solid var(--line);
+    background:rgba(10,10,20,.55); font-size:11px; font-weight:800; color:var(--muted);
+    opacity:.35; transition:opacity .2s;
+  }
+  .focusExit:hover{opacity:1}
+  #field.focus .focusExit{display:block}
+  /* ---------- controls ---------- */
+  .controls{
+    flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:7px 13px;
+    padding:7px 10px; border-radius:15px; border:1px solid var(--line); background:rgba(18,18,30,.72);
+  }
+  .ctl{display:flex; align-items:center; gap:7px; flex:0 0 auto}
+  .ctl .lab{font-size:10.5px; font-weight:900; letter-spacing:.08em; color:var(--muted2); white-space:nowrap}
+  .ctl .lab b{color:var(--ink); font-variant-numeric:tabular-nums}
+  .seg{display:flex; gap:3px; padding:3px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid var(--line)}
+  .seg button{
+    border:0; background:transparent; color:var(--muted); font-size:11.5px; font-weight:900;
+    padding:5px 9px; border-radius:7px; white-space:nowrap; transition:background .12s, color .12s;
+  }
+  .seg button.on{background:linear-gradient(100deg,var(--pink),var(--cyan)); color:#0A0410}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; height:5px; border-radius:99px; outline:0;
+    background:linear-gradient(90deg, rgba(255,61,139,.75), rgba(53,214,255,.75));
+    width:clamp(84px,13vw,150px);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:17px; height:17px; border-radius:50%; background:#fff;
+    border:3px solid #0B0B16; box-shadow:0 0 12px rgba(255,255,255,.55); cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border:3px solid #0B0B16;border-radius:50%;background:#fff}
+  .keyhint{flex:0 0 auto; margin-left:auto; font-size:10.5px; font-weight:800; color:var(--muted2); letter-spacing:.02em; white-space:nowrap}
+  .keyhint kbd{font:inherit; color:var(--muted); background:rgba(255,255,255,.07); border-radius:5px; padding:1px 5px; margin:0 1px}
+  /* focus mode */
+  #field.focus{border-radius:0; border-color:transparent}
+  body.focus #app{max-width:none; padding:0; gap:0}
+  body.focus .topbar, body.focus .metabar, body.focus .progress, body.focus .controls{display:none}
+  body.focus #field{border-radius:0; flex:1 1 auto}
+  @media (max-width:820px){
+    .keyhint{display:none}
+    .comboBox{top:20%}
+  }
+  @media (max-width:640px){
+    .controls{gap:5px 9px}
+    .seg button{padding:5px 7px; font-size:11px}
+    input[type=range]{width:78px}
+  }
+  @media (max-height:520px){
+    .brand .sub{display:none}
+    .touch{height:46px}
+    .camBadge{bottom:62px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>모션 지휘 게임</h1>
+        <div class="sub">MOTION CONDUCTOR</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="chip" id="chipTime">00:00</span>
+      <button class="ic" id="camBtn" aria-label="카메라 켜기" title="카메라로 손 인식">📷</button>
+      <button class="ic on" id="soundBtn" aria-label="소리 켜짐" title="소리">🔊</button>
+      <button class="ic" id="focusBtn" aria-label="화면만 보기" title="화면만 보기 (H)">👁️</button>
+      <button class="ic" id="fsBtn" aria-label="전체화면" title="전체화면 (F)">⛶</button>
+    </div>
+  </header>
+
+  <div class="metabar">
+    <span id="stageName">1단계 · 천천히</span>
+    <div class="beatdots" id="beatdots"></div>
+    <span id="barInfo">마디 1</span>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+
+  <main id="field" class="is-idle">
+    <video id="cam" playsinline webkit-playsinline muted autoplay></video>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <div class="labels">
+      <span id="labelL" class="lab L">왼손 ✋</span>
+      <span id="labelR" class="lab R">🤚 오른손</span>
+    </div>
+
+    <div class="hud">
+      <div class="comboBox">
+        <div class="num" id="comboNum">0</div>
+        <div class="cap">COMBO</div>
+        <div class="mult" id="multNum">점수 ×1.0</div>
+      </div>
+      <div class="scoreBox">
+        <div class="cap">SCORE</div>
+        <div class="num" id="scoreNum">0</div>
+      </div>
+    </div>
+    <div id="judge" class="judge"></div>
+
+    <div class="camBadge">
+      <span>손 인식</span>
+      <i class="meter l"><b id="mL"></b></i>
+      <i class="meter r"><b id="mR"></b></i>
+    </div>
+
+    <div class="fieldBtns">
+      <button class="mini" id="pauseBtn" aria-label="일시정지">⏸</button>
+      <button class="mini" id="againBtn" aria-label="처음부터">↻</button>
+    </div>
+
+    <div class="touchbar">
+      <button class="touch L" id="tL">✋<span>왼손</span></button>
+      <button class="touch R" id="tR"><span>오른손</span>🤚</button>
+    </div>
+
+    <div class="overlay show" id="startPanel">
+      <div class="card">
+        <div class="kicker">MOTION CONDUCTOR · 지휘 리듬</div>
+        <h2>지휘해 보세요! 🎼</h2>
+        <p>노트가 링에 닿는 순간 <b>왼손</b>·<b>오른손</b>을 움직여요.<br><b>양손</b> 노트는 두 손을 함께!</p>
+        <div class="howrow">
+          <span>✋ 왼손 <kbd>A</kbd><kbd>←</kbd></span>
+          <span>🤚 오른손 <kbd>L</kbd><kbd>→</kbd></span>
+          <span>🙌 양손 <kbd>Space</kbd></span>
+        </div>
+        <button class="primary" id="startBtn">▶ 시작</button>
+        <button class="ghost" id="camStartBtn">📷 카메라로 손 인식 켜기</button>
+        <p class="tip" id="camTip">카메라가 없어도 키보드와 화면 버튼으로 그대로 즐길 수 있어요. 교실 프로젝터에서는 <b>화면만 보기</b>를 눌러 보세요.</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="pausePanel">
+      <div class="card">
+        <div class="kicker">일시정지</div>
+        <h2>잠깐 쉬어 가요</h2>
+        <p id="pauseStat">콤보 0 · 점수 0</p>
+        <button class="primary" id="resumeBtn">▶ 계속하기</button>
+        <button class="ghost" id="restartBtn2">↻ 처음부터</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="endPanel">
+      <div class="card">
+        <div class="kicker">연주 끝</div>
+        <div class="grade" id="grade">S</div>
+        <h2 id="endTitle">지휘 완주!</h2>
+        <div class="results">
+          <div><div class="k">SCORE</div><div class="v" id="endScore">0</div></div>
+          <div><div class="k">MAX COMBO</div><div class="v" id="endCombo">0</div></div>
+          <div><div class="k">PERFECT</div><div class="v" id="endPerfect">0</div></div>
+          <div><div class="k">GOOD · MISS</div><div class="v" id="endGood">0 · 0</div></div>
+        </div>
+        <button class="primary" id="againBtn2">↻ 다시 하기</button>
+        <button class="ghost" id="closeBtn">설정으로 돌아가기</button>
+      </div>
+    </div>
+
+    <div class="countdown" id="countdown"></div>
+    <div class="toast" id="toast"></div>
+    <button class="focusExit" id="focusExit">조작 보이기</button>
+  </main>
+
+  <footer class="controls">
+    <div class="ctl">
+      <span class="lab">박자</span>
+      <div class="seg" id="meterSeg">
+        <button data-m="4" class="on">4/4</button>
+        <button data-m="3">3/4</button>
+        <button data-m="2">2/4</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lab">템포 <b id="bpmLab">96</b> BPM</span>
+      <input type="range" id="bpmRange" min="70" max="130" step="1" value="96" aria-label="템포">
+    </div>
+    <div class="ctl">
+      <span class="lab">코스</span>
+      <div class="seg" id="lenSeg">
+        <button data-l="60" class="on">1분</button>
+        <button data-l="120">2분</button>
+        <button data-l="0">자유</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lab">손 민감도 <b id="sensLab">5</b></span>
+      <input type="range" id="sensRange" min="1" max="10" step="1" value="5" aria-label="움직임 민감도">
+    </div>
+    <div class="keyhint"><kbd>A</kbd><kbd>←</kbd> 왼손 · <kbd>L</kbd><kbd>→</kbd> 오른손 · <kbd>Space</kbd> 양손</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     constants
+     ========================================================= */
+  const STAGES = [
+    { name: '1단계 · 천천히' },
+    { name: '2단계 · 리듬 타기' },
+    { name: '3단계 · 엇박으로' },
+    { name: '4단계 · 지휘 대장' }
+  ];
+  const COL = {
+    L: { hi:'#FF9AC8', mid:'#FF3D8B', lo:'#B00056', glow:'rgba(255,61,139,.60)' },
+    R: { hi:'#9BEFFF', mid:'#35D6FF', lo:'#056C93', glow:'rgba(53,214,255,.60)' }
+  };
+  const GOLDC = '#FFC93D';
+  const KEY = 'conduct.rhythm.v1';
+
+  const HIT_PERFECT = 0.09;   // sec
+  const HIT_GOOD    = 0.20;   // sec
+  const MISS_AFTER  = 0.20;   // sec past note time
+  const APPROACH_BEATS = 2.0;
+
+  /* =========================================================
+     helpers
+     ========================================================= */
+  const $ = id => document.getElementById(id);
+  const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+  const lerp = (a,b,t) => a + (b-a)*t;
+  function fmtTime(sec){
+    sec = Math.max(0, Math.round(sec));
+    const m = Math.floor(sec/60), s = sec%60;
+    return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  }
+
+  /* =========================================================
+     settings state
+     ========================================================= */
+  const saved = (function(){
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ return {}; }
+  })();
+  const S = {
+    phase: 'idle',            // idle | countdown | playing | paused | ended
+    meter: [2,3,4].indexOf(saved.meter|0) >= 0 ? (saved.meter|0) : 4,
+    bpm: clamp((saved.bpm|0) || 96, 70, 130),
+    lengthSec: [0,60,120].indexOf(saved.lengthSec) >= 0 ? saved.lengthSec : 60,
+    sens: clamp((saved.sens|0) || 5, 1, 10),
+    sound: saved.sound !== false,
+    focus: false,
+    notes: [],
+    totalBeats: 0,
+    stageBars: 8,
+    anchorBeat: 0, anchorTime: 0, frozenBeat: 0,
+    nextMetroBeat: 0,
+    combo: 0, maxCombo: 0, score: 0,
+    perfect: 0, good: 0, miss: 0, judged: 0,
+    cdShown: -1,
+    lastStage: '', lastBar: -1, lastTimeLabel: ''
+  };
+  function saveSettings(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        meter: S.meter, bpm: S.bpm, lengthSec: S.lengthSec, sens: S.sens, sound: S.sound
+      }));
+    } catch(e){}
+  }
+
+  /* =========================================================
+     dom
+     ========================================================= */
+  const field = $('field'), cvs = $('stage'), ctx = cvs.getContext('2d');
+  const camVideo = $('cam');
+  const comboNum = $('comboNum'), scoreNum = $('scoreNum'), multNum = $('multNum');
+  const judgeEl = $('judge'), countdownEl = $('countdown'), toastEl = $('toast');
+  const stageName = $('stageName'), barInfo = $('barInfo'), progEl = $('prog');
+  const chipTime = $('chipTime'), beatdotsEl = $('beatdots');
+  const startPanel = $('startPanel'), pausePanel = $('pausePanel'), endPanel = $('endPanel');
+  const labelL = $('labelL'), labelR = $('labelR');
+  const mL = $('mL'), mR = $('mR');
+  const camBtn = $('camBtn'), soundBtn = $('soundBtn'), focusBtn = $('focusBtn'), fsBtn = $('fsBtn');
+  const bpmRange = $('bpmRange'), bpmLab = $('bpmLab'), sensRange = $('sensRange'), sensLab = $('sensLab');
+  const tL = $('tL'), tR = $('tR');
+
+  /* =========================================================
+     layout / geometry
+     ========================================================= */
+  let W = 0, H = 0, DPR = 1;
+  const G = { judgeY: 0, ringR: 50, noteR: 34, xL: 0, xR: 0 };
+
+  function layout(){
+    const rect = cvs.getBoundingClientRect();
+    W = Math.max(1, rect.width);
+    H = Math.max(1, rect.height);
+    G.ringR = clamp(Math.min(W, H) * 0.118, 34, 92);
+    G.noteR = G.ringR * 0.72;
+    G.judgeY = H - Math.max(G.ringR + 54, H * 0.20);
+    // wide screens: spread arms a bit further
+    const spread = W > 760 ? 0.305 : 0.285;
+    G.xL = W * (0.5 - spread);
+    G.xR = W * (0.5 + spread);
+    labelL.style.left = G.xL + 'px';
+    labelR.style.left = G.xR + 'px';
+    labelL.style.top = '52px';
+    labelR.style.top = '52px';
+    // beat dots
+    buildBeatdots();
+  }
+
+  function buildBeatdots(){
+    if (beatdotsEl.childElementCount !== S.meter){
+      beatdotsEl.innerHTML = '';
+      for (let i=0;i<S.meter;i++) beatdotsEl.appendChild(document.createElement('i'));
+    }
+  }
+
+  function resize(){
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const rect = cvs.getBoundingClientRect();
+    cvs.width = Math.max(1, Math.round(rect.width * DPR));
+    cvs.height = Math.max(1, Math.round(rect.height * DPR));
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    layout();
+  }
+
+  /* =========================================================
+     audio (all synthesized — no external files)
+     ========================================================= */
+  const A = { ctx: null, master: null, comp: null, noise: null };
+  function ensureAudio(){
+    if (A.ctx){
+      if (A.ctx.state === 'suspended') A.ctx.resume();
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    A.ctx = new AC({ latencyHint: 'interactive' });
+    A.comp = A.ctx.createDynamicsCompressor();
+    A.comp.threshold.value = -14; A.comp.knee.value = 16; A.comp.ratio.value = 4;
+    A.comp.attack.value = 0.003; A.comp.release.value = 0.18;
+    A.master = A.ctx.createGain();
+    A.master.gain.value = 0.82;
+    A.master.connect(A.comp);
+    A.comp.connect(A.ctx.destination);
+    const len = Math.floor(A.ctx.sampleRate * 0.6);
+    A.noise = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
+    const d = A.noise.getChannelData(0);
+    for (let i=0;i<len;i++) d[i] = Math.random()*2 - 1;
+    if (A.ctx.state === 'suspended') A.ctx.resume();
+  }
+  function noiseSrc(){ const s = A.ctx.createBufferSource(); s.buffer = A.noise; return s; }
+  function env(gain, t, peak, attack, dur){
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(peak, t + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + attack + dur);
+  }
+  // 강박 — 또렷한 우드블록/벨
+  function soundAccent(t){
+    if (!A.ctx || !S.sound) return;
+    const o = A.ctx.createOscillator(), g = A.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1180, t);
+    o.frequency.exponentialRampToValueAtTime(940, t + 0.05);
+    env(g, t, 0.30, 0.003, 0.10);
+    o.connect(g); g.connect(A.master);
+    o.start(t); o.stop(t + 0.16);
+
+    const n = noiseSrc(), bp = A.ctx.createBiquadFilter(), gn = A.ctx.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.4;
+    env(gn, t, 0.16, 0.002, 0.045);
+    n.connect(bp); bp.connect(gn); gn.connect(A.master);
+    n.start(t); n.stop(t + 0.08);
+  }
+  // 약박 — 부드러운 클릭
+  function soundWeak(t){
+    if (!A.ctx || !S.sound) return;
+    const n = noiseSrc(), hp = A.ctx.createBiquadFilter(), g = A.ctx.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 3800;
+    env(g, t, 0.075, 0.001, 0.028);
+    n.connect(hp); hp.connect(g); g.connect(A.master);
+    n.start(t); n.stop(t + 0.05);
+
+    const o = A.ctx.createOscillator(), go = A.ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = 1560;
+    env(go, t, 0.05, 0.001, 0.03);
+    o.connect(go); go.connect(A.master);
+    o.start(t); o.stop(t + 0.05);
+  }
+  // 판정 — 경쾌한 차임
+  function soundJudge(kind){
+    if (!A.ctx || !S.sound) return;
+    const t = A.ctx.currentTime + 0.004;
+    if (kind === 'PERFECT'){
+      [880, 1174.7, 1568].forEach(function(f, i){
+        const o = A.ctx.createOscillator(), g = A.ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        env(g, t + i*0.045, 0.20, 0.003, 0.22);
+        o.connect(g); g.connect(A.master);
+        o.start(t + i*0.045); o.stop(t + i*0.045 + 0.28);
+      });
+    } else if (kind === 'GOOD'){
+      [740, 988].forEach(function(f, i){
+        const o = A.ctx.createOscillator(), g = A.ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        env(g, t + i*0.04, 0.15, 0.003, 0.18);
+        o.connect(g); g.connect(A.master);
+        o.start(t + i*0.04); o.stop(t + i*0.04 + 0.24);
+      });
+    } else {
+      const o = A.ctx.createOscillator(), g = A.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(190, t);
+      o.frequency.exponentialRampToValueAtTime(92, t + 0.18);
+      env(g, t, 0.22, 0.004, 0.22);
+      o.connect(g); g.connect(A.master);
+      o.start(t); o.stop(t + 0.3);
+    }
+  }
+  function soundBlip(){
+    if (!A.ctx || !S.sound) return;
+    const t = A.ctx.currentTime + 0.002;
+    const o = A.ctx.createOscillator(), g = A.ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 1320;
+    env(g, t, 0.09, 0.002, 0.06);
+    o.connect(g); g.connect(A.master);
+    o.start(t); o.stop(t + 0.09);
+  }
+
+  /* =========================================================
+     chart — 지휘 노트 만들기
+     ========================================================= */
+  function barNotes(meter, bar, level){
+    const out = [];
+    const even = bar % 2 === 0;
+    const push = (b,k) => out.push({ b: b, k: k });
+    if (meter === 4){
+      const s2 = even ? 'R' : 'L', s3 = even ? 'L' : 'R';
+      if (level === 0){ push(0,'B'); push(1,s2); push(2,s3); push(3,s2); }
+      else if (level === 1){ push(0,'B'); push(1,s2); push(1.5,s3); push(2,s3); push(3,s2); push(3.5,s3); }
+      else if (level === 2){ push(0,'B'); push(1,s2); push(1.5,s3); push(2.5,s2); push(3,s3); push(3.5,'B'); }
+      else {
+        push(0,'B'); push(0.5,s2); push(1,s3); push(1.5,s2);
+        push(2,'B'); push(2.5,s3); push(3,s2); push(3.5,s3);
+      }
+    } else if (meter === 3){
+      const s2 = even ? 'R' : 'L', s3 = even ? 'L' : 'R';
+      if (level === 0){ push(0,'B'); push(1,s2); push(2,s3); }
+      else if (level === 1){ push(0,'B'); push(1,s2); push(1.5,s3); push(2,s3); }
+      else if (level === 2){ push(0,'B'); push(0.5,s2); push(1.5,s3); push(2,s2); }
+      else { push(0,'B'); push(0.5,s2); push(1,s3); push(1.5,s2); push(2,'B'); push(2.5,s3); }
+    } else {
+      const s2 = even ? 'R' : 'L', s3 = even ? 'L' : 'R';
+      if (level === 0){ push(0,'B'); push(1,s2); }
+      else if (level === 1){ push(0,'B'); push(0.5,s2); push(1,s3); }
+      else if (level === 2){ push(0,'B'); push(0.5,s2); push(1,'B'); }
+      else { push(0,'B'); push(0.5,s2); push(1,s3); push(1.5,s2); }
+    }
+    return out;
+  }
+
+  function buildChart(){
+    const meter = S.meter;
+    const bars = S.lengthSec
+      ? Math.max(4, Math.round((S.lengthSec * S.bpm / 60) / meter))
+      : 1200;                                   // 자유 모드: 사실상 끝없는 코스
+    S.stageBars = S.lengthSec ? Math.max(2, Math.ceil(bars / 4)) : 8;
+    const notes = [];
+    for (let bar=0; bar<bars; bar++){
+      const level = S.lengthSec
+        ? Math.min(3, Math.floor(bar / S.stageBars))
+        : Math.floor(bar / 8) % 4;
+      const list = barNotes(meter, bar, level);
+      for (let i=0;i<list.length;i++){
+        const n = list[i];
+        notes.push({ b: bar*meter + n.b, k: n.k, done: false, hL: false, hR: false, res: '' });
+      }
+    }
+    notes.sort(function(a,b){ return a.b - b.b; });
+    S.notes = notes;
+    S.totalBeats = bars * meter;
+  }
+
+  function stageIndexOfBar(bar){
+    if (S.lengthSec) return Math.min(3, Math.floor(bar / S.stageBars));
+    return Math.floor(bar / 8) % 4;
+  }
+
+  /* =========================================================
+     time / playback
+     ========================================================= */
+  function nowA(){ return A.ctx ? A.ctx.currentTime : performance.now()/1000; }
+  function beatNow(t){ return S.anchorBeat + (t - S.anchorTime) * S.bpm / 60; }
+  function timeForBeat(b){ return S.anchorTime + (b - S.anchorBeat) * 60 / S.bpm; }
+  function approachSec(){ return APPROACH_BEATS * 60 / S.bpm; }
+  function currentBeat(){
+    if (S.phase === 'playing' || S.phase === 'countdown') return beatNow(nowA());
+    return S.frozenBeat;
+  }
+  // 화면에 그릴 때 쓰는 시간 — 일시정지 중에는 얼어붙은 박자의 시각
+  function viewTime(){
+    return S.phase === 'paused' ? timeForBeat(S.frozenBeat) : nowA();
+  }
+
+  function startGame(withCountIn){
+    ensureAudio();
+    closeOverlays();
+    buildChart();
+    S.combo = 0; S.maxCombo = 0; S.score = 0;
+    S.perfect = 0; S.good = 0; S.miss = 0; S.judged = 0;
+    S.cdShown = -1;
+    S.fx.length = 0;
+    const t0 = nowA() + 0.10;
+    S.anchorBeat = 0;
+    S.frozenBeat = 0;
+    S.nextMetroBeat = 0;
+    if (withCountIn){
+      S.anchorTime = t0 + 4 * (60 / S.bpm);
+      S.phase = 'countdown';
+      scheduleCountIn(t0);
+    } else {
+      S.anchorTime = t0;
+      S.phase = 'playing';
+    }
+    syncUI();
+  }
+
+  function pauseGame(){
+    if (S.phase !== 'playing' && S.phase !== 'countdown') return;
+    S.frozenBeat = clamp(S.phase === 'countdown' ? 0 : beatNow(nowA()), 0, S.totalBeats);
+    S.phase = 'paused';
+    pausePanel.classList.add('show');
+    $('pauseStat').textContent = '콤보 ' + S.combo + ' · 점수 ' + S.score;
+    syncUI();
+  }
+
+  function resumeGame(){
+    if (S.phase !== 'paused') return;
+    closeOverlays();
+    ensureAudio();
+    S.anchorBeat = S.frozenBeat;
+    S.anchorTime = nowA() + 0.12;
+    S.nextMetroBeat = Math.ceil(S.frozenBeat - 1e-6);
+    S.phase = 'playing';
+    syncUI();
+  }
+
+  function restartGame(){
+    closeOverlays();
+    startGame(true);
+  }
+
+  function seekBeat(b){
+    b = clamp(b, 0, S.totalBeats);
+    S.frozenBeat = b;
+    S.anchorBeat = b;
+    S.anchorTime = nowA() + 0.05;
+    S.nextMetroBeat = Math.ceil(b - 1e-6);
+    for (let i=0;i<S.notes.length;i++){
+      const n = S.notes[i];
+      n.done = false; n.res = ''; n.hL = false; n.hR = false; n.eL = 0; n.eR = 0;
+    }
+    if (S.phase === 'idle') S.phase = 'playing';
+    syncUI();
+  }
+
+  function endGame(){
+    S.phase = 'ended';
+    S.frozenBeat = S.totalBeats;
+    const total = S.perfect + S.good + S.miss;
+    const acc = total ? (S.perfect + S.good*0.6) / total : 0;
+    const grade = acc >= 0.95 ? 'S' : acc >= 0.88 ? 'A' : acc >= 0.75 ? 'B' : acc >= 0.55 ? 'C' : 'D';
+    $('grade').textContent = grade;
+    $('endScore').textContent = S.score.toLocaleString();
+    $('endCombo').textContent = S.maxCombo;
+    $('endPerfect').textContent = S.perfect;
+    $('endGood').textContent = S.good + ' · ' + S.miss;
+    $('endTitle').textContent = acc >= 0.95 ? '완벽한 지휘!' : acc >= 0.88 ? '지휘 완주!' : acc >= 0.75 ? '잘했어요!' : '한 번 더!';
+    endPanel.classList.add('show');
+    syncUI();
+  }
+
+  function closeOverlays(){
+    startPanel.classList.remove('show');
+    pausePanel.classList.remove('show');
+    endPanel.classList.remove('show');
+  }
+
+  function backToIdle(){
+    closeOverlays();
+    S.phase = 'idle';
+    S.frozenBeat = 0;
+    S.combo = 0; S.score = 0; S.perfect = 0; S.good = 0; S.miss = 0; S.maxCombo = 0;
+    S.notes = [];
+    S.fx.length = 0;
+    startPanel.classList.add('show');
+    syncUI();
+  }
+
+  /* =========================================================
+     metronome scheduling
+     ========================================================= */
+  function scheduleCountIn(t0){
+    if (!A.ctx) return;
+    const beatSec = 60 / S.bpm;
+    for (let i=0;i<4;i++){
+      const t = t0 + i * beatSec;
+      if (S.sound){
+        if (i === 0) soundAccent(t); else soundWeak(t);
+      }
+    }
+  }
+
+  function scheduleMetro(){
+    if (!A.ctx || S.phase !== 'playing') return;
+    const until = A.ctx.currentTime + 0.18;
+    let guard = 0;
+    while (guard++ < 64){
+      const bt = S.nextMetroBeat;
+      if (!S.lengthSec && bt > S.totalBeats - 1) break;
+      const tb = timeForBeat(bt);
+      if (tb > until) break;
+      if (tb >= A.ctx.currentTime - 0.02){
+        const inBar = ((bt % S.meter) + S.meter) % S.meter;
+        if (inBar === 0) soundAccent(tb); else soundWeak(tb);
+      }
+      S.nextMetroBeat++;
+    }
+  }
+
+  /* =========================================================
+     input & judging
+     ========================================================= */
+  const FX = { list: [] };
+  S.fx = FX.list;
+  const GLOW = { L: 0, R: 0 };
+
+  function showJudge(text, color){
+    judgeEl.textContent = text;
+    judgeEl.style.color = color;
+    judgeEl.classList.remove('show');
+    void judgeEl.offsetWidth;
+    judgeEl.classList.add('show');
+  }
+
+  function addFx(x, y, side, kind){
+    const color = side === 'L' ? COL.L.mid : COL.R.mid;
+    FX.list.push({ x: x, y: y, side: side, kind: kind, t0: performance.now(), color: color, seed: Math.random()*6.283 });
+    if (FX.list.length > 60) FX.list.shift();
+  }
+
+  function registerHit(side){
+    GLOW[side] = 1;
+    const btn = side === 'L' ? tL : tR;
+    btn.classList.add('hit');
+    setTimeout(function(){ btn.classList.remove('hit'); }, 90);
+  }
+
+  function onHand(side, src){
+    registerHit(side);
+    if (S.phase === 'idle' || S.phase === 'ended' || S.phase === 'paused'){
+      soundBlip();
+      return;
+    }
+    if (S.phase === 'countdown'){ soundBlip(); return; }
+    if (S.phase !== 'playing') return;
+    hitInput(side, nowA());
+  }
+
+  function hitInput(side, tSec){
+    if (S.phase !== 'playing') return;
+    let best = null, bestErr = Infinity;
+    const notes = S.notes;
+    for (let i=0;i<notes.length;i++){
+      const n = notes[i];
+      if (n.done) continue;
+      const nt = timeForBeat(n.b);
+      const err = tSec - nt;
+      if (err < -HIT_GOOD || err > HIT_GOOD) continue;
+      const ae = Math.abs(err);
+      if (n.k === 'B'){
+        if (side === 'L' && n.hL) continue;
+        if (side === 'R' && n.hR) continue;
+        const bonus = (n.hL || n.hR) ? -0.4 : 0;    // 이미 한 손이 올라간 노트 우선
+        if (ae + bonus < bestErr){ bestErr = ae + bonus; best = { n: n, err: err }; }
+      } else if (n.k === side){
+        if (ae < bestErr){ bestErr = ae; best = { n: n, err: err }; }
+      }
+    }
+    if (!best) return;                       // 빈손 동작 — 벌점 없음
+    const n = best.n;
+    if (n.k === 'B'){
+      if (side === 'L'){ n.hL = true; n.eL = Math.abs(best.err); }
+      else { n.hR = true; n.eR = Math.abs(best.err); }
+      if (n.hL && n.hR){
+        finishNote(n, Math.max(n.eL || 0, n.eR || 0));
+      } else {
+        addFx(side === 'L' ? G.xL : G.xR, G.judgeY, side, 'partial');
+      }
+    } else {
+      finishNote(n, Math.abs(best.err));
+    }
+  }
+
+  function finishNote(n, absErr){
+    if (n.done) return;
+    n.done = true;
+    S.judged++;
+    let res;
+    if (absErr <= HIT_PERFECT){ res = 'PERFECT'; S.perfect++; S.score += Math.round(100 * mult()); }
+    else { res = 'GOOD'; S.good++; S.score += Math.round(60 * mult()); }
+    n.res = res;
+    if (n.k === 'B'){
+      addFx(G.xL, G.judgeY, 'L', 'hit');
+      addFx(G.xR, G.judgeY, 'R', 'hit');
+    } else {
+      addFx(n.k === 'L' ? G.xL : G.xR, G.judgeY, n.k, 'hit');
+    }
+    S.combo++;
+    if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+    showJudge(res, res === 'PERFECT' ? GOLDC : '#9BEFFF');
+    soundJudge(res);
+    updateHud();
+  }
+
+  function missNote(n){
+    n.done = true;
+    n.res = 'MISS';
+    S.judged++;
+    S.miss++;
+    S.combo = 0;
+    if (n.hL || n.hR){
+      addFx(G.xL, G.judgeY, 'L', 'miss');
+      addFx(G.xR, G.judgeY, 'R', 'miss');
+    } else if (n.k !== 'B'){
+      addFx(n.k === 'L' ? G.xL : G.xR, G.judgeY, n.k, 'miss');
+    }
+    showJudge('MISS', '#FF6B6B');
+    soundJudge('MISS');
+    updateHud();
+  }
+
+  function mult(){
+    return 1 + Math.min(1, Math.floor(S.combo / 10) * 0.1);
+  }
+
+  function updateHud(){
+    comboNum.textContent = S.combo;
+    scoreNum.textContent = S.score.toLocaleString();
+    multNum.textContent = '점수 ×' + mult().toFixed(1);
+  }
+
+  /* =========================================================
+     camera — frame-difference motion zones
+     ========================================================= */
+  const CAM = {
+    stream: null, ready: false, on: false, aw: 160, ah: 120,
+    ac: null, actx: null, gray: null, prev: null,
+    left: 0, right: 0, sL: 0, sR: 0,
+    trig: { L: { armed: true, last: 0 }, R: { armed: true, last: 0 } },
+    lastAnalyze: 0, err: ''
+  };
+  (function initCamBuffers(){
+    CAM.ac = document.createElement('canvas');
+    CAM.ac.width = CAM.aw; CAM.ac.height = CAM.ah;
+    CAM.actx = CAM.ac.getContext('2d', { willReadFrequently: true });
+    CAM.gray = new Uint8Array(CAM.aw * CAM.ah);
+    CAM.prev = null;
+  })();
+
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 3200);
+  }
+
+  async function startCamera(){
+    CAM.err = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      CAM.err = '이 브라우저에서는 카메라를 쓸 수 없어요.';
+      toast(CAM.err + ' 키보드·화면 버튼으로 즐겨 주세요.');
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      CAM.stream = stream;
+      camVideo.srcObject = stream;
+      try { await camVideo.play(); } catch(e){}
+      CAM.on = true;
+      CAM.ready = false;
+      CAM.prev = null;
+      camBtn.classList.add('on');
+      camBtn.textContent = '📸';
+      field.classList.add('cam');
+      toast('카메라 손 인식이 켜졌어요. 손을 크게 움직여 보세요!', 2600);
+      return true;
+    } catch(e){
+      const name = e && e.name || '';
+      CAM.err = name === 'NotAllowedError' ? '카메라 권한이 꺼져 있어요.'
+        : name === 'NotFoundError' ? '카메라가 연결되어 있지 않아요.'
+        : '카메라를 켜지 못했어요.';
+      camBtn.classList.remove('on');
+      field.classList.remove('cam');
+      toast(CAM.err + ' 키보드·화면 버튼으로 즐겨 주세요.');
+      return false;
+    }
+  }
+
+  function stopCamera(){
+    if (CAM.stream){
+      CAM.stream.getTracks().forEach(function(tr){ try { tr.stop(); } catch(e){} });
+    }
+    CAM.stream = null;
+    camVideo.srcObject = null;
+    CAM.on = false; CAM.ready = false; CAM.prev = null;
+    CAM.left = 0; CAM.right = 0; CAM.sL = 0; CAM.sR = 0;
+    camBtn.classList.remove('on');
+    camBtn.textContent = '📷';
+    field.classList.remove('cam');
+  }
+
+  async function toggleCamera(){
+    if (CAM.on) { stopCamera(); toast('카메라를 껐어요.', 1800); return; }
+    await startCamera();
+  }
+
+  function analyzeCamera(nowMs){
+    if (!CAM.on) return;
+    const v = camVideo;
+    if (!v || v.readyState < 2 || !v.videoWidth) return;
+    if (nowMs - CAM.lastAnalyze < 45) return;
+    CAM.lastAnalyze = nowMs;
+    const aw = CAM.aw, ah = CAM.ah;
+    const ac = CAM.actx;
+    ac.save();
+    ac.translate(aw, 0); ac.scale(-1, 1);           // 거울 모드 — 화면 좌표와 일치
+    try { ac.drawImage(v, 0, 0, aw, ah); } catch(e){ ac.restore(); return; }
+    ac.restore();
+    let img;
+    try { img = ac.getImageData(0, 0, aw, ah).data; } catch(e){ return; }
+    const g = CAM.gray;
+    for (let i=0, p=0; i<img.length; i+=4, p++){
+      g[p] = (img[i]*0.299 + img[i+1]*0.587 + img[i+2]*0.114) | 0;
+    }
+    CAM.ready = true;
+    if (!CAM.prev){ CAM.prev = new Uint8Array(g); return; }
+    const prev = CAM.prev;
+    const y0 = Math.floor(ah*0.06), y1 = Math.floor(ah*0.96);
+    const mid = aw >> 1;
+    let cL = 0, cR = 0, nL = 0, nR = 0;
+    const thrPix = 24;
+    for (let y=y0; y<y1; y++){
+      const row = y*aw;
+      for (let x=0; x<aw; x++){
+        const i = row + x;
+        const d = Math.abs(g[i] - prev[i]);
+        if (x < mid - 2){ nL++; if (d > thrPix) cL++; }
+        else if (x > mid + 2){ nR++; if (d > thrPix) cR++; }
+      }
+    }
+    prev.set(g);
+    const eL = cL / Math.max(1, nL), eR = cR / Math.max(1, nR);
+    CAM.left = eL; CAM.right = eR;
+    CAM.sL = CAM.sL * 0.55 + eL * 0.45;
+    CAM.sR = CAM.sR * 0.55 + eR * 0.45;
+    const thr = 0.004 + (10 - S.sens) * 0.0075;
+    checkZone('L', eL, thr, nowMs);
+    checkZone('R', eR, thr, nowMs);
+    if (mL) mL.style.width = Math.min(100, CAM.sL * 420) + '%';
+    if (mR) mR.style.width = Math.min(100, CAM.sR * 420) + '%';
+  }
+
+  function checkZone(side, energy, thr, nowMs){
+    const st = CAM.trig[side];
+    if (st.armed && energy > thr){
+      st.armed = false;
+      if (nowMs - st.last > 150){
+        st.last = nowMs;
+        onHand(side, 'cam');
+      }
+    } else if (!st.armed && energy < thr * 0.55){
+      st.armed = true;
+    }
+  }
+
+  /* =========================================================
+     render
+     ========================================================= */
+  function drawBackground(nowMs){
+    const t = nowMs / 1000;
+    // camera (mirrored, cover)
+    let videoDrawn = false;
+    if (CAM.on && CAM.ready && camVideo.videoWidth){
+      const vw = camVideo.videoWidth, vh = camVideo.videoHeight;
+      const scale = Math.max(W / vw, H / vh);
+      const dw = vw * scale, dh = vh * scale;
+      ctx.save();
+      ctx.translate(W, 0); ctx.scale(-1, 1);
+      try { ctx.drawImage(camVideo, (W - dw) / 2, (H - dh) / 2, dw, dh); videoDrawn = true; } catch(e){}
+      ctx.restore();
+    }
+    if (videoDrawn){
+      ctx.fillStyle = 'rgba(7,7,16,0.58)';
+      ctx.fillRect(0, 0, W, H);
+      const vg = ctx.createRadialGradient(W/2, H*0.5, Math.min(W,H)*0.25, W/2, H*0.55, Math.max(W,H)*0.78);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    } else {
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0A0918');
+      bg.addColorStop(0.55, '#0C0A1C');
+      bg.addColorStop(1, '#05040C');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      // 네온 무대 빛
+      const l1 = ctx.createRadialGradient(W*0.22, H*0.18, 10, W*0.22, H*0.18, Math.max(W,H)*0.55);
+      l1.addColorStop(0, 'rgba(255,61,139,0.16)');
+      l1.addColorStop(1, 'rgba(255,61,139,0)');
+      ctx.fillStyle = l1; ctx.fillRect(0,0,W,H);
+      const l2 = ctx.createRadialGradient(W*0.82, H*0.2, 10, W*0.82, H*0.2, Math.max(W,H)*0.55);
+      l2.addColorStop(0, 'rgba(53,214,255,0.16)');
+      l2.addColorStop(1, 'rgba(53,214,255,0)');
+      ctx.fillStyle = l2; ctx.fillRect(0,0,W,H);
+    }
+    // 원근 그리드 (무대 바닥)
+    const horizon = H * 0.46;
+    ctx.save();
+    ctx.globalAlpha = videoDrawn ? 0.22 : 0.34;
+    ctx.strokeStyle = 'rgba(120,160,255,0.35)';
+    ctx.lineWidth = 1;
+    for (let i=-7;i<=7;i++){
+      const xb = W/2 + i * (W/5.2);
+      ctx.beginPath();
+      ctx.moveTo(W/2 + i*8, horizon);
+      ctx.lineTo(xb, H);
+      ctx.stroke();
+    }
+    for (let k=1;k<=7;k++){
+      const yy = horizon + Math.pow(k/7, 2.1) * (H - horizon);
+      ctx.beginPath();
+      ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+    }
+    ctx.restore();
+    // 어두운 상단 페이드 (노트가 자연스럽게 나타나도록)
+    const fade = ctx.createLinearGradient(0, 0, 0, H*0.3);
+    fade.addColorStop(0, 'rgba(5,5,12,0.92)');
+    fade.addColorStop(1, 'rgba(5,5,12,0)');
+    ctx.fillStyle = fade; ctx.fillRect(0, 0, W, H*0.32);
+  }
+
+  function drawLanes(beat, nowSec){
+    // 레인 기둥
+    const pulse = 1 - (beat - Math.floor(beat));
+    const laneW = G.ringR * 1.5;
+    [['L', G.xL], ['R', G.xR]].forEach(function(item){
+      const side = item[0], x = item[1];
+      const col = COL[side];
+      const g = ctx.createLinearGradient(0, 0, 0, G.judgeY);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(0.75, side === 'L' ? 'rgba(255,61,139,0.05)' : 'rgba(53,214,255,0.05)');
+      g.addColorStop(1, side === 'L' ? 'rgba(255,61,139,0.16)' : 'rgba(53,214,255,0.16)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - laneW/2, 0, laneW, G.judgeY);
+      // 판정선
+      ctx.save();
+      ctx.strokeStyle = col.mid;
+      ctx.globalAlpha = 0.24 + pulse * 0.18;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - laneW*0.85, G.judgeY);
+      ctx.lineTo(x + laneW*0.85, G.judgeY);
+      ctx.stroke();
+      ctx.restore();
+    });
+    // 판정 라인 전체
+    ctx.save();
+    ctx.globalAlpha = 0.20;
+    const lg = ctx.createLinearGradient(0, 0, W, 0);
+    lg.addColorStop(0, 'rgba(255,61,139,0)');
+    lg.addColorStop(0.28, 'rgba(255,61,139,0.8)');
+    lg.addColorStop(0.5, 'rgba(255,255,255,0.5)');
+    lg.addColorStop(0.72, 'rgba(53,214,255,0.8)');
+    lg.addColorStop(1, 'rgba(53,214,255,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, G.judgeY - 1, W, 2);
+    ctx.restore();
+  }
+
+  function drawRing(side, x, beatPulse){
+    const col = COL[side];
+    const r = G.ringR;
+    const glow = GLOW[side];
+    ctx.save();
+    // 바깥 글로우
+    const g = ctx.createRadialGradient(x, G.judgeY, r*0.1, x, G.judgeY, r*(1.9 + glow*0.6));
+    g.addColorStop(0, col.glow);
+    g.addColorStop(0.55, side === 'L' ? 'rgba(255,61,139,0.18)' : 'rgba(53,214,255,0.18)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, G.judgeY, r*(1.9 + glow*0.6), 0, Math.PI*2); ctx.fill();
+    // 링
+    ctx.beginPath();
+    ctx.arc(x, G.judgeY, r * (1 + glow*0.09 + beatPulse*0.03), 0, Math.PI*2);
+    ctx.lineWidth = Math.max(3, r*0.10);
+    ctx.strokeStyle = col.mid;
+    ctx.globalAlpha = 0.85 + glow*0.15;
+    ctx.stroke();
+    // 안쪽 얇은 링
+    ctx.beginPath();
+    ctx.arc(x, G.judgeY, r*0.72, 0, Math.PI*2);
+    ctx.lineWidth = Math.max(1.5, r*0.035);
+    ctx.globalAlpha = 0.45 + glow*0.4;
+    ctx.strokeStyle = col.hi;
+    ctx.stroke();
+    // 중심
+    ctx.globalAlpha = 0.22 + glow*0.5;
+    ctx.fillStyle = col.glow;
+    ctx.beginPath(); ctx.arc(x, G.judgeY, r*0.72, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawChevron(x, y, s, dir, color, lw){
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let k=0;k<2;k++){
+      const ox = x - dir * (k * s * 0.52 - s * 0.10);
+      ctx.beginPath();
+      ctx.moveTo(ox - dir * s * 0.30, y - s * 0.44);
+      ctx.lineTo(ox + dir * s * 0.30, y);
+      ctx.lineTo(ox - dir * s * 0.30, y + s * 0.44);
+      ctx.stroke();
+    }
+  }
+
+  function drawNoteDisc(x, y, side, alpha, hot){
+    const col = COL[side];
+    const r = G.noteR * (hot ? 1.06 : 1);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // 글로우
+    const g = ctx.createRadialGradient(x, y, r*0.2, x, y, r*2.0);
+    g.addColorStop(0, col.glow);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r*2.0, 0, Math.PI*2); ctx.fill();
+    // 원판
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+    const fg = ctx.createLinearGradient(x, y - r, x, y + r);
+    fg.addColorStop(0, col.hi);
+    fg.addColorStop(0.5, col.mid);
+    fg.addColorStop(1, col.lo);
+    ctx.fillStyle = fg;
+    ctx.fill();
+    ctx.lineWidth = Math.max(2, r*0.09);
+    ctx.strokeStyle = 'rgba(255,255,255,0.90)';
+    ctx.stroke();
+    // 안쪽 어두운 판
+    ctx.beginPath(); ctx.arc(x, y, r*0.64, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(8,7,18,0.76)';
+    ctx.fill();
+    // 화살표(손 방향)
+    const dir = side === 'L' ? -1 : 1;
+    drawChevron(x, y, r*0.46, dir, col.hi, Math.max(2.5, r*0.12));
+    ctx.restore();
+  }
+
+  function drawNotes(nowSec, beat){
+    const app = approachSec();
+    const notes = S.notes;
+    // 현재 시각 근처만 그린다
+    for (let i=0;i<notes.length;i++){
+      const n = notes[i];
+      if (n.done) continue;
+      const nt = timeForBeat(n.b);
+      const rel = nt - nowSec;
+      if (rel > app) break;
+      if (rel < -MISS_AFTER - 0.1) continue;
+      const p = 1 - rel / app;
+      if (p < -0.12) continue;
+      const y = lerp(-G.noteR*2.4, G.judgeY, p);
+      const a = clamp(p*2.0 + 0.02, 0.02, 1);
+      const hot = rel < 0.16 && rel > -0.12;
+      if (n.k === 'B'){
+        // 두 손 연결선
+        ctx.save();
+        ctx.globalAlpha = a*0.85;
+        ctx.strokeStyle = 'rgba(255,201,61,0.85)';
+        ctx.lineWidth = Math.max(3, G.noteR*0.14);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(G.xL, y); ctx.lineTo(G.xR, y);
+        ctx.stroke();
+        ctx.restore();
+        if (n.hL) drawNoteDisc(G.xL, y, 'L', 0.42*a, hot);
+        else drawNoteDisc(G.xL, y, 'L', a, hot);
+        if (n.hR) drawNoteDisc(G.xR, y, 'R', 0.42*a, hot);
+        else drawNoteDisc(G.xR, y, 'R', a, hot);
+      } else {
+        const x = n.k === 'L' ? G.xL : G.xR;
+        drawNoteDisc(x, y, n.k, a, hot);
+      }
+    }
+  }
+
+  function drawFx(nowMs){
+    for (let i=FX.list.length-1; i>=0; i--){
+      const f = FX.list[i];
+      const age = (nowMs - f.t0) / 1000;
+      const dur = f.kind === 'miss' ? 0.42 : 0.55;
+      if (age > dur){ FX.list.splice(i,1); continue; }
+      const t = age / dur;
+      ctx.save();
+      ctx.globalAlpha = 1 - t;
+      const r0 = G.noteR * 1.0;
+      const r1 = G.noteR * (f.kind === 'miss' ? 1.6 : 2.9);
+      ctx.strokeStyle = f.kind === 'miss' ? 'rgba(255,80,80,0.9)' : f.color;
+      ctx.lineWidth = Math.max(2.5, G.noteR*0.16) * (1 - t*0.6);
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, lerp(r0, r1, t), 0, Math.PI*2);
+      ctx.stroke();
+      if (f.kind === 'hit'){
+        for (let k=0;k<7;k++){
+          const ang = f.seed + k * (Math.PI*2/7);
+          const d = lerp(G.noteR*0.6, G.noteR*2.2, t);
+          const px = f.x + Math.cos(ang) * d;
+          const py = f.y + Math.sin(ang) * d;
+          ctx.globalAlpha = (1 - t) * 0.9;
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1.4, G.noteR*0.10*(1-t)), 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawIdleAttract(nowMs){
+    // 대기 화면 — 링이 천천히 숨쉬게
+    const s = 0.6 + 0.4 * Math.sin(nowMs / 620);
+    GLOW.L = s * (S.phase === 'idle' ? 0.55 : 0);
+    GLOW.R = s * (S.phase === 'idle' ? 0.55 : 0);
+  }
+
+  function draw(t){
+    const nowMs = performance.now();
+    const beat = currentBeat();
+    const beatPulse = S.phase === 'playing' ? 1 - ((beat % 1) + 1) % 1 : 0.4;
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(nowMs);
+    if (S.phase === 'idle') drawIdleAttract(nowMs);
+    drawLanes(beat, t);
+    drawRing('L', G.xL, beatPulse);
+    drawRing('R', G.xR, beatPulse);
+    if (S.phase === 'playing' || S.phase === 'countdown' || S.phase === 'paused'){
+      drawNotes(viewTime(), beat);
+    }
+    // 상단 페이드 — 노트가 위에서 자연스럽게 사라지도록
+    if (W > 0){
+      const topFade = ctx.createLinearGradient(0, 0, 0, H*0.17);
+      topFade.addColorStop(0, 'rgba(5,5,12,0.85)');
+      topFade.addColorStop(1, 'rgba(5,5,12,0)');
+      ctx.fillStyle = topFade;
+      ctx.fillRect(0, 0, W, H*0.17);
+    }
+    drawFx(nowMs);
+    GLOW.L = Math.max(0, GLOW.L - 0.06);
+    GLOW.R = Math.max(0, GLOW.R - 0.06);
+  }
+
+  /* =========================================================
+     frame loop
+     ========================================================= */
+  let lastUi = 0, lastBeatDots = -1;
+
+  function tick(){
+    const nowMs = performance.now();
+    const t = nowA();
+    if (S.phase === 'playing' || S.phase === 'countdown'){
+      const beat = beatNow(t);
+      // 카운트다운 숫자
+      if (S.phase === 'countdown'){
+        const remain = (S.anchorTime - t) * S.bpm / 60;
+        const cd = Math.ceil(remain);
+        if (cd > 0 && cd <= 4 && cd !== S.cdShown){
+          S.cdShown = cd;
+          countdownEl.textContent = String(cd);
+          countdownEl.classList.add('show');
+          countdownEl.style.animation = 'none';
+          void countdownEl.offsetWidth;
+          countdownEl.style.animation = '';
+        }
+        if (remain <= 0){
+          S.phase = 'playing';
+          countdownEl.textContent = 'GO!';
+          countdownEl.style.animation = 'none';
+          void countdownEl.offsetWidth;
+          countdownEl.style.animation = '';
+          setTimeout(function(){ countdownEl.classList.remove('show'); }, 420);
+          syncUI();
+        }
+      }
+      if (S.phase === 'playing'){
+        scheduleMetro();
+        // 미스 처리
+        for (let i=0;i<S.notes.length;i++){
+          const n = S.notes[i];
+          if (n.done) continue;
+          const nt = timeForBeat(n.b);
+          if (nt - t > 0.4 && n.b > beat + 2) break;
+          if (t - nt > MISS_AFTER) missNote(n);
+        }
+        // 종료
+        if (S.lengthSec && beat >= S.totalBeats){ endGame(); }
+      }
+    }
+    analyzeCamera(nowMs);
+    updateUi(nowMs, t);
+    draw(t);
+    requestAnimationFrame(tick);
+  }
+
+  function updateUi(nowMs, t){
+    if (nowMs - lastUi < 90) return;
+    lastUi = nowMs;
+    const beat = currentBeat();
+    const bar = Math.max(0, Math.floor(beat / S.meter) + 1);
+    // 진행 상황
+    if (S.lengthSec){
+      const ratio = clamp(beat / Math.max(1, S.totalBeats), 0, 1);
+      progEl.style.width = (ratio*100).toFixed(2) + '%';
+      const remainSec = Math.max(0, (S.totalBeats - beat) * 60 / S.bpm);
+      const label = fmtTime(remainSec);
+      if (label !== S.lastTimeLabel){ chipTime.textContent = label; S.lastTimeLabel = label; }
+    } else {
+      progEl.style.width = '100%';
+      const elapsed = Math.max(0, beat * 60 / S.bpm);
+      const label = fmtTime(elapsed);
+      if (label !== S.lastTimeLabel){ chipTime.textContent = label; S.lastTimeLabel = label; }
+    }
+    // 단계 이름
+    const stIdx = stageIndexOfBar(Math.max(0, Math.floor(beat / S.meter)));
+    const stName = STAGES[stIdx].name;
+    if (stName !== S.lastStage){ stageName.textContent = stName; S.lastStage = stName; }
+    if (bar !== S.lastBar){
+      barInfo.textContent = S.lengthSec ? ('마디 ' + Math.min(bar, Math.round(S.totalBeats/S.meter))) : ('마디 ' + bar);
+      S.lastBar = bar;
+    }
+    // 박자 점
+    const inBar = ((Math.floor(beat) % S.meter) + S.meter) % S.meter;
+    if (inBar !== lastBeatDots){
+      lastBeatDots = inBar;
+      for (let i=0;i<beatdotsEl.children.length;i++){
+        beatdotsEl.children[i].classList.toggle('on', i === inBar && S.phase === 'playing');
+      }
+    }
+  }
+
+  function syncUI(){
+    field.classList.toggle('is-idle', S.phase === 'idle');
+    field.classList.toggle('is-playing', S.phase === 'playing');
+    field.classList.toggle('is-paused', S.phase === 'paused');
+    field.classList.toggle('is-ended', S.phase === 'ended');
+    field.classList.toggle('is-countdown', S.phase === 'countdown');
+    if (S.phase === 'idle'){
+      startPanel.classList.add('show');
+    } else if (S.phase === 'ended'){
+      endPanel.classList.add('show');
+    }
+    if (S.phase !== 'paused') pausePanel.classList.remove('show');
+    if (S.phase !== 'countdown') countdownEl.classList.remove('show');
+    updateHud();
+    S.lastBar = -1; S.lastStage = ''; S.lastTimeLabel = '';
+    lastUi = 0;
+    updateUi(performance.now(), nowA());
+    buildBeatdots();
+  }
+
+  /* =========================================================
+     UI wiring
+     ========================================================= */
+  function bindTap(el, fn, delay){
+    let last = 0, fired = false;
+    const go = function(e){
+      if (e) { if (e.cancelable) e.preventDefault(); }
+      const now = performance.now();
+      if (now - last < (delay || 60)) return;
+      last = now;
+      fn(e);
+    };
+    el.addEventListener('pointerdown', go);
+    el.addEventListener('click', function(e){ if (e.detail === 0) go(e); }); // 키보드 접근
+  }
+
+  bindTap($('startBtn'), function(){ startGame(true); }, 300);
+  bindTap($('camStartBtn'), function(){
+    if (CAM.on) { startCamera(); } else { startCamera(); }
+  }, 400);
+  bindTap($('resumeBtn'), function(){ resumeGame(); }, 300);
+  bindTap($('restartBtn2'), function(){ restartGame(); }, 300);
+  bindTap($('againBtn2'), function(){ restartGame(); }, 300);
+  bindTap($('closeBtn'), function(){ backToIdle(); }, 300);
+  bindTap($('pauseBtn'), function(){ if (S.phase === 'playing' || S.phase === 'countdown') pauseGame(); }, 200);
+  bindTap($('againBtn'), function(){ restartGame(); }, 300);
+  bindTap($('tL'), function(){ onHand('L', 'touch'); }, 40);
+  bindTap($('tR'), function(){ onHand('R', 'touch'); }, 40);
+  bindTap($('focusExit'), function(){ setFocus(false); }, 200);
+  bindTap(camBtn, function(){ toggleCamera(); }, 400);
+  bindTap($('fsBtn'), function(){ toggleFullscreen(); }, 300);
+  bindTap(focusBtn, function(){ setFocus(!S.focus); }, 200);
+  bindTap(soundBtn, function(){
+    S.sound = !S.sound;
+    saveSettings();
+    soundBtn.textContent = S.sound ? '🔊' : '🔈';
+    soundBtn.classList.toggle('on', S.sound);
+    soundBtn.classList.toggle('mute', !S.sound);
+    soundBtn.setAttribute('aria-label', S.sound ? '소리 켜짐' : '소리 꺼짐');
+    toast(S.sound ? '소리를 켰어요.' : '소리를 껐어요.', 1500);
+  }, 120);
+
+  // 박자
+  $('meterSeg').addEventListener('click', function(e){
+    const b = e.target.closest('button'); if (!b) return;
+    if (S.phase === 'playing' || S.phase === 'countdown'){ toast('박자는 일시정지한 뒤에 바꿀 수 있어요.', 2200); return; }
+    S.meter = parseInt(b.dataset.m, 10) || 4;
+    saveSettings();
+    Array.prototype.forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
+    buildBeatdots();
+    S.notes = []; S.totalBeats = 0;
+    if (S.phase === 'ended' || S.phase === 'paused') backToIdle();
+    syncUI();
+  });
+  // 코스 길이
+  $('lenSeg').addEventListener('click', function(e){
+    const b = e.target.closest('button'); if (!b) return;
+    if (S.phase === 'playing' || S.phase === 'countdown'){ toast('코스 길이는 일시정지한 뒤에 바꿀 수 있어요.', 2200); return; }
+    S.lengthSec = parseInt(b.dataset.l, 10) || 0;
+    saveSettings();
+    Array.prototype.forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
+    S.notes = []; S.totalBeats = 0;
+    if (S.phase === 'ended' || S.phase === 'paused') backToIdle();
+    syncUI();
+  });
+  // 템포
+  bpmRange.addEventListener('input', function(){
+    const v = clamp(parseInt(this.value, 10) || 96, 70, 130);
+    setBpm(v);
+  });
+  function setBpm(v){
+    if (v === S.bpm){ bpmLab.textContent = v; return; }
+    const t = nowA();
+    const wasPlaying = S.phase === 'playing';
+    const beat = wasPlaying ? beatNow(t) : S.frozenBeat;
+    S.bpm = v;
+    bpmLab.textContent = v;
+    saveSettings();
+    if (wasPlaying){
+      S.anchorBeat = beat;
+      S.anchorTime = t + 0.02;
+      S.nextMetroBeat = Math.ceil(beat - 1e-6);
+    }
+  }
+  // 민감도
+  sensRange.addEventListener('input', function(){
+    S.sens = clamp(parseInt(this.value, 10) || 5, 1, 10);
+    sensLab.textContent = S.sens;
+    saveSettings();
+  });
+
+  // 키보드
+  window.addEventListener('keydown', function(e){
+    if (e.repeat) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const k = e.key;
+    if (k === 'a' || k === 'A' || k === 'ArrowLeft'){
+      e.preventDefault(); onHand('L', 'key');
+    } else if (k === 'l' || k === 'L' || k === 'ArrowRight'){
+      e.preventDefault(); onHand('R', 'key');
+    } else if (k === ' ' || k === 'Spacebar'){
+      e.preventDefault();
+      if (S.phase === 'idle'){ startGame(true); }
+      else if (S.phase === 'ended'){ restartGame(); }
+      else { onHand('L', 'key'); onHand('R', 'key'); }
+    } else if (k === 'Enter'){
+      if (S.phase === 'idle'){ startGame(true); }
+      else if (S.phase === 'ended'){ restartGame(); }
+    } else if (k === 'p' || k === 'P'){
+      if (S.phase === 'playing' || S.phase === 'countdown') pauseGame();
+      else if (S.phase === 'paused') resumeGame();
+    } else if (k === 'r' || k === 'R'){
+      restartGame();
+    } else if (k === 'h' || k === 'H'){
+      setFocus(!S.focus);
+    } else if (k === 'f' || k === 'F'){
+      toggleFullscreen();
+    } else if (k === 'Escape'){
+      if (S.focus) setFocus(false);
+      else if (S.phase === 'playing' || S.phase === 'countdown') pauseGame();
+      else if (S.phase === 'ended') backToIdle();
+    }
+  });
+
+  function setFocus(on){
+    S.focus = !!on;
+    field.classList.toggle('focus', S.focus);
+    document.body.classList.toggle('focus', S.focus);
+    focusBtn.classList.toggle('on', S.focus);
+    requestAnimationFrame(resize);
+  }
+
+  function toggleFullscreen(){
+    const el = document.documentElement;
+    if (!document.fullscreenElement){
+      if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else toast('이 브라우저는 전체화면을 지원하지 않아요.', 2000);
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  }
+  document.addEventListener('fullscreenchange', function(){ setTimeout(resize, 120); });
+
+  // 비디오 준비
+  camVideo.addEventListener('loadeddata', function(){ CAM.ready = true; });
+
+  // 창 크기
+  let rzTimer = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(resize, 80);
+  });
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){ resize(); }).observe(field);
+  }
+
+  /* =========================================================
+     init
+     ========================================================= */
+  function init(){
+    bpmRange.value = S.bpm;
+    bpmLab.textContent = S.bpm;
+    sensRange.value = S.sens;
+    sensLab.textContent = S.sens;
+    Array.prototype.forEach.call($('meterSeg').children, function(c){
+      c.classList.toggle('on', parseInt(c.dataset.m, 10) === S.meter);
+    });
+    Array.prototype.forEach.call($('lenSeg').children, function(c){
+      c.classList.toggle('on', parseInt(c.dataset.l, 10) === S.lengthSec);
+    });
+    soundBtn.textContent = S.sound ? '🔊' : '🔈';
+    soundBtn.classList.toggle('on', S.sound);
+    soundBtn.classList.toggle('mute', !S.sound);
+    buildBeatdots();
+    updateHud();
+    resize();
+    syncUI();
+    requestAnimationFrame(tick);
+  }
+
+  /* =========================================================
+     debug / test API
+     ========================================================= */
+  window.__conduct = {
+    state: function(){
+      return {
+        phase: S.phase, meter: S.meter, bpm: S.bpm, lengthSec: S.lengthSec,
+        combo: S.combo, maxCombo: S.maxCombo, score: S.score,
+        perfect: S.perfect, good: S.good, miss: S.miss,
+        notes: S.notes.length, totalBeats: S.totalBeats,
+        beat: +currentBeat().toFixed(3),
+        camOn: CAM.on, camReady: CAM.ready, focus: S.focus, sound: S.sound,
+        judge: judgeEl.textContent,
+        camErr: CAM.err
+      };
+    },
+    geom: function(){
+      return { w: W, h: H, judgeY: +G.judgeY.toFixed(2), ringR: +G.ringR.toFixed(2),
+        noteR: +G.noteR.toFixed(2), xL: +G.xL.toFixed(2), xR: +G.xR.toFixed(2) };
+    },
+    input: function(side){ hitInput(side, nowA()); },
+    hand: function(side){ onHand(side, 'test'); },
+    motion: function(l, r){
+      if (l) onHand('L', 'test');
+      if (r) onHand('R', 'test');
+    },
+    camera: function(){ return { on: CAM.on, ready: CAM.ready, left: CAM.left, right: CAM.right, sL: CAM.sL, sR: CAM.sR, err: CAM.err }; },
+    seek: function(b){ seekBeat(b); },
+    start: function(withCount){ startGame(withCount !== false); },
+    pause: pauseGame,
+    resume: resumeGame,
+    idle: backToIdle,
+    visible: function(){
+      const nowSec = viewTime(), app = approachSec();
+      const out = [];
+      for (let i=0;i<S.notes.length;i++){
+        const n = S.notes[i];
+        if (n.done) continue;
+        const rel = timeForBeat(n.b) - nowSec;
+        if (rel > app || rel < -0.4) continue;
+        const p = 1 - rel / app;
+        const y = lerp(-G.noteR*2.4, G.judgeY, p);
+        out.push({ k: n.k, b: n.b, rel: +rel.toFixed(3), y: +y.toFixed(2) });
+        if (out.length > 40) break;
+      }
+      return out;
+    },
+    chart: function(){
+      const byKind = { L: 0, R: 0, B: 0 };
+      S.notes.forEach(function(n){ byKind[n.k]++; });
+      return { total: S.notes.length, byKind: byKind, totalBeats: S.totalBeats, stageBars: S.stageBars };
+    }
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>
