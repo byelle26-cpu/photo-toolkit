@@ -1071,6 +1071,10 @@
   }
 
   function checkZone(side, energy, thr, nowMs){
+    // 입력이 아니어도 움직임이 보이면 링이 빛나 아이들이 인식을 체감한다
+    if (energy > thr * 0.35){
+      GLOW[side] = Math.max(GLOW[side], Math.min(1, energy / (thr * 1.6)));
+    }
     const st = CAM.trig[side];
     if (st.armed && energy > thr){
       st.armed = false;
@@ -1339,10 +1343,10 @@
   }
 
   function drawIdleAttract(nowMs){
-    // 대기 화면 — 링이 천천히 숨쉬게
+    // 대기 화면 — 링이 천천히 숨쉬고, 카메라에 손이 보이면 그만큼 더 밝아진다
     const s = 0.6 + 0.4 * Math.sin(nowMs / 620);
-    GLOW.L = s * (S.phase === 'idle' ? 0.55 : 0);
-    GLOW.R = s * (S.phase === 'idle' ? 0.55 : 0);
+    GLOW.L = Math.max(GLOW.L, s * 0.5);
+    GLOW.R = Math.max(GLOW.R, s * 0.5);
   }
 
   function draw(t){
@@ -1689,6 +1693,7 @@
       if (r) onHand('R', 'test');
     },
     camera: function(){ return { on: CAM.on, ready: CAM.ready, left: CAM.left, right: CAM.right, sL: CAM.sL, sR: CAM.sR, err: CAM.err }; },
+    glow: function(){ return { L: +GLOW.L.toFixed(3), R: +GLOW.R.toFixed(3) }; },
     seek: function(b){ seekBeat(b); },
     start: function(withCount){ startGame(withCount !== false); },
     pause: pauseGame,
