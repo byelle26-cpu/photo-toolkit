@@ -36,6 +36,9 @@
   .icobtn:hover{background:rgba(255,255,255,.16)}
   .icobtn.off{opacity:.42}
   body:not(.playing) #btnPause{opacity:.3;pointer-events:none}
+  body:not(.playing) #action,body:not(.playing) #hudL,body:not(.playing) #hudR,
+  body:not(.playing) #nextChip,body:not(.playing) #dots,body:not(.playing) #tapBtn,
+  body:not(.playing) #traceBadge{opacity:0!important;transition:none}
   #app.mode-conduct #btnPause{}
 
   /* ── 무대 ─────────────────────────────── */
@@ -121,7 +124,7 @@
 
   /* ── 화면(오버레이) ─────────────────────── */
   .screen{position:absolute;inset:0;z-index:25;display:none;overflow:auto;overscroll-behavior:contain;
-    background:radial-gradient(120% 90% at 50% 0%,rgba(64,12,96,.92),rgba(8,3,18,.97) 70%);backdrop-filter:blur(6px)}
+    background:radial-gradient(120% 90% at 50% 0%,rgba(64,12,96,.96),rgba(8,3,18,.99) 70%)}
   .screen.on{display:flex}
   .wrap{width:min(1080px,94vw);margin:auto;padding:clamp(18px,4vmin,54px) 0;text-align:center}
 
@@ -1084,8 +1087,10 @@ function frame(ts){
   // 배경
   drawBG(t,ph);
   let bp=null;
-  if(S.mode==='move') drawMove(t,dt,ph);
-  else bp=drawConduct(t,dt,ph);
+  if(S.screen!=='start'){
+    if(S.mode==='move') drawMove(t,dt,ph);
+    else bp=drawConduct(t,dt,ph);
+  }
   if(S.mode==='conduct') updateHUD();
 
   // 정확도 갱신
