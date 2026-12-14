@@ -239,9 +239,14 @@
     #scoreVal{font-size:clamp(26px,8vmin,52px)}
     #app.mode-move #action{top:clamp(40px,7.6vmin,60px)}
     #actionMain{font-size:clamp(26px,8.6vmin,54px)}
-    #app.mode-conduct #action{top:clamp(38px,7vmin,56px);left:12px}
+    #app.mode-conduct #action{top:clamp(38px,7vmin,56px);left:12px;max-width:66vw}
     #app.mode-conduct #actionMain{font-size:clamp(24px,7.4vmin,48px)}
     #app.mode-conduct #hudL{display:none}
+    /* 지휘 모드 좌상단 표현 칩·안내와 우상단 mf 가 겹치지 않게 */
+    #app.mode-conduct #hudR .lab,#app.mode-conduct #hudR .sub{display:none}
+    #app.mode-conduct #hudR{margin-top:2px}
+    #app.mode-conduct #conductChip{font-size:12px;padding:.28em .6em;max-width:64vw}
+    #app.mode-conduct #actionSub{font-size:11px;opacity:.62}
     #nextChip{max-width:56vw;font-size:11px;padding:.45em .7em}
     #hudR #scoreVal{font-size:clamp(26px,8vmin,54px)}
     #hudR .lab{font-size:9px}
@@ -324,11 +329,11 @@
           <button class="mode-card m2" data-start="conduct">
             <span class="mc-emoji">🎼</span>
             <span class="mc-name">지휘 궤적 따라하기</span>
-            <span class="mc-desc">4/4 · 3/4 · 2/4 지휘 도형을 크게 보여 줘요.<br>손끝으로 궤적을 따라 그려 볼 수도 있어요.</span>
+            <span class="mc-desc">4/4 · 3/4 정석 지휘 곡선을 오른손 한 손으로.<br>크게(f) · 작게(p) · 스타카토 · 레가토 표정이 마디마다 바뀌어요.</span>
             <span class="mc-go">시작하기 ▶</span>
           </button>
         </div>
-        <div class="start-foot">속도 <b>70~130 BPM</b> · 박자 <b>4/4 · 3/4 · 2/4</b> · 반주 소리 <b>켜기/끄기</b> — 오른쪽 위 <b>⚙️ 설정</b>에서 바꿔요</div>
+        <div class="start-foot">속도 <b>70~130 BPM</b> · 박자 <b>4/4 · 3/4</b> · 반주 소리 <b>켜기/끄기</b> — 오른쪽 위 <b>⚙️ 설정</b>에서 바꿔요</div>
       </div>
     </section>
 
@@ -391,8 +396,7 @@
           <div class="row-label">박자 <small>지휘 궤적</small></div>
           <div class="seg" id="sigSeg">
             <button data-sig="4" class="on">4/4 · 1↓ 2← 3→ 4↑</button>
-            <button data-sig="3">3/4 · 1↓ 2→ 3↑</button>
-            <button data-sig="2">2/4 · 1↓ 2↑</button>
+            <button data-sig="3">3/4 · 1↓ 2↗ 3↑</button>
           </div>
         </div>
 
@@ -477,32 +481,128 @@ const POOL={
   3:['rightUp','leftUp','bothUp','bothOut','clap','cross','rightFront','leftFront','hips','rightDiag','leftDiag','bothUp']
 };
 
-/* ══════════════════ 지휘 도형 ══════════════════ */
-/* 값은 '연주자 기준'. 화면에 그릴 때 patternFor() 가 거울 모드면 좌우를 뒤집고
-   화살표·설명도 같이 바꿔, 글자와 실제로 움직이는 방향이 어긋나지 않게 한다. */
-const PATTERNS={
-  4:{pts:[[0,-1],[0,1],[-1.28,0.2],[1.28,0.2]], arrows:['↓','←','→','↑'],
-     accent:['강','약','중강','약'], desc:['아래로 세게','왼쪽으로','오른쪽으로','위로']},
-  3:{pts:[[0,-1],[0,1],[1.28,0.2]], arrows:['↓','→','↑'],
-     accent:['강','약','약'], desc:['아래로 세게','오른쪽으로','위로']},
-  2:{pts:[[0,-1],[0,1]], arrows:['↓','↑'],
-     accent:['강','약'], desc:['아래로 세게','위로']}
+/* ══════════════════ 지휘 곡선 (정석 지휘표) ══════════════════ */
+/* 수야 님이 보내 준 음악 교과서 지휘표 사진 두 장(4/4·3/4)의 곡선을 그대로 옮긴 것.
+   · 좌표는 '화면에 보이는 그대로' — 화면 오른쪽 +x, 아래 +y.
+   · pts[i]  = i+1박의 ictus(손이 박자를 '치는' 점). 그 자리에 번호와 강세를 띄운다.
+   · segs[i] = pts[i] → pts[i+1] 를 잇는 큐빅 베지에 곡선 목록(여러 개면 시간 비중대로).
+     직선이 아니라 반동·포물선·루프가 살아 있는 곡선이라, 손끝이 이 곡선을 그대로 따라간다.
+   · 거울 모드(기본)에서는 화면 오른쪽 손(따라 하는 사람의 오른손)이 이 곡선을 긋는다.
+     MIRROR=false 로 두면 곡선도 함께 뒤집혀 왼손 기준이 된다. */
+const PATHS={
+  4:{
+    pts:[[0.02,0.95],[-0.86,0.52],[0.36,0.70],[0.03,-0.96]],
+    arrows:['↓','←','→','↑'],
+    accent:['강','약','중강','약'],
+    desc:['아래로 세게','안쪽(왼쪽)으로','바깥(오른쪽)으로','맨 위로'],
+    segs:[
+      /* 1 → 2 : 아래로 친 손이 반동해 올라 왼쪽으로 돌며 루프를 그리고, 루프 아래에서 2박 */
+      [[[0.02,0.95],[-0.02,0.58],[-0.18,0.16],[-0.44,-0.06]],
+       [[-0.44,-0.06],[-0.66,-0.10],[-0.92,-0.02],[-1.00,0.16]],
+       [[-1.00,0.16],[-1.08,0.34],[-1.00,0.50],[-0.86,0.52]]],
+      /* 2 → 3 : 루프를 빠져나와 안쪽을 가로질러 올랐다가 바깥 오른쪽으로 크게 내려가 3박 */
+      [[[-0.86,0.52],[-0.62,0.42],[-0.46,0.02],[-0.34,-0.16]],
+       [[-0.34,-0.16],[-0.22,0.06],[0.02,0.44],[0.36,0.70]]],
+      /* 3 → 4 : 오른쪽으로 크게 솟아올랐다가(꼭짓점) 안쪽으로 파고들어 U자를 타고 맨 위 4박 */
+      [[[0.36,0.70],[0.64,0.76],[0.98,0.30],[0.97,-0.30]],
+       [[0.97,-0.30],[0.92,0.04],[0.78,0.20],[0.56,0.18]],
+       [[0.56,0.18],[0.26,0.16],[-0.20,-0.42],[0.03,-0.96]]],
+      /* 4 → 1 : 맨 위에서 아래로 곧게 수직으로 내려치기 */
+      [[[0.03,-0.96],[0.05,-0.55],[0.05,0.30],[0.02,0.95]]]
+    ]
+  },
+  3:{
+    pts:[[-0.12,0.92],[0.62,-0.86],[0.04,-0.96]],
+    arrows:['↓','↗','↑'],
+    accent:['강','약','약'],
+    desc:['아래로 세게','오른쪽 위로 솟아','U자로 맨 위로'],
+    segs:[
+      /* 1 → 2 : 아래에서 오른쪽 대각선 위로 곧게 솟아오르기 */
+      [[[-0.12,0.92],[-0.04,0.50],[0.26,-0.24],[0.62,-0.86]]],
+      /* 2 → 3 : 뾰족하게 꺾여 내려와 오른쪽으로 둥글게 돌고, U자 호를 그리며 맨 위로 */
+      [[[0.62,-0.86],[0.88,-0.60],[0.96,-0.10],[0.72,0.10]],
+       [[0.72,0.10],[0.48,0.26],[0.24,0.04],[0.06,-0.32]],
+       [[0.06,-0.32],[-0.02,-0.54],[0.02,-0.78],[0.04,-0.96]]],
+      /* 3 → 1 : 맨 위에서 아래로 곧게 내려치기 */
+      [[[0.04,-0.96],[0.02,-0.40],[-0.10,0.48],[-0.12,0.92]]]
+    ]
+  }
 };
-const FLIP_ARROW={'←':'→','→':'←','↑':'↑','↓':'↓'};
-const FLIP_DESC={'왼쪽으로':'오른쪽으로','오른쪽으로':'왼쪽으로'};
+const ACC_COLOR={'강':'#ffd34d','중강':'#ff3d8b','약':'#35d6ff'};
+const BATON=40;                       // 지휘봉 길이(몸 좌표) — 손은 봉 끝에서 이만큼 물러난다
+const FLIP_ARROW={'←':'→','→':'←','↑':'↑','↓':'↓','↗':'↖','↖':'↗'};
+
+/* 큐빅 베지에 한 점 */
+function cubicAt(c,t){
+  const u=1-t, a=u*u*u, b=3*u*u*t, d=3*u*t*t, e=t*t*t;
+  return [a*c[0][0]+b*c[1][0]+d*c[2][0]+e*c[3][0], a*c[0][1]+b*c[1][1]+d*c[2][1]+e*c[3][1]];
+}
+/* 곡선 길이 어림 — 박마다 곡선 여러 개의 시간 비중을 정할 때 쓴다 */
+function cubicLen(c){ let s=0,p=cubicAt(c,0);
+  for(let i=1;i<=10;i++){ const q=cubicAt(c,i/10); s+=Math.hypot(q[0]-p[0],q[1]-p[1]); p=q; }
+  return s;
+}
+
+/* 연주자 기준 곡선을 '화면(거울) 기준'으로 — 좌표와 화살표·설명을 함께 뒤집는다 */
 function patternFor(sig){
-  const P=PATTERNS[sig]||PATTERNS[4];
-  const arrows=P.arrows.map(a=>MIRROR?(FLIP_ARROW[a]||a):a);
+  const key=(+sig===3)?3:4, P=PATHS[key], fl=!MIRROR;
+  const fx=p=>[fl?-p[0]:p[0],p[1]];
   const out={
-    pts:MIRROR?P.pts.map(p=>[-p[0],p[1]]):P.pts.map(p=>[p[0],p[1]]),
-    arrows,
+    sig:key,
+    pts:P.pts.map(fx),
+    segs:P.segs.map(list=>list.map(c=>c.map(fx))),
+    arrows:P.arrows.map(a=>fl?(FLIP_ARROW[a]||a):a),
     accent:P.accent.slice(),
-    desc:P.desc.map(d=>MIRROR?(FLIP_DESC[d]||d):d)
+    desc:P.desc.slice()
   };
-  out.tip='도형 '+arrows.map((a,i)=>(i+1)+a).join(' ');
+  /* 박마다 곡선 조각의 시간 비중(길이에 비례) */
+  out.w=out.segs.map(list=>{ const L=list.map(cubicLen), T=L.reduce((a,b)=>a+b,0)||1; return L.map(v=>v/T); });
+  /* 그리기·정확도용 촘촘한 폴리라인 (박 → 점) */
+  out.poly=[]; out.polyBeat=[];
+  const n=out.pts.length;
+  for(let b=0;b<n;b++){
+    const list=out.segs[b], ws=out.w[b];
+    for(let ci=0;ci<list.length;ci++){
+      const steps=Math.max(10,Math.round(ws[ci]*90));
+      for(let s=0;s<steps;s++){
+        out.poly.push(cubicAt(list[ci],s/steps)); out.polyBeat.push(b+s/steps);
+      }
+    }
+  }
+  out.poly.push(out.pts[0].slice()); out.polyBeat.push(n);
+  out.tip='도형 '+out.arrows.map((a,i)=>(i+1)+a).join(' ');
   return out;
 }
-const ACC_COLOR={'강':'#ffd34d','중강':'#ff3d8b','약':'#35d6ff'};
+
+/* 박 진행(beatFloat) → 곡선 위의 점. tex 로 박 안의 빠르기를 바꾼다.
+   normal = ictus 에서 잠깐 머무는 표준, legato = 멈춤 없이 흐르게, staccato = 튕기듯 빠르게 끊고 반동 */
+function warp(f,tex){
+  if(tex==='legato'){ return 0.5*f+0.5*(f*f*(3-2*f)); }
+  if(tex==='staccato'){
+    const a=Math.min(1,f/0.55), e=1-Math.pow(1-a,2.6);
+    return f<0.55?e:e-0.045*Math.sin((f-0.55)/0.45*Math.PI);
+  }
+  return f*f*(3-2*f);
+}
+function beatPoint(P,beatFloat,tex){
+  const n=P.pts.length;
+  let bf=beatFloat;
+  const b=((Math.floor(bf)%n)+n)%n;
+  const f=bf-Math.floor(bf);
+  const e=warp(clamp(f,0,1),tex);
+  const list=P.segs[b], ws=P.w[b];
+  let acc=0, ci=0;
+  for(let i=0;i<ws.length;i++){ if(e<=acc+ws[i]+1e-9){ ci=i; break; } acc+=ws[i]; ci=i; }
+  const t=clamp(ws[ci]>1e-6?(e-acc)/ws[ci]:e,0,1);
+  const p=cubicAt(list[ci],t);
+  return {x:p[0], y:p[1], beat:b, f, seg:b, ci, t};
+}
+/* 곡선 위 점 → 화면 좌표 (view.C·view.S·지금 크기 k) */
+function pathToCanvas(p,k){
+  const C=view.C||[0,0], S=view.S||60;
+  const bx=C[0]+p.x*S*k, by=C[1]+p.y*S*k;
+  return {bx, by, cx:view.cx+bx*view.s, cy:view.feetY-BODY.foot*view.s+by*view.s};
+}
 
 /* ══════════════════ 관절·모션 리그 ══════════════════ */
 /* 캐릭터마다 어깨 위치와 상완(l1)·전완(l2) 길이가 다르다.
@@ -591,16 +691,18 @@ function stepBody(dt,t,ph,rig,kind){
   const up=clamp((-Math.min(hL[1],hR[1])-80)/140,0,1);
   const beatPulse=Math.exp(-ph*4.5);
   const dance=(kind!=='conduct');
-  const leanT=clamp((hR[1]-hL[1])*0.0011,-0.075,0.075)+Math.sin(t*1.5)*0.007;
-  const shrugT=-(1.2+3.6*up+2.0*beatPulse);
-  const headT=1.0+2.6*beatPulse+1.6*up;
+  /* 지휘는 표현의 크기(power)대로 상체·어깨·고개를 쓴다 — 포르테는 크게, 피아노는 거의 손목만 */
+  const pw=dance?1:(S.sec?S.sec.power:1);
+  const leanT=clamp((hR[1]-hL[1])*0.0011*pw,-0.095,0.095)+Math.sin(t*1.5)*0.007*pw;
+  const shrugT=-(1.2+(3.6*up+2.0*beatPulse)*pw);
+  const headT=1.0+(2.6*beatPulse+1.6*up)*pw;
   let [lean,lv]=springTo(BODY_SPR.lean,BODY_SPR.leanV,leanT,9,0.85,dt);
   let [shrug,sv]=springTo(BODY_SPR.shrug,BODY_SPR.shrugV,shrugT,12,0.8,dt);
   let [head,hv]=springTo(BODY_SPR.head,BODY_SPR.headV,headT,13,0.62,dt);
   BODY_SPR.lean=lean; BODY_SPR.leanV=lv;
   BODY_SPR.shrug=shrug; BODY_SPR.shrugV=sv;
   BODY_SPR.head=head; BODY_SPR.headV=hv;
-  const bobA=(dance?6.2:2.8)*Math.min(1.25,S.bpm/96);
+  const bobA=(dance?6.2:2.8*(0.55+0.45*pw))*Math.min(1.25,S.bpm/96);
   const bob=bobA*(Math.exp(-ph*5)-0.32);
   return {lean,shrug,head,bob,sway:Math.sin(t*1.55)*(dance?2.6:1.6)};
 }
@@ -664,7 +766,7 @@ const SND={
 /* ══════════════════ 캔버스 ══════════════════ */
 const cv=$('#cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-const view={cx:0,feetY:0,s:1,u:100,py:0,portrait:false};
+const view={cx:0,feetY:0,s:1,u:100,py:0,portrait:false,C:[116,-98],S:45};
 
 function resize(){
   const r=cv.getBoundingClientRect();
@@ -678,21 +780,19 @@ function layout(){
   const portrait=W<H*.92;
   view.portrait=portrait;
   if(S.mode==='conduct'){
+    /* 지휘는 곡선이 주인공 — 오른손은 지휘봉을 쥐고 곡선을 가리키며 같은 방향으로 움직인다.
+       곡선은 캐릭터 오른쪽에, 오른손은 그 곡선 쪽으로 뻗은 자세로 둔다. */
     if(portrait){
-      view.s=H*.34/311; view.feetY=H*.93; view.cx=W*.5; view.pcx=W*.5;
-      view.u=Math.min(W*.26,H*.118); view.py=H*.20;
+      view.s=H*.58/311; view.feetY=H*.94; view.cx=W*.22;
+      view.C=[122,-104]; view.S=58;
     }else{
-      /* 거울 모드: 화면 오른팔(오른손)이 지휘봉을 잡도록 캐릭터를 왼쪽, 도형을 오른쪽에 둔다 */
-      view.s=H*.50/311; view.feetY=H*.935;
-      view.cx=W*(MIRROR?.40:.60); view.pcx=W*(MIRROR?.645:.365);
-      view.u=Math.min(W*.15,H*.245); view.py=H*.335;
+      view.s=H*.52/311; view.feetY=H*.99; view.cx=W*.385;
+      view.C=[206,-108]; view.S=112;
     }
   }else{
     view.s=(portrait?H*.44:H*.62)/311;
     view.feetY=H*(portrait?.80:.88);
     view.cx=W*.5;
-    view.u=Math.min(W,H)*.14;
-    view.py=H*.35;
   }
 }
 window.addEventListener('resize',resize);
@@ -726,7 +826,7 @@ function startGame(mode){
   $$('#modes .tab').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
   layout();
   S.combo=0;S.mult=1;S.score=0;S.moves=0;S.bestCombo=0;S.moveIdx=-1;S.lastBeat=-99;S.beat=-1;
-  S.acc={n:0,sum:0}; S.tracePts=[]; S.finished=false;
+  S.acc={n:0,sum:0}; S.tracePts=[]; S.finished=false; trail=[]; CK=conductSec().size;
   S.hands={L:[64,6],R:[-64,6]};
   if(S.mode==='move'){ S.seq=buildSeq(240); S.poseIdx='down'; S.nextIdx=S.seq[0]; }
   else { S.poseIdx='down'; }
@@ -787,7 +887,7 @@ function onBeat(b){
 }
 
 /* ══════════════════ HUD ══════════════════ */
-const hudCache={beat:'',score:'',combo:'',pct:''};
+const hudCache={beat:'',score:'',combo:'',pct:'',mark:''};
 function buildDots(){
   const n=S.mode==='move'?4:S.sig;
   const d=$('#dots'); d.innerHTML='';
@@ -809,11 +909,12 @@ function refreshStatic(){
     $('#scoreSub').textContent='함께 춤춘 동작';
     $('#scoreVal').textContent=S.score.toLocaleString('ko-KR');
   }else{
-    $('#scoreLab').textContent='박자';
-    $('#scoreSub').textContent=patternFor(S.sig).tip;
-    $('#scoreVal').textContent=S.sig+'/4';
+    $('#scoreLab').textContent='지휘 표현';
+    $('#scoreSub').textContent='';   // updateHUD 에서 4/4 · 표현 이름으로 채운다
+    $('#scoreVal').textContent=conductSec().mark;
+    $('#scoreVal').style.fontStyle='italic';
   }
-  hudCache.beat=''; hudCache.score=''; hudCache.combo=''; hudCache.pct='';
+  hudCache.beat=''; hudCache.score=''; hudCache.combo=''; hudCache.pct=''; hudCache.mark='';
 }
 function updateHUD(){
   const beatNo=String(S.inBar+1);
@@ -828,6 +929,13 @@ function updateHUD(){
     const ck=S.mult.toFixed(1)+'|'+S.combo;
     if(hudCache.combo!==ck){ hudCache.combo=ck; $('#combo').innerHTML='<b>×'+S.mult.toFixed(1)+'</b><span>콤보 '+S.combo+'</span>'; }
   }else{
+    const sec=S.sec||conductSec();
+    const mk=sec.mark+'|'+sec.label+'|'+S.sig;
+    if(hudCache.mark!==mk){
+      hudCache.mark=mk;
+      $('#scoreVal').textContent=sec.mark;
+      $('#scoreSub').textContent=S.sig+'/4 · '+sec.label;
+    }
     const pct=Math.round(100*(S.acc.n?S.acc.sum/S.acc.n:0));
     if(hudCache.pct!==pct){ hudCache.pct=pct; $('#combo').innerHTML='<b>'+pct+'%</b><span>따라 그린 정확도</span>'; }
   }
@@ -847,10 +955,10 @@ function updateAction(animate){
   }else{
     const sec=conductSec(); S.sec=sec;
     updateConductChip(sec);
-    const P=patternFor(S.sig), i=S.inBar%P.pts.length;
+    const P=patternFor(S.sig), i=((S.inBar%P.pts.length)+P.pts.length)%P.pts.length;
     key='c:'+S.sig+':'+i+':'+sec.kind;
     mainHtml=P.arrows[i]+' <span class="arw">'+P.accent[i]+'</span>';
-    sub=(i+1)+'박 · '+P.desc[i]+((sec.kind==='right')?'':' · '+sec.hint);
+    sub=(i+1)+'박 · '+P.desc[i]+' · '+sec.hint;
   }
   if(S.mode==='move'){ const nv=$('#nextVal'); if(nv) nv.textContent=next; }
   if(key===lastActionKey) return;
@@ -1164,38 +1272,20 @@ function drawMove(t,dt,ph){
   });
 }
 
-/* ══════════════════ 모드2 ══════════════════ */
-function conductGeom(){
-  const P=patternFor(S.sig);
-  const cx=view.pcx||W*.5, cy=view.py, u=view.u;
-  return {P,cx,cy,u};
-}
-function pathPoint(P,t,ph){
-  const n=P.pts.length;
-  const i=t%n, seg=Math.floor(i), f=i-seg;
-  const A=P.pts[seg], B=P.pts[(seg+1)%n];
-  const e=f*f*(3-2*f);             // smoothstep
-  const ex=A[0]+(B[0]-A[0])*e, ey=A[1]+(B[1]-A[1])*e;
-  // 바깥쪽으로 살짝 휘는 붓질
-  let dx=B[0]-A[0], dy=B[1]-A[1]; const dl=Math.hypot(dx,dy)||1;
-  let nx=-dy/dl, ny=dx/dl;
-  const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2;
-  if(nx*mx+ny*my<0){ nx=-nx; ny=-ny; }
-  const bulge=Math.sin(Math.PI*f)*.13;
-  return {x:ex+nx*bulge, y:ey+ny*bulge, seg, f};
-}
-/* ══════════════════ 지휘 표현 구간 ══════════════════ */
-/* 실제 지휘자처럼 한 가지 동작만 반복하지 않고 마디에 따라 섞는다.
-   ① 오른손 기본 지휘 ② 양손 대칭 강조 ③ 왼손 크레셴도/디미누엔도/스타카토 ④ 마무리·큐 */
+/* ══════════════════ 모드2 · 지휘 ══════════════════ */
+/* ① 지휘는 **오른손 한 손**(거울 모드라 화면 오른쪽 손)으로만 한다. 왼손은 허리 옆에서 받쳐 준다.
+   ② 지휘봉 끝이 정석 지휘표 곡선을 그대로 따라간다 — 궤적과 손끝이 같은 길을 간다.
+   ③ 마디마다 실제 음악 시간에 배우는 지휘 표현이 바뀐다:
+      보통(mf) → 크게(f) → 보통 → 작고 섬세하게(p) → 부드럽게 이어지게(레가토) → 크게 → 통통 튀게(스타카토) */
 const CONDUCT_PLAN=[
-  {k:'right',bars:2,label:'오른손 기본 지휘', hint:'오른손으로 도형을 그려요', color:'#ffd34d'},
-  {k:'both', bars:1,label:'양손 크게!',       hint:'양손을 대칭으로 크게',   color:'#ff3d8b'},
-  {k:'right',bars:1,label:'오른손 기본 지휘', hint:'오른손으로 도형을 그려요', color:'#ffd34d'},
-  {k:'cresc',bars:1,label:'왼손 점점 크게',   hint:'왼손을 천천히 올려요',   color:'#35d6ff'},
-  {k:'dim',  bars:1,label:'왼손 점점 여리게', hint:'왼손을 천천히 내려요',   color:'#7b8cff'},
-  {k:'both', bars:1,label:'양손 크게!',       hint:'양손을 대칭으로 크게',   color:'#ff3d8b'},
-  {k:'stacc',bars:1,label:'왼손 스타카토',    hint:'손바닥으로 짧게 끊어요', color:'#ffa53d'},
-  {k:'cue',  bars:1,label:'마무리 · 큐',      hint:'양손을 모았다가 활짝',   color:'#7dffb0'}
+  {k:'mf',    bars:2, mark:'mf',    label:'보통 크기로 (메조포르테)',   hint:'보통 크기로 지휘해요',      color:'#ffd34d', size:1.00, tex:'normal',   power:1.00},
+  {k:'f',     bars:1, mark:'f',     label:'크게 (포르테)!',             hint:'팔과 상체를 크게 써서!',    color:'#ff3d8b', size:1.50, tex:'normal',   power:1.55},
+  {k:'mf',    bars:1, mark:'mf',    label:'보통 크기로 (메조포르테)',   hint:'다시 보통 크기로',          color:'#ffd34d', size:1.00, tex:'normal',   power:1.00},
+  {k:'p',     bars:1, mark:'p',     label:'작고 섬세하게 (피아노)',     hint:'손목으로 작고 섬세하게',    color:'#35d6ff', size:0.52, tex:'normal',   power:0.55},
+  {k:'legato',bars:1, mark:'legato',label:'부드럽게 이어지게 (레가토)', hint:'끊지 말고 부드럽게 이어서', color:'#7dffb0', size:1.12, tex:'legato', power:1.00},
+  {k:'f',     bars:1, mark:'f',     label:'크게 (포르테)!',             hint:'한 번 더 크게!',            color:'#ff3d8b', size:1.50, tex:'normal',   power:1.55},
+  {k:'stacc', bars:1, mark:'stacc.',label:'통통 튀게 (스타카토)!',       hint:'짧게 끊어서 통통 튀게',     color:'#ffa53d', size:0.92, tex:'staccato', power:1.15},
+  {k:'mf',    bars:1, mark:'mf',    label:'보통 크기로 (메조포르테)',   hint:'처음 크기로 돌아와요',      color:'#ffd34d', size:1.00, tex:'normal',   power:1.00}
 ];
 const CONDUCT_BARS=CONDUCT_PLAN.reduce((a,p)=>a+p.bars,0);
 function planAt(bar){
@@ -1213,12 +1303,24 @@ function conductSec(){
   const bar=Math.floor(beat/S.sig);
   const s=planAt(bar);
   const prog=clamp((s.barIn*S.sig+S.inBar+S.phase)/(s.p.bars*S.sig),0,1);
-  return {kind:s.p.k,label:s.p.label,hint:s.p.hint,color:s.p.color,idx:s.i,bar,
-          barIn:s.barIn,prog,nextLabel:s.next.label};
+  return {kind:s.p.k,mark:s.p.mark,label:s.p.label,hint:s.p.hint,color:s.p.color,
+          size:s.p.size,tex:s.p.tex,power:s.p.power,idx:s.i,bar,
+          barIn:s.barIn,prog,nextLabel:s.next.label,nextMark:s.next.mark};
+}
+/* 궤적 크기는 마디가 바뀔 때 툭 끊기지 않고 부드럽게 커지고 작아진다 */
+let CK=1;
+function stepSize(dt){
+  const want=conductSec().size;
+  CK+=(want-CK)*Math.min(1,dt*4.2);
+}
+/* 크기가 커지면 궤적 중심도 몸에서 조금씩 바깥으로 — 큰 지휘는 몸에서 뻗어 나간다 */
+function pathCenter(){
+  const c=view.C||[118,-100];
+  return [c[0]+Math.max(0,CK-1)*90, c[1]-Math.max(0,CK-1)*24];
 }
 let lastSecKey='';
 function updateConductChip(sec){
-  const lab=$('#nextLab'); if(lab) lab.textContent='지휘 구간';
+  const lab=$('#nextLab'); if(lab) lab.textContent='다음 표현';
   const nv=$('#nextVal'); if(nv) nv.textContent='다음 · '+sec.nextLabel;
   const key=sec.kind+'|'+sec.label;
   if(key===lastSecKey) return;
@@ -1231,232 +1333,210 @@ function updateConductChip(sec){
 }
 function lerp2(a,b,k){ return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k]; }
 let trail=[];
+/* ── 그리기: 지휘 ────────────────────────────────
+   지휘봉 끝(tip)이 곡선 위를 정확히 지나고, 캐릭터의 오른손은 그 봉을 쥔 채 따라간다.
+   왼손은 허리 옆에서 살짝 받쳐 주기만 한다(한 손 지휘). */
 function drawConduct(t,dt,ph){
-  const {P,cx,cy,u}=conductGeom();
+  const P=patternFor(S.sig);
   const sec=conductSec(); S.sec=sec;
-  const beatF=S.beat>=0? S.beat : 0;
-  const pos=pathPoint(P,beatF+ph,ph);
-  const bx=cx+pos.x*u, by=cy+pos.y*u;
+  stepSize(dt);
+  const k=CK, C=pathCenter(), S0=view.S||46;
+  const beatF=(S.beat>=0? S.beat : 0)+ph;
+  const pos=beatPoint(P,beatF,sec.tex);
+  const tipBody=[C[0]+pos.x*S0*k, C[1]+pos.y*S0*k];
+  const [bx,by]=toCanvas(tipBody[0],tipBody[1]);
+  const accName=P.accent[pos.beat]||'강';
+  const col=ACC_COLOR[accName]||sec.color;
 
-  // 궤적 전체(점선)
+  /* ── 곡선 전체(점선 안내) ── */
+  /* 곡선 뒤에 옅은 어둠을 깔아 캐릭터·배경 위에서도 또렷하게 */
   ctx.save();
-  ctx.setLineDash([2,10]); ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,.20)';
+  const CD=toCanvas(C[0],C[1]);
+  const dg=ctx.createRadialGradient(CD[0],CD[1],0,CD[0],CD[1],S0*view.s*k*1.5);
+  dg.addColorStop(0,'rgba(10,4,22,.55)'); dg.addColorStop(.65,'rgba(10,4,22,.28)'); dg.addColorStop(1,'rgba(10,4,22,0)');
+  ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(CD[0],CD[1],S0*view.s*k*1.5,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.lineWidth=Math.max(6,8*view.s); ctx.strokeStyle='rgba(190,160,255,.30)'; ctx.shadowColor='#b28cff'; ctx.shadowBlur=22;
   ctx.beginPath();
-  P.pts.forEach((p,i)=>{ const x=cx+p[0]*u,y=cy+p[1]*u; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  P.poly.forEach((p,i)=>{ const c=toCanvas(C[0]+p[0]*S0*k,C[1]+p[1]*S0*k); i?ctx.lineTo(c[0],c[1]):ctx.moveTo(c[0],c[1]); });
+  ctx.closePath(); ctx.stroke();
+  ctx.lineWidth=Math.max(3,3.6*view.s); ctx.strokeStyle='rgba(255,255,255,.62)'; ctx.shadowBlur=10;
+  ctx.beginPath();
+  P.poly.forEach((p,i)=>{ const c=toCanvas(C[0]+p[0]*S0*k,C[1]+p[1]*S0*k); i?ctx.lineTo(c[0],c[1]):ctx.moveTo(c[0],c[1]); });
   ctx.closePath(); ctx.stroke();
   ctx.restore();
 
-  // 지난 궤적 trail
-  trail.push({x:bx,y:by,t:nowSec()});
-  if(trail.length>90) trail.shift();
+  /* ── 이번 박에 지나는 구간을 밝게 ── */
+  ctx.save();
+  ctx.lineCap='round'; ctx.strokeStyle=col; ctx.globalAlpha=.4; ctx.lineWidth=Math.max(8,11*k*view.s);
+  ctx.shadowColor=col; ctx.shadowBlur=26;
+  ctx.beginPath();
+  P.poly.forEach((p,pb)=>{
+    if(Math.floor(pb)!==pos.beat) return;
+    const c=toCanvas(C[0]+p[0]*S0*k,C[1]+p[1]*S0*k);
+    ctx.lineTo(c[0],c[1]);
+  });
+  ctx.stroke(); ctx.restore();
+
+  /* ── 지나온 궤적(빛) ── */
+  trail.push({x:bx,y:by,t:nowSec(),c:col});
+  if(trail.length>110) trail.shift();
   const now=nowSec();
   ctx.save(); ctx.lineCap='round';
   for(let i=1;i<trail.length;i++){
     const a=trail[i], b=trail[i-1];
-    const age=(now-a.t)/1.1; if(age>1) continue;
-    ctx.globalAlpha=(1-age)*.55; ctx.strokeStyle=ACC_COLOR[P.accent[pos.seg]]||'#ffd34d';
-    ctx.lineWidth=(1-age)*10+1; ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=18;
+    const age=(now-a.t)/1.15; if(age>1) continue;
+    ctx.globalAlpha=(1-age)*.5; ctx.strokeStyle=col;
+    ctx.lineWidth=(1-age)*Math.max(9,13*k*view.s)+2; ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=24;
+    ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(a.x,a.y); ctx.stroke();
+    ctx.globalAlpha=(1-age)*.8; ctx.strokeStyle='rgba(255,255,255,.92)';
+    ctx.lineWidth=(1-age)*Math.max(3,4.2*k*view.s); ctx.shadowBlur=10;
     ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(a.x,a.y); ctx.stroke();
   }
   ctx.restore();
 
-  // 강조 세그먼트
-  const A=P.pts[pos.seg], B=P.pts[(pos.seg+1)%P.pts.length];
-  const col=ACC_COLOR[P.accent[pos.seg]]||'#ffd34d';
-  ctx.save();
-  ctx.strokeStyle=col; ctx.lineWidth=7; ctx.globalAlpha=.55; ctx.shadowColor=col; ctx.shadowBlur=28; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(cx+A[0]*u,cy+A[1]*u); ctx.lineTo(cx+B[0]*u,cy+B[1]*u); ctx.stroke();
-  ctx.restore();
-
-  // 박자 지점 + 숫자
-  P.pts.forEach((p,i)=>{
-    const x=cx+p[0]*u, y=cy+p[1]*u;
-    const acc=P.accent[i], c=ACC_COLOR[acc];
-    const active=(i===pos.seg);
-    const r=(active?26:20);
-    ctx.save();
-    ctx.globalAlpha=active?1:.55;
-    ctx.fillStyle='rgba(10,4,22,.85)';
-    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle=c; ctx.lineWidth=active?4:2.5; ctx.shadowColor=c; ctx.shadowBlur=active?30:12;
-    ctx.beginPath(); ctx.arc(x,y,active?r+6:r,0,Math.PI*2); ctx.stroke();
-    ctx.fillStyle=c; ctx.font='900 '+(active?r*1.15:r*.95)+'px system-ui,sans-serif';
-    ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(String(i+1),x,y+1);
-    ctx.restore();
-    // 강세 이름
-    ctx.save();
-    ctx.globalAlpha=active?.95:.45; ctx.fillStyle=c; ctx.font='900 '+Math.max(11,u*.17)+'px system-ui,sans-serif';
-    if(Math.abs(p[1])>.5){ ctx.textAlign='left'; ctx.fillText(acc, x+r+u*.12, y+u*.06); }
-    else { ctx.textAlign='center'; ctx.fillText(acc, x, y+(p[1]>0? r+u*.24 : -r-u*.18)); }
-    ctx.restore();
-  });
-
-  // 캐릭터: 이 구간의 지휘 동작대로 움직인다
-  const cue=(sec.kind==='cue'), both=(sec.kind==='both');
-  const R0=rigNow(), L=R0.l1+R0.l2;
-  const shRp=[-R0.shX,R0.shY], shLp=[R0.shX,R0.shY];
-  const pol=(sh,ang,r)=>[sh[0]+Math.cos(ang)*r, sh[1]+Math.sin(ang)*r];
-  const mir=ang=>Math.PI-ang;                       // 몸 중심 거울
-  /* 지휘점이 있는 쪽으로 팔을 뻗되, 박자가 위로 갈수록 더 뻗고 아래로 갈수록
-     팔꿈치를 굽힌다(지휘자의 자연스러운 손놀림). */
-  const tipB=toBody(bx,by);
-  /* 거울 모드: 화면이 연주자 기준의 거울상이므로 지휘점도 거울 좌표로 옮겨 놓고 계산한 뒤
-     마지막에 두 팔을 다시 뒤집어 붙인다(화면 오른팔=오른손이 지휘봉을 잡는다). */
-  const tipR=[mirX(tipB[0]),tipB[1]];
-  const angR=Math.atan2(tipR[1]-shRp[1],tipR[0]-shRp[0]);
-  const angLm=Math.atan2(tipR[1]-shLp[1],-tipR[0]-shLp[0]);
-  const bend=0.78+0.16*(-pos.y);
-  const ampB=both?1.04:(sec.kind==='right'?1:0.74);
-  let hR=pol(shRp,angR,L*bend*ampB);
-  let hL;
-  const avoid=(p)=>{                                  // 손이 얼굴을 가리지 않게 밀어낸다
-    const dx=p[0], dy=p[1]-R0.head, d=Math.hypot(dx,dy)||1, need=R0.headR+14;
-    return d<need?[p[0]*need/d, R0.head+dy*need/d]:p;
-  };
-  if(sec.kind==='right'){
-    hL=pol(shLp,1.28+Math.sin(t*1.3)*.06,L*0.80);        // 왼손은 자연스럽게 대기·균형
-  }else if(both){
-    hL=pol(shLp,angLm,L*bend*ampB);                     // 오른손과 거울 대칭
-  }else if(sec.kind==='cresc'||sec.kind==='dim'){
-    const g=(sec.kind==='cresc')?sec.prog:1-sec.prog;
-    hL=pol(shLp,1.28-(1.28+1.15)*g,L*(0.80+0.14*g));     // 천천히 올리면 크게 / 내리면 여리게
-  }else if(sec.kind==='stacc'){
-    const thr=Math.max(0,1-ph*4.2);
-    hL=pol(shLp,0.62,L*(0.80+0.14*thr));                 // 손바닥으로 짧게 끊기
-  }else{
-    const kg=clamp(sec.prog/0.6,0,1), ko=clamp((sec.prog-0.6)/0.4,0,1);
-    const eG=kg*kg*(3-2*kg), eO=ko*ko*(3-2*ko);
-    const angL=2.29+(-0.62-2.29)*eO, rL=L*(0.50+0.44*eO);
-    hL=pol(shLp,angL,rL);                                // 모으기 → 활짝
-    hR=pol(shRp,mir(angL),rL*0.96);
-  }
-  const rig=stepRig(dt,avoid(MIRROR?mirP(hR):hL),avoid(MIRROR?mirP(hL):hR),16,0.58);
+  /* ── 캐릭터: 오른손에 지휘봉, 왼손은 허리 옆 ── */
+  const R0=rigNow();
+  const shR=[R0.shX,R0.shY];                       // 화면 오른쪽 어깨 = 오른손
+  /* 손은 '어깨 → 지휘봉 끝' 방향을 그대로 따라간다(각도가 곡선과 정확히 같다).
+     거리가 멀면 팔 길이만큼만 뻗고, 남는 부분은 지휘봉이 잇는다. */
+  let vx=tipBody[0]-shR[0], vy=tipBody[1]-shR[1];
+  const d=Math.hypot(vx,vy)||1;
+  const handD=clamp(d,26,110);
+  let hR=[shR[0]+vx/d*handD, shR[1]+vy/d*handD];
+  /* 손이 얼굴을 가리지 않게 바깥으로 살짝 밀어 낸다 */
+  const dxf=hR[0], dyf=hR[1]-R0.head, df=Math.hypot(dxf,dyf)||1, need=R0.headR+16;
+  if(df<need){ hR=[hR[0]*need/df, R0.head+dyf*need/df]; }
+  /* 왼손 — 허리 옆에서 살짝 받쳐 주기(표현이 클수록 조금 들어 올린다) */
+  const lift=(sec.power-1)*14;
+  const hL=[-R0.shX*0.66+Math.sin(t*1.1)*1.6, -4-lift+Math.sin(t*1.35+1)*2.0];
+  const rig=stepRig(dt,hR,hL,26,0.66);
   S.hands.L=rig.L.hand; S.hands.R=rig.R.hand;
   const bo=stepBody(dt,t,ph,rig,'conduct');
   drawFigure(view.cx,view.feetY,view.s,S.hands,{bob:bo.bob,sway:bo.sway,elb:'out',
     elbL:rig.L.elb,elbR:rig.R.elb,lean:bo.lean,shrug:bo.shrug,head:bo.head});
 
-  const handC=handCanvas({L:RIGHTHAND()});      // 지휘봉을 쥔 손 = 따라 하는 사람의 오른손
-  const handCL=handCanvas({L:LEFTHAND()});      // 표현을 하는 왼손
-  if(!cue){
-    // 배턴(손 → 지휘점) : 손에서 지휘점으로 뻗는 빛
-    ctx.save();
-    const bm=ctx.createLinearGradient(handC[0],handC[1],bx,by);
-    bm.addColorStop(0,'rgba(255,255,255,.95)');
-    bm.addColorStop(.55,'rgba(255,255,255,.55)');
-    bm.addColorStop(1,col);
-    ctx.strokeStyle=bm; ctx.lineWidth=Math.max(2.2,3*view.s);
-    ctx.shadowColor='#fff'; ctx.shadowBlur=16; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(handC[0],handC[1]); ctx.lineTo(bx,by); ctx.stroke();
-    ctx.restore();
-  }
+  /* ── 지휘봉: 손 → 곡선 위의 끝 ── */
+  const handC=handCanvas({L:S.hands.L});           // 화면 오른쪽(오른손) 손끝
+  ctx.save();
+  ctx.lineCap='round';
+  const bg=ctx.createLinearGradient(handC[0],handC[1],bx,by);
+  bg.addColorStop(0,'rgba(255,255,255,.98)');
+  bg.addColorStop(.6,'rgba(255,255,255,.8)');
+  bg.addColorStop(1,col);
+  ctx.strokeStyle='rgba(12,4,24,.55)'; ctx.lineWidth=Math.max(5,6.4*view.s);
+  ctx.beginPath(); ctx.moveTo(handC[0],handC[1]); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.strokeStyle=bg; ctx.lineWidth=Math.max(3,3.6*view.s);
+  ctx.shadowColor='#fff'; ctx.shadowBlur=14;
+  ctx.beginPath(); ctx.moveTo(handC[0],handC[1]); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.restore();
 
-  // 지휘 포인트 (마무리 구간에서는 손짓에 자리를 내준다)
-  const pulse=1-ph*.6;
-  if(!cue){
-    ctx.save();
-    const gr=ctx.createRadialGradient(bx,by,0,bx,by,42*pulse);
-    gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,col); gr.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=gr; ctx.globalAlpha=.9;
-    ctx.beginPath(); ctx.arc(bx,by,42*pulse,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.shadowColor=col; ctx.shadowBlur=40;
-    ctx.beginPath(); ctx.arc(bx,by,9*pulse+4,0,Math.PI*2); ctx.fill();
-    ctx.restore();
-  }
+  /* ── 지휘봉 끝 빛 ── */
+  const pulse=1-ph*.55;
+  ctx.save();
+  const gr=ctx.createRadialGradient(bx,by,0,bx,by,Math.max(26,40*pulse*view.s*(0.8+0.25*k)));
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,col); gr.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=gr; ctx.globalAlpha=.92;
+  ctx.beginPath(); ctx.arc(bx,by,Math.max(26,40*pulse*view.s*(0.8+0.25*k)),0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.shadowColor=col; ctx.shadowBlur=38;
+  ctx.beginPath(); ctx.arc(bx,by,Math.max(5,8*pulse*view.s),0,Math.PI*2); ctx.fill();
+  ctx.restore();
 
-  // 양손 대칭 — 왼손도 같은 길이의 빛줄기(방향만 거울)
-  if(both){
-    const dxb=bx-handC[0], dyb=by-handC[1];
-    const mbx=handCL[0]-dxb, mby=handCL[1]+dyb;
+  /* ── 박점(ictus) — 곡선 위에 작은 점, 번호는 바깥쪽에 띄워 겹치지 않게 ── */
+  const rBase=clamp(S0*view.s*k*0.13,9,17);
+  P.pts.forEach((p,i)=>{
+    const c=toCanvas(C[0]+p[0]*S0*k,C[1]+p[1]*S0*k);
+    const acc=P.accent[i], cc=ACC_COLOR[acc];
+    const active=(i===pos.beat);
     ctx.save();
-    const bm2=ctx.createLinearGradient(handCL[0],handCL[1],mbx,mby);
-    bm2.addColorStop(0,'rgba(255,255,255,.9)');
-    bm2.addColorStop(.6,'rgba(255,255,255,.45)');
-    bm2.addColorStop(1,'#ff3d8b');
-    ctx.strokeStyle=bm2; ctx.lineWidth=Math.max(2,2.6*view.s);
-    ctx.shadowColor='#fff'; ctx.shadowBlur=14; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(handCL[0],handCL[1]); ctx.lineTo(mbx,mby); ctx.stroke();
+    ctx.fillStyle=cc; ctx.shadowColor=cc; ctx.shadowBlur=active?26:10; ctx.globalAlpha=active?1:.75;
+    ctx.beginPath(); ctx.arc(c[0],c[1],Math.max(4,rBase*.42),0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    if(k<0.72 && !active) return;      /* 작게 지휘할 때는 지금 박만 번호를 띄운다 */
+    /* 번호는 곡선 중심에서 바깥으로 */
+    const ol=Math.hypot(p[0],p[1])||1;
+    const off=rBase*2.0;
+    const mx=c[0]+p[0]/ol*off, my=c[1]+p[1]/ol*off;
+    const r=active?rBase*1.6:rBase;
+    ctx.save();
+    ctx.globalAlpha=.5; ctx.strokeStyle=cc; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(c[0]+p[0]/ol*rBase*.6, c[1]+p[1]/ol*rBase*.6);
+    ctx.lineTo(mx-p[0]/ol*r*.9, my-p[1]/ol*r*.9); ctx.stroke();
     ctx.restore();
     ctx.save();
-    const gr2=ctx.createRadialGradient(mbx,mby,0,mbx,mby,34*pulse);
-    gr2.addColorStop(0,'rgba(255,255,255,1)'); gr2.addColorStop(.4,'#ff3d8b'); gr2.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=gr2; ctx.globalAlpha=.85;
-    ctx.beginPath(); ctx.arc(mbx,mby,34*pulse,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=active?1:.94;
+    ctx.fillStyle='rgba(10,4,22,.94)';
+    ctx.beginPath(); ctx.arc(mx,my,r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=cc; ctx.lineWidth=active?3.2:2; ctx.shadowColor=cc; ctx.shadowBlur=active?26:10;
+    ctx.beginPath(); ctx.arc(mx,my,r,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle=cc; ctx.font='900 '+Math.round(r*1.18)+'px system-ui,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(i+1),mx,my-(active?r*.30:0)+1);
     ctx.restore();
-  }
-
-  // 왼손 강악·표현 사인 표시
-  if(!cue && sec.kind!=='right') drawLeftGesture(sec,handCL,ph,col);
-  // 마무리·큐 — 모았다가 펼질 때 크게 번지는 링과 '활짝!'
-  if(cue){
-    const ko=clamp((sec.prog-0.6)/0.4,0,1);
-    const r=(40+260*ko)*view.s;
-    ctx.save();
-    ctx.globalAlpha=(1-ko)*.55+.12;
-    ctx.strokeStyle=sec.color; ctx.lineWidth=6*(1-ko)+1.5;
-    ctx.shadowColor=sec.color; ctx.shadowBlur=30;
-    ctx.beginPath(); ctx.ellipse(view.cx,toCanvas(0,-96)[1],r,r*.72,0,0,Math.PI*2); ctx.stroke();
-    ctx.restore();
-    if(ko>.05){
-      ctx.save(); ctx.fillStyle='#fff'; ctx.textAlign='center';
-      ctx.font='900 '+(22*view.s+12)+'px system-ui,sans-serif';
-      ctx.shadowColor=sec.color; ctx.shadowBlur=26; ctx.globalAlpha=Math.min(1,ko*1.6);
-      ctx.fillText('활짝!',view.cx,toCanvas(0,-252)[1]);
+    if(active){
+      /* 강세 이름은 지금 박의 번호 원 안에 작게 — 곡선 위에 글자가 떠다니지 않게 */
+      ctx.save();
+      ctx.globalAlpha=.98; ctx.fillStyle=cc;
+      ctx.font='900 '+Math.round(rBase*.78)+'px system-ui,sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(acc, mx, my+r*0.60);
       ctx.restore();
     }
+  });
+
+  /* ── 이번 박의 방향 화살표(교과서 지휘표의 화살표처럼) ── */
+  {
+    const pb=P.pts[pos.beat];
+    const nb=beatPoint(P,pos.beat+0.22,sec.tex);
+    const a0=toCanvas(C[0]+pb[0]*S0*k,C[1]+pb[1]*S0*k);
+    const a1=toCanvas(C[0]+nb.x*S0*k,C[1]+nb.y*S0*k);
+    const ang=Math.atan2(a1[1]-a0[1],a1[0]-a0[0]);
+    const gap=rBase*1.5;
+    const len=Math.max(30,S0*view.s*k*0.62);
+    drawArrow(a0[0]+Math.cos(ang)*gap, a0[1]+Math.sin(ang)*gap, ang, len, Math.max(4,view.s*4.2), col, 24);
   }
 
+  /* ── 질감 표시 ── */
+  if(sec.tex==='staccato'){
+    /* 박을 칠 때마다 짧게 튕기는 링 */
+    const th=Math.max(0,1-ph*5.2);
+    ctx.save();
+    ctx.globalAlpha=.25+.6*th; ctx.strokeStyle=sec.color; ctx.lineWidth=Math.max(2.5,4*view.s);
+    ctx.shadowColor=sec.color; ctx.shadowBlur=20;
+    ctx.beginPath(); ctx.arc(bx,by,Math.max(12,18*view.s)+th*30*view.s,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }else if(sec.tex==='legato'){
+    /* 이어지는 곡선을 따라 은은한 리본 */
+    ctx.save();
+    ctx.globalAlpha=.18+.12*(1-ph); ctx.strokeStyle='#7dffb0'; ctx.lineWidth=Math.max(10,16*k*view.s);
+    ctx.shadowColor='#7dffb0'; ctx.shadowBlur=28; ctx.lineCap='round';
+    ctx.beginPath();
+    P.poly.forEach((p,pb)=>{
+      if(Math.floor(pb)!==pos.beat) return;
+      const c=toCanvas(C[0]+p[0]*S0*k,C[1]+p[1]*S0*k);
+      ctx.lineTo(c[0],c[1]);
+    });
+    ctx.stroke(); ctx.restore();
+  }else if(sec.kind==='f'){
+    /* 크게 — 지휘봉 끝에서 퍼지는 힘 */
+    const th=Math.max(0,1-ph*3.4);
+    ctx.save();
+    ctx.globalAlpha=.16+.3*th; ctx.strokeStyle=sec.color; ctx.lineWidth=Math.max(3,5*view.s);
+    ctx.shadowColor=sec.color; ctx.shadowBlur=30;
+    ctx.beginPath(); ctx.arc(bx,by,(26+70*(1-th))*view.s,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }
 
-  // 손끝 따라그리기 표시
+  /* ── 손끝 따라그리기 표시 ── */
   if(S.tracePts.length>1){
-    ctx.save(); ctx.lineCap='round'; ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.lineWidth=4; ctx.shadowColor='#35d6ff'; ctx.shadowBlur=16;
+    ctx.save(); ctx.lineCap='round'; ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=4;
+    ctx.shadowColor='#35d6ff'; ctx.shadowBlur=16;
     ctx.beginPath(); ctx.moveTo(S.tracePts[0][0],S.tracePts[0][1]);
     S.tracePts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.stroke(); ctx.restore();
   }
   return {bx,by};
-}
-
-/* 왼손 강양·표현 사인 — 크레셴도 / 디미누엔도 / 스타카토 */
-function drawLeftGesture(sec,hc,ph){
-  const s=view.s||1;
-  if(sec.kind==='cresc'||sec.kind==='dim'){
-    const up=(sec.kind==='cresc');
-    const k=up?sec.prog:1-sec.prog;
-    ctx.save();
-    const gr=ctx.createRadialGradient(hc[0],hc[1],0,hc[0],hc[1],(24+44*k)*s);
-    gr.addColorStop(0,sec.color); gr.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.globalAlpha=.35+.4*k; ctx.fillStyle=gr;
-    ctx.beginPath(); ctx.arc(hc[0],hc[1],(24+44*k)*s,0,Math.PI*2); ctx.fill();
-    ctx.restore();
-    const a=up?-Math.PI/2:Math.PI/2;
-    drawArrow(hc[0], hc[1]+(up?-30:30)*s, a, 44*s, 7*s, sec.color, 26);
-    ctx.save(); ctx.fillStyle=sec.color; ctx.textAlign='center';
-    ctx.font='900 '+Math.max(13,15*s)+'px system-ui,sans-serif';
-    ctx.shadowColor=sec.color; ctx.shadowBlur=18;
-    ctx.fillText(up?'점점 크게':'점점 여리게', hc[0], hc[1]+(up?-100:106)*s);
-    ctx.restore();
-  }else if(sec.kind==='stacc'){
-    const thr=Math.max(0,1-ph*4.2);
-    ctx.save();
-    ctx.strokeStyle=sec.color; ctx.shadowColor=sec.color; ctx.shadowBlur=18;
-    ctx.lineWidth=Math.max(2.5,4*s); ctx.lineCap='round';
-    for(let i=0;i<6;i++){
-      const a=-1.15+i*0.46;
-      const r1=(15+9*thr)*s, r2=(28+24*thr)*s;
-      ctx.globalAlpha=.3+.62*thr;
-      ctx.beginPath();
-      ctx.moveTo(hc[0]+Math.cos(a)*r1,hc[1]+Math.sin(a)*r1);
-      ctx.lineTo(hc[0]+Math.cos(a)*r2,hc[1]+Math.sin(a)*r2);
-      ctx.stroke();
-    }
-    ctx.restore();
-    ctx.save(); ctx.fillStyle=sec.color; ctx.textAlign='center';
-    ctx.font='900 '+Math.max(13,15*s)+'px system-ui,sans-serif';
-    ctx.shadowColor=sec.color; ctx.shadowBlur=18; ctx.globalAlpha=.9;
-    ctx.fillText('짧게!', hc[0], hc[1]-60*s);
-    ctx.restore();
-  }
 }
 
 /* ══════════════════ 렌더 루프 ══════════════════ */
@@ -1521,12 +1601,12 @@ function addTrace(e){
   const r=cv.getBoundingClientRect();
   const x=e.clientX-r.left, y=e.clientY-r.top;
   S.tracePts.push([x,y]); if(S.tracePts.length>60) S.tracePts.shift();
-  const {P,cx,cy,u}=conductGeom();
-  const b=S.beat>=0?S.beat:0;
-  const pos=pathPoint(P,b+S.phase,S.phase);
-  const bx=cx+pos.x*u, by=cy+pos.y*u;
-  const d=Math.hypot(x-bx,y-by)/u;
-  const s=clamp(1-d/1.15,0,1);
+  const P=patternFor(S.sig), sec=S.sec||conductSec();
+  const C=pathCenter(), S0=view.S||45, k=CK;
+  const pos=beatPoint(P,(S.beat>=0?S.beat:0)+S.phase,sec.tex);
+  const [bx,by]=toCanvas(C[0]+pos.x*S0*k,C[1]+pos.y*S0*k);
+  const d=Math.hypot(x-bx,y-by)/(S0*k*view.s);
+  const s=clamp(1-d/0.95,0,1);
   S.acc.sum+=s; S.acc.n++;
 }
 
@@ -1562,9 +1642,9 @@ function setDiff(d){
   if(S.mode==='move'){ S.seq=buildSeq(240); S.moveIdx=-1; S.poseIdx='down'; S.nextIdx=S.seq[0]; }
 }
 function setSig(n){
-  S.sig=+n;
+  S.sig=(+n===3)?3:4;                       // 3/4 · 4/4 두 가지만
   $$('#sigSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.sig===S.sig));
-  buildDots(); trail=[]; refreshStatic(); lastActionKey=''; updateAction(false);
+  buildDots(); trail=[]; CK=conductSec().size; refreshStatic(); lastActionKey=''; updateAction(false);
   if(S.screen==='play'||S.screen==='countin'){ S.t0=nowSec(); S.lastBeat=-1; S.beat=-1; audioBeat=0; }
 }
 function setSound(on){
@@ -1588,7 +1668,7 @@ function syncSettings(){
   syncSigLabels();
   setSound(S.sound); setCountdown(S.countdown);
 }
-/* 박자 버튼 이름도 화면에 실제로 그려지는 방향(거울 모드)과 맞춘다 */
+/* 박자 버튼 이름도 화면에 실제로 그려지는 방향과 맞춘다 */
 function syncSigLabels(){
   $$('#sigSeg button').forEach(b=>{
     const n=+b.dataset.sig, P=patternFor(n);
@@ -1679,7 +1759,8 @@ window.__g={
     /* 거울 모드 — 따라 하는 사람 기준 오른손/왼손 위치 (몸 좌표) */
     mirror:MIRROR,
     right:RIGHTHAND().map(v=>+v.toFixed(1)), left:LEFTHAND().map(v=>+v.toFixed(1)),
-    char:CHAR_ID, sec:S.sec?{kind:S.sec.kind,label:S.sec.label,idx:S.sec.idx,bar:S.sec.bar,prog:+S.sec.prog.toFixed(3),next:S.sec.nextLabel}:null,
+    char:CHAR_ID, sec:S.sec?{kind:S.sec.kind,mark:S.sec.mark,label:S.sec.label,idx:S.sec.idx,bar:S.sec.bar,prog:+S.sec.prog.toFixed(3),next:S.sec.nextLabel,tex:S.sec.tex,size:S.sec.size,power:S.sec.power}:null,
+    k:+CK.toFixed(3),
     fps:+fps.toFixed(1), hideUI:S.hideUI
   };},
   /* 팔 관절 검사: 상완·전완 길이와 팔꿈치 각도 */
@@ -1703,9 +1784,59 @@ window.__g={
   arms(){ const R=rigNow(), shL=[R.shX,R.shY], shR=[-R.shX,R.shY];
     return {sh:{L:shL,R:shR}, elbow:{L:[+ELB.L.x.toFixed(1),+ELB.L.y.toFixed(1)],R:[+ELB.R.x.toFixed(1),+ELB.R.y.toFixed(1)]},
             hand:{L:S.hands.L.map(v=>+v.toFixed(1)),R:S.hands.R.map(v=>+v.toFixed(1))}, pose:S.poseIdx}; },
-  baton(){ const {P,cx,cy,u}=conductGeom(); const pos=pathPoint(P,(S.beat>=0?S.beat:0)+S.phase,S.phase);
-    return {x:cx+pos.x*u, y:cy+pos.y*u, seg:pos.seg, accent:P.accent[pos.seg], cx, cy, u}; },
-  pattern(){ const P=patternFor(S.sig); return {pts:P.pts, arrows:P.arrows, accent:P.accent, tip:P.tip}; },
+  baton(){ const P=patternFor(S.sig), sec=S.sec||conductSec(), C=pathCenter(), S0=view.S||45, k=CK;
+    const pos=beatPoint(P,(S.beat>=0?S.beat:0)+S.phase,sec.tex);
+    const c=toCanvas(C[0]+pos.x*S0*k,C[1]+pos.y*S0*k);
+    return {x:c[0], y:c[1], body:[+(C[0]+pos.x*S0*k).toFixed(1),+(C[1]+pos.y*S0*k).toFixed(1)],
+            beat:pos.beat, seg:pos.beat, accent:P.accent[pos.beat], k:+k.toFixed(3), sig:P.sig}; },
+  /* 곡선 위 박점의 화면 좌표와 지금 크기 — 궤적과 손끝이 같은 길을 가는지 검증용 */
+  path(){ const P=patternFor(S.sig), C=pathCenter(), S0=view.S||45, k=CK;
+    const cv=p=>toCanvas(C[0]+p[0]*S0*k,C[1]+p[1]*S0*k);
+    return {sig:P.sig, k:+k.toFixed(3), S:S0, C:C.map(v=>+v.toFixed(1)),
+            pts:P.pts.map(cv), body:P.pts.map(p=>[+(C[0]+p[0]*S0*k).toFixed(1),+(C[1]+p[1]*S0*k).toFixed(1)]),
+            center:toCanvas(C[0],C[1]), arrows:P.arrows, accent:P.accent, desc:P.desc, poly:P.poly.length}; },
+  secNow(){ const s=conductSec(); return {kind:s.kind,mark:s.mark,label:s.label,tex:s.tex,size:s.size,power:s.power,
+    bar:s.bar,prog:+s.prog.toFixed(3),next:s.nextLabel,k:+CK.toFixed(3)}; },
+  /* 표현 계획 — 구간별 시작 마디·길이 (검증·미리보기에서 구간으로 이동할 때) */
+  plan(){ let acc=0; return CONDUCT_PLAN.map(p=>{ const o={kind:p.k,mark:p.mark,label:p.label,bar:acc,bars:p.bars,
+    size:p.size,tex:p.tex,power:p.power}; acc+=p.bars; return o; }).concat([{total:CONDUCT_BARS}]); },
+  gotoBar(b){ const sig=S.sig, cur=Math.floor((S.beat>=0?S.beat:0)/sig); this.skipBeats((b-cur)*sig); return b; },
+  /* 마디·박 위치로 정확히 이동(검증·미리보기용) */
+  jump(bar, sub){ const sig=S.sig; S.t0=nowSec()-((bar||0)*sig+(sub||0))*beatDur();
+    S.lastBeat=Math.min(S.lastBeat,curBeat()-1); audioBeat=Math.max(audioBeat,curBeat()+1); trail=[]; return bar; },
+  pattern(){ const P=patternFor(S.sig); return {sig:P.sig, pts:P.pts, arrows:P.arrows, accent:P.accent, desc:P.desc, tip:P.tip}; },
+  /* 지휘봉 끝이 곡선 위에 있는지 — 곡선까지의 최소 거리(px) */
+  curveDist(){ const P=patternFor(S.sig), sec=S.sec||conductSec(), C=pathCenter(), S0=view.S, k=CK;
+    const pos=beatPoint(P,(S.beat>=0?S.beat:0)+S.phase,sec.tex);
+    const tip=toCanvas(C[0]+pos.x*S0*k,C[1]+pos.y*S0*k);
+    let best=1e9, prev=null;
+    for(const p of P.poly.concat([P.poly[0]])){
+      const c=toCanvas(C[0]+p[0]*S0*k,C[1]+p[1]*S0*k);
+      if(prev){
+        const vx=c[0]-prev[0], vy=c[1]-prev[1], L2=vx*vx+vy*vy||1;
+        let t=((tip[0]-prev[0])*vx+(tip[1]-prev[1])*vy)/L2; t=Math.max(0,Math.min(1,t));
+        const d=Math.hypot(prev[0]+vx*t-tip[0], prev[1]+vy*t-tip[1]);
+        if(d<best) best=d;
+      }
+      prev=c;
+    }
+    return +best.toFixed(2); },
+  /* 손이 지휘봉을 향하는 방향 — 어깨에서 끝·손까지의 각도 차(도)와 팔 길이 */
+  aim(){ const R=rigNow(), sh=[R.shX,R.shY];
+    const P=patternFor(S.sig), sec=S.sec||conductSec(), C=pathCenter(), S0=view.S, k=CK;
+    const pos=beatPoint(P,(S.beat>=0?S.beat:0)+S.phase,sec.tex);
+    const tip=[C[0]+pos.x*S0*k,C[1]+pos.y*S0*k];
+    const h=S.hands.L;
+    const a1=Math.atan2(tip[1]-sh[1],tip[0]-sh[0]), a2=Math.atan2(h[1]-sh[1],h[0]-sh[0]);
+    let dd=(a2-a1)*180/Math.PI; while(dd>180) dd-=360; while(dd<-180) dd+=360;
+    return {deg:+dd.toFixed(1), handD:+Math.hypot(h[0]-sh[0],h[1]-sh[1]).toFixed(1),
+            tipD:+Math.hypot(tip[0]-sh[0],tip[1]-sh[1]).toFixed(1)}; },
+  /* 한 마디 동안 지휘봉 끝이 지나간 폭(px) — 표현 크기 비교용 */
+  span(){ const P=patternFor(S.sig), C=pathCenter(), S0=view.S, k=CK;
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const p of P.poly){ const c=toCanvas(C[0]+p[0]*S0*k,C[1]+p[1]*S0*k);
+      x0=Math.min(x0,c[0]); x1=Math.max(x1,c[0]); y0=Math.min(y0,c[1]); y1=Math.max(y1,c[1]); }
+    return {w:+(x1-x0).toFixed(1), h:+(y1-y0).toFixed(1)}; },
   start(m){ startGame(m||S.mode); },
   home(){ quitToStart(); },
   set(o){ if(o.bpm) setBpm(o.bpm); if(o.sig) setSig(o.sig); if(o.diff) setDiff(o.diff);
@@ -1715,12 +1846,12 @@ window.__g={
   pause(){ if(S.screen==='play'||S.screen==='countin') setScreen('pause'); },
   resume(){ $('#btnResume').click(); },
   finish(){ setScreen('result'); },
-  skipBeats(n){ S.t0-=n*beatDur(); S.lastBeat=Math.min(S.lastBeat,curBeat()-1); },
+  skipBeats(n){ S.t0-=n*beatDur(); S.lastBeat=Math.min(S.lastBeat,curBeat()-1); trail=[]; },
   pose(name){ if(POSES[name]){ S.poseIdx=name; S.nextIdx=name; updateAction(true); } },
   hideUI(v){ hideUI(v); },
   charId(){ return CHAR_ID; },
   setChar(id){ CHAR_ID=(window.CHARACTERS && window.CHARACTERS.list[id]) ? id : null; return CHAR_ID; },
-  geom(){ return {W,H,view:{cx:+view.cx.toFixed(1),feetY:+view.feetY.toFixed(1),s:+view.s.toFixed(3),u:+view.u.toFixed(1),py:+view.py.toFixed(1),portrait:view.portrait}}; },
+  geom(){ return {W,H,view:{cx:+view.cx.toFixed(1),feetY:+view.feetY.toFixed(1),s:+view.s.toFixed(3),portrait:view.portrait,C:view.C,S:view.S}}; },
   ui(){ const r={}; ['#actionMain','#actionSub','#nextVal','#scoreVal','#beatBig','#countNum'].forEach(sel=>{ const el=$(sel); r[sel]=(el.textContent||'').trim(); });
     r.dots=$$('#dots .dot').length; r.dotOn=$$('#dots .dot.on').length; r.tapVisible=!!$('#tapBtn').offsetParent;
     return r; },
