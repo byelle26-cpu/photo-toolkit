@@ -1382,17 +1382,17 @@ function drawConduct(t,dt,ph){
 
   /* ── 지나온 궤적(빛) ── */
   trail.push({x:bx,y:by,t:nowSec(),c:col});
-  if(trail.length>110) trail.shift();
+  if(trail.length>96) trail.shift();
   const now=nowSec();
   ctx.save(); ctx.lineCap='round';
   for(let i=1;i<trail.length;i++){
     const a=trail[i], b=trail[i-1];
-    const age=(now-a.t)/1.15; if(age>1) continue;
-    ctx.globalAlpha=(1-age)*.5; ctx.strokeStyle=col;
-    ctx.lineWidth=(1-age)*Math.max(9,13*k*view.s)+2; ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=24;
+    const age=(now-a.t)/0.95; if(age>1) continue;
+    ctx.globalAlpha=(1-age)*.42; ctx.strokeStyle=col;
+    ctx.lineWidth=(1-age)*Math.max(8,11*k*view.s)+2; ctx.shadowColor=ctx.strokeStyle; ctx.shadowBlur=22;
     ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(a.x,a.y); ctx.stroke();
-    ctx.globalAlpha=(1-age)*.8; ctx.strokeStyle='rgba(255,255,255,.92)';
-    ctx.lineWidth=(1-age)*Math.max(3,4.2*k*view.s); ctx.shadowBlur=10;
+    ctx.globalAlpha=(1-age)*.75; ctx.strokeStyle='rgba(255,255,255,.92)';
+    ctx.lineWidth=(1-age)*Math.max(2.4,3.2*k*view.s); ctx.shadowBlur=8;
     ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(a.x,a.y); ctx.stroke();
   }
   ctx.restore();
