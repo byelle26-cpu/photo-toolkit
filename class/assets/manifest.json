@@ -335,6 +335,18 @@
       "icon": "🥁",
       "href": "https://byelle26-cpu.github.io/photo-toolkit/janggu/",
       "added": "2026-11-30"
+    },
+    {
+      "id": "conduct",
+      "name": "모션 · 지휘 따라하기",
+      "format": "웹앱",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "세이지 토끼와 거울 모드로 따라 하기 · 3/4·4/4 정석 지휘(크게·작게·스타카토·레가토)",
+      "icon": "🎼",
+      "href": "../conduct/",
+      "added": "2026-12-14"
     }
   ]
 }
