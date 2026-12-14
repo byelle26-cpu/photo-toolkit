@@ -48,6 +48,7 @@
     background:linear-gradient(135deg,rgba(255,211,77,.22),rgba(255,61,139,.14));border:1px solid rgba(255,211,77,.45);
     box-shadow:0 0 18px -6px rgba(255,211,77,.8)}
   .mirror-pill i{font-style:normal}
+  .mirror-pill b.mp-short{display:none}
 
   /* ── 무대 ─────────────────────────────── */
   #stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
@@ -220,8 +221,10 @@
     .tab{padding:7px 11px}
     .tab .long{display:none}
     .tab .short{display:inline}
-    .mirror-pill{margin-left:6px;padding:.34em .5em;font-size:12px}
-    .mirror-pill b{display:none}
+    .mirror-pill{margin-left:6px;padding:.34em .5em;font-size:11px}
+    .mirror-pill i{display:none}
+    .mirror-pill b.mp-long{display:none}
+    .mirror-pill b.mp-short{display:inline;font-size:11px}
     #modes{gap:2px}
     .icobtn{width:38px;height:38px;font-size:17px;border-radius:12px}
     .mode-cards{grid-template-columns:1fr}
@@ -247,6 +250,9 @@
   @media (max-width:400px){
     .brand{display:none}
   }
+  @media (max-width:380px){
+    .mirror-pill{display:none}
+  }
   @media (max-height:460px){
     #top{min-height:48px;padding-top:calc(4px + env(safe-area-inset-top))}
     #beatBig{font-size:clamp(34px,10vmin,80px)}
@@ -257,7 +263,7 @@
 <div id="app" class="mode-move">
   <header id="top">
     <div class="brand"><i>🎼</i><div><span class="bt">모션 따라하기</span><small>수야 국악 수업 · 카메라 없이</small></div></div>
-    <span class="mirror-pill" id="mirrorPill" title="거울 모드 — 화면 오른쪽 손이 내 오른손"><i>🪞</i><b>거울 모드</b></span>
+    <span class="mirror-pill" id="mirrorPill" title="거울 모드 — 화면 오른쪽 손이 내 오른손"><i>🪞</i><b class="mp-long">거울 모드</b><b class="mp-short">거울</b></span>
     <nav id="modes">
       <button class="tab on" data-mode="move"><span class="long">🕺 동작 따라하기</span><span class="short">🕺 동작</span></button>
       <button class="tab" data-mode="conduct"><span class="long">🎼 지휘 궤적</span><span class="short">🎼 지휘</span></button>
