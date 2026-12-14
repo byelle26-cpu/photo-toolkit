@@ -81,6 +81,14 @@
   #app.mode-conduct #actionSub{font-size:clamp(11px,1.9vmin,20px)}
   #app.mode-conduct #tapBtn{display:none}
   #app.mode-conduct #dots{bottom:clamp(4px,1.2vmin,14px)}
+  /* 지휘 표현 구간 배지 */
+  #conductChip{display:none;margin:0 0 .3em;font-size:clamp(12px,2.1vmin,23px);font-weight:900;letter-spacing:.01em;
+    color:#fff;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+    border:1.5px solid var(--tone,#ffd34d);border-radius:999px;padding:.3em .82em;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:0 0 26px -8px var(--tone,#ffd34d),0 6px 20px rgba(0,0,0,.35)}
+  #app.mode-conduct #conductChip{display:inline-block}
+  #conductChip.pop{animation:chipPop .32s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes chipPop{0%{transform:scale(.9);opacity:.72}100%{transform:scale(1);opacity:1}}
   .tab .short{display:none}
 
   /* 박자 점 */
@@ -266,12 +274,13 @@
     </div>
 
     <div id="action">
+      <div id="conductChip">🎼 오른손 기본 지휘</div>
       <div id="actionMain">준비!</div>
       <div id="actionSub">화면 속 움직임을 보고 그대로 따라 해요</div>
       <div id="beatBar"><i></i></div>
     </div>
 
-    <div id="nextChip"><span class="lab">다음 동작</span><b id="nextVal">—</b></div>
+    <div id="nextChip"><span class="lab" id="nextLab">다음 동작</span><b id="nextVal">—</b></div>
     <div id="dots"></div>
 
     <button id="tapBtn" title="짝! (스페이스)">👏<span>짝!</span></button>
@@ -385,6 +394,8 @@
   </main>
 </div>
 
+<script src="characters.js"></script>
+<script src="characters-trendy.js"></script>
 <script>
 (function(){
 'use strict';
@@ -443,6 +454,107 @@ const PATTERNS={
      tip:'도형 1↓ 2↑'}
 };
 const ACC_COLOR={'강':'#ffd34d','중강':'#ff3d8b','약':'#35d6ff'};
+
+/* ══════════════════ 관절·모션 리그 ══════════════════ */
+/* 캐릭터마다 어깨 위치와 상완(l1)·전완(l2) 길이가 다르다.
+   손 목표점을 이 리그에 맞춰 두 마디 역기구학으로 풀어(elbow IK),
+   **어깨 → 팔꿈치 → 손목** 길이를 유지한 채 팔꿈치가 바깥·아래로 자연스럽게 굽는다.
+   손 목표점은 어깨를 중심으로 한 극좌표(각·반지름)에서 스프링으로 따라가므로
+   손목이 직선이 아니라 호(arc)를 그리며 움직이고, 방향을 바꿀 때 살짝 오버슈트한다. */
+const RIGS={
+  rabbit:{shX:34,shY:-68,l1:46,l2:42,head:-126,headR:58},
+  hanbok:{shX:29,shY:-86,l1:55,l2:50,head:-146,headR:42},
+  bear:{shX:38,shY:-70,l1:45,l2:41,head:-124,headR:54},
+  robot:{shX:29,shY:-88,l1:62,l2:56,head:-146,headR:38},
+  neon:{shX:39,shY:-104,l1:64,l2:58,head:-158,headR:29}
+};
+function rigNow(){
+  const id=CHAR_ID||'';
+  if(id.indexOf('rabbit')===0) return RIGS.rabbit;
+  if(RIGS[id]) return RIGS[id];
+  return RIGS.neon;
+}
+/* 감쇠 스프링 적분 — z<1 이면 목표를 살짝 지나쳤다 돌아오는 반동 */
+function springTo(cur,vel,target,w,z,dt){
+  const a=w*w*(target-cur)-2*z*w*vel;
+  const v=vel+a*dt;
+  return [cur+v*dt,v];
+}
+/* 손 초기값: '양손 내리고' ([64,6]/[-64,6]) 에서 어깨를 본 각·거리 */
+const ARM_SPR={
+  L:{ang:1.187,rad:79.8,av:0,rv:0},
+  R:{ang:1.955,rad:79.8,av:0,rv:0}
+};
+const BODY_SPR={lean:0,leanV:0,shrug:0,shrugV:0,head:0,headV:0};
+const ELB={L:{x:0,y:0},R:{x:0,y:0}};
+function resetRig(){
+  ARM_SPR.L.ang=1.187; ARM_SPR.L.rad=79.8; ARM_SPR.L.av=0; ARM_SPR.L.rv=0;
+  ARM_SPR.R.ang=1.955; ARM_SPR.R.rad=79.8; ARM_SPR.R.av=0; ARM_SPR.R.rv=0;
+  BODY_SPR.lean=0; BODY_SPR.leanV=0; BODY_SPR.shrug=0; BODY_SPR.shrugV=0; BODY_SPR.head=0; BODY_SPR.headV=0;
+}
+/* 두 마디 IK — 손이 닿는 거리에서는 |어깨-팔꿈치|:|팔꿈치-손| = l1:l2 를 지키고,
+   그보다 멀리 뻗을 때는 두 마디가 같은 비율로 길어진다(실루엣 유지·직선). */
+function solveElbow(sh,hand,l1,l2,side){
+  const L=l1+l2;
+  let dx=hand[0]-sh[0], dy=hand[1]-sh[1];
+  const d=Math.hypot(dx,dy)||1;
+  const ux=dx/d, uy=dy/d;
+  let a,h=0;
+  if(d<L*0.999){
+    a=(l1*l1-l2*l2+d*d)/(2*d);
+    h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  }else{
+    a=d*l1/L;                       // 뻘게 뻗으면 팔이 직선으로 늘어난다
+  }
+  const mx=sh[0]+ux*a, my=sh[1]+uy*a;
+  if(h<0.4) return {x:mx,y:my};
+  const c1={x:mx-uy*h,y:my+ux*h}, c2={x:mx+uy*h,y:my-ux*h};
+  // 몸 바깥(어깨 쪽)·아래로 굽는 쪽을 고른다
+  const s1=(c1.x-mx)*side+(c1.y-my)*0.85, s2=(c2.x-mx)*side+(c2.y-my)*0.85;
+  return s1>=s2?c1:c2;
+}
+function stepArm(key,sh,target,dt,wA,zA){
+  const R=rigNow(), st=ARM_SPR[key];
+  // 동작 자세가 팔 길이보다 멀리 뻗으면(만세·대각선) 두 마디가 비율대로 늘어나 손끝이 자세를 지킨다
+  const mind=Math.max(22,Math.abs(R.l1-R.l2)+8), maxd=178;
+  let ang=Math.atan2(target[1]-sh[1],target[0]-sh[0]);
+  let rad=clamp(Math.hypot(target[0]-sh[0],target[1]-sh[1]),mind,maxd);
+  ang+=Math.round((st.ang-ang)/(Math.PI*2))*Math.PI*2;   // 최단 회전
+  let [na,nav]=springTo(st.ang,st.av,ang,wA,zA,dt);
+  let [nr,nrv]=springTo(st.rad,st.rv,rad,wA*1.06,zA+0.05,dt);
+  if(nr>maxd){ nr=maxd; nrv=Math.min(nrv,0); }
+  if(nr<mind){ nr=mind; nrv=Math.max(nrv,0); }
+  st.ang=na; st.av=nav; st.rad=nr; st.rv=nrv;
+  const hand=[sh[0]+Math.cos(na)*nr, sh[1]+Math.sin(na)*nr];
+  return {hand, elb:solveElbow(sh,hand,R.l1,R.l2,sh[0]>0?1:-1)};
+}
+function stepRig(dt,tL,tR,wA,zA){
+  const R=rigNow();
+  const shL=[R.shX,R.shY], shR=[-R.shX,R.shY];
+  const L=stepArm('L',shL,tL,dt,wA||15,zA||0.62);
+  const Rr=stepArm('R',shR,tR,dt,wA||15,zA||0.62);
+  ELB.L=L.elb; ELB.R=Rr.elb;
+  return {L,R:Rr,shL,shR,rig:R};
+}
+/* 상체 기울기·어깨 들썩임·고개 끄덕임·무릎 바운스 — 박자와 손 높이에 연동 */
+function stepBody(dt,t,ph,rig,kind){
+  const hL=rig.L.hand, hR=rig.R.hand;
+  const up=clamp((-Math.min(hL[1],hR[1])-80)/140,0,1);
+  const beatPulse=Math.exp(-ph*4.5);
+  const dance=(kind!=='conduct');
+  const leanT=clamp((hR[1]-hL[1])*0.0011,-0.075,0.075)+Math.sin(t*1.5)*0.007;
+  const shrugT=-(1.2+3.6*up+2.0*beatPulse);
+  const headT=1.0+2.6*beatPulse+1.6*up;
+  let [lean,lv]=springTo(BODY_SPR.lean,BODY_SPR.leanV,leanT,9,0.85,dt);
+  let [shrug,sv]=springTo(BODY_SPR.shrug,BODY_SPR.shrugV,shrugT,12,0.8,dt);
+  let [head,hv]=springTo(BODY_SPR.head,BODY_SPR.headV,headT,13,0.62,dt);
+  BODY_SPR.lean=lean; BODY_SPR.leanV=lv;
+  BODY_SPR.shrug=shrug; BODY_SPR.shrugV=sv;
+  BODY_SPR.head=head; BODY_SPR.headV=hv;
+  const bobA=(dance?6.2:2.8)*Math.min(1.25,S.bpm/96);
+  const bob=bobA*(Math.exp(-ph*5)-0.32);
+  return {lean,shrug,head,bob,sway:Math.sin(t*1.55)*(dance?2.6:1.6)};
+}
 
 /* ══════════════════ 사운드 ══════════════════ */
 const SND={
@@ -678,14 +790,16 @@ function updateAction(animate){
     key='m:'+S.poseIdx;
     mainHtml=P.name; sub=P.sub;
     next=POSES[S.nextIdx]?POSES[S.nextIdx].name:'—';
+    const lab=$('#nextLab'); if(lab) lab.textContent='다음 동작';
   }else{
+    const sec=conductSec(); S.sec=sec;
+    updateConductChip(sec);
     const P=PATTERNS[S.sig], i=S.inBar%P.pts.length;
-    key='c:'+S.sig+':'+i;
+    key='c:'+S.sig+':'+i+':'+sec.kind;
     mainHtml=P.arrows[i]+' <span class="arw">'+P.accent[i]+'</span>';
-    sub=(i+1)+'박 · '+P.desc[i];
-    next=P.tip;
+    sub=(i+1)+'박 · '+P.desc[i]+((sec.kind==='right')?'':' · '+sec.hint);
   }
-  const nv=$('#nextVal'); if(nv) nv.textContent=next;
+  if(S.mode==='move'){ const nv=$('#nextVal'); if(nv) nv.textContent=next; }
   if(key===lastActionKey) return;
   lastActionKey=key;
   am.innerHTML=mainHtml; as.textContent=sub;
@@ -808,7 +922,27 @@ const BODY={hip:-2,sh:-112,head:-158,headR:27,shHalf:44,hipHalf:18,l1:76,l2:68,f
 function toBody(px,py){ return [(px-view.cx)/view.s,(py-(view.feetY-BODY.foot*view.s))/view.s]; }
 function toCanvas(bx,by){ return [view.cx+bx*view.s, view.feetY-BODY.foot*view.s+by*view.s]; }
 
+/* 시안 캐릭터 (?char=rabbit|hanbok|bear|robot 또는 ?char=1..4) — 값이 없으면 기존 네온 연주자 */
+let CHAR_ID=(function(){
+  const m=(location.search.match(/[?&]char=([a-z0-9]+)/i)||[])[1];
+  if(!m) return (window.CHARACTERS && window.CHARACTERS.defaultId) || null;
+  if(/^[1-4]$/.test(m)) return (window.CHARACTERS||{}).no ? window.CHARACTERS.no(+m) : null;
+  return (window.CHARACTERS && window.CHARACTERS.list[m]) ? m : null;
+})();
 function drawFigure(cx,feetY,s,hands,opt){
+  opt=opt||{};
+  ctx.save();
+  if(opt.lean){
+    // 상체 기울기 — 엄덩이를 축으로 살짝 회전
+    const px=cx, py=feetY-BODY.foot*s+BODY.hip*s;
+    ctx.translate(px,py); ctx.rotate(opt.lean); ctx.translate(-px,-py);
+  }
+  const out=(CHAR_ID && window.CHARACTERS && window.CHARACTERS.draw(CHAR_ID,ctx,cx,feetY,s,hands,opt))
+    ? {char:CHAR_ID} : drawNeon(cx,feetY,s,hands,opt);
+  ctx.restore();
+  return out;
+}
+function drawNeon(cx,feetY,s,hands,opt){
   opt=opt||{};
   const bob=opt.bob||0, sway=opt.sway||0;
   ctx.save();
@@ -840,9 +974,9 @@ function drawFigure(cx,feetY,s,hands,opt){
   ctx.restore();
 
   // 어깨
-  const shL=[ BODY.shHalf-5,BODY.sh+8], shR=[-BODY.shHalf+5,BODY.sh+8];
-  const eL=ik(shL[0],shL[1],hands.L[0],hands.L[1],BODY.l1,BODY.l2,opt.elb);
-  const eR=ik(shR[0],shR[1],hands.R[0],hands.R[1],BODY.l1,BODY.l2,opt.elb);
+  const shL=[ BODY.shHalf-5,BODY.sh+8+(opt.shrug||0)], shR=[-BODY.shHalf+5,BODY.sh+8+(opt.shrug||0)];
+  const eL=(opt.elbL && isFinite(opt.elbL.x))?opt.elbL:ik(shL[0],shL[1],hands.L[0],hands.L[1],BODY.l1,BODY.l2,opt.elb);
+  const eR=(opt.elbR && isFinite(opt.elbR.x))?opt.elbR:ik(shR[0],shR[1],hands.R[0],hands.R[1],BODY.l1,BODY.l2,opt.elb);
   glow([shL,[eL.x,eL.y],hands.L],'#ff3d8b',16,22);
   glow([shR,[eR.x,eR.y],hands.R],'#35d6ff',16,22);
 
@@ -853,18 +987,19 @@ function drawFigure(cx,feetY,s,hands,opt){
   });
 
   // 목·머리
-  glow([[0,BODY.sh-4],[0,BODY.head+20]],'#ffd34d',18,14,false);
+  const HY=BODY.head+(opt.head||0);
+  glow([[0,BODY.sh-4],[0,HY+20]],'#ffd34d',18,14,false);
   ctx.save();
-  const hg=ctx.createRadialGradient(-8,BODY.head-10,4,0,BODY.head,44);
+  const hg=ctx.createRadialGradient(-8,HY-10,4,0,HY,44);
   hg.addColorStop(0,'#fff6cf'); hg.addColorStop(.55,'#ffd94d'); hg.addColorStop(1,'#e8a300');
   ctx.fillStyle=hg; ctx.shadowColor='#ffd34d'; ctx.shadowBlur=34;
-  ctx.beginPath(); ctx.arc(0,BODY.head,BODY.headR,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0,HY,BODY.headR,0,Math.PI*2); ctx.fill();
   ctx.restore();
   // 얼굴
   ctx.save(); ctx.fillStyle='#3a2600';
-  ctx.beginPath(); ctx.arc(-9,BODY.head-4,3.1,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(8,BODY.head-4,3.1,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='#3a2600'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,BODY.head+2,10,.25*Math.PI,.75*Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-9,HY-4,3.1,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(8,HY-4,3.1,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#3a2600'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,HY+2,10,.25*Math.PI,.75*Math.PI); ctx.stroke();
   ctx.restore();
 
   ctx.restore();
@@ -888,17 +1023,17 @@ function drawArrow(x,y,angle,len,w,color,glowBlur){
 function drawMove(t,dt,ph){
   const P=POSES[S.poseIdx]||POSES.down;
   const beatPulse=1-ph;
-  const bob=-Math.abs(Math.sin(ph*Math.PI))*5*Math.min(1.4,S.bpm/96);
-  const sway=Math.sin(t*1.6)*2.5;
-  // 목표 손 위치(리듬 흔들림 포함)
+  // 목표 손 위치(박자에 맞춘 흔들림) — 리그가 극좌표 스프링으로 따라가며 손목이 호를 그린다
   const wob=Math.sin(ph*Math.PI*2)*4;
-  const tL=[P.L[0]+wob*.5,P.L[1]+Math.abs(wob)*.4];
-  const tR=[P.R[0]-wob*.5,P.R[1]+Math.abs(wob)*.4];
-  const k=1-Math.exp(-dt*15);
-  S.hands.L[0]+=(tL[0]-S.hands.L[0])*k; S.hands.L[1]+=(tL[1]-S.hands.L[1])*k;
-  S.hands.R[0]+=(tR[0]-S.hands.R[0])*k; S.hands.R[1]+=(tR[1]-S.hands.R[1])*k;
+  const acc=Math.exp(-ph*5)*3.5;                       // 박자 직후 살짝 더 뻗는 강세
+  const tL=[P.L[0]+wob*.5+acc*(P.L[0]>0?1:-1)*.5, P.L[1]+Math.abs(wob)*.32-acc*.5];
+  const tR=[P.R[0]-wob*.5+acc*(P.R[0]>0?1:-1)*.5, P.R[1]+Math.abs(wob)*.32-acc*.5];
+  const rig=stepRig(dt,tL,tR,15,0.60);
+  S.hands.L=rig.L.hand; S.hands.R=rig.R.hand;
+  const bo=stepBody(dt,t,ph,rig,'move');
 
-  drawFigure(view.cx,view.feetY,view.s,S.hands,{bob,sway,elb:P.elb});
+  drawFigure(view.cx,view.feetY,view.s,S.hands,{bob:bo.bob,sway:bo.sway,elb:P.elb,
+    elbL:rig.L.elb,elbR:rig.R.elb,lean:bo.lean,shrug:bo.shrug,head:bo.head});
 
   // 동작 화살표 — 든 손 쪽에 큰 화살표
   const s=view.s;
@@ -950,9 +1085,56 @@ function pathPoint(P,t,ph){
   const bulge=Math.sin(Math.PI*f)*.13;
   return {x:ex+nx*bulge, y:ey+ny*bulge, seg, f};
 }
+/* ══════════════════ 지휘 표현 구간 ══════════════════ */
+/* 실제 지휘자처럼 한 가지 동작만 반복하지 않고 마디에 따라 섞는다.
+   ① 오른손 기본 지휘 ② 양손 대칭 강조 ③ 왼손 크레셴도/디미누엔도/스타카토 ④ 마무리·큐 */
+const CONDUCT_PLAN=[
+  {k:'right',bars:2,label:'오른손 기본 지휘', hint:'오른손으로 도형을 그려요', color:'#ffd34d'},
+  {k:'both', bars:1,label:'양손 크게!',       hint:'양손을 대칭으로 크게',   color:'#ff3d8b'},
+  {k:'right',bars:1,label:'오른손 기본 지휘', hint:'오른손으로 도형을 그려요', color:'#ffd34d'},
+  {k:'cresc',bars:1,label:'왼손 점점 크게',   hint:'왼손을 천천히 올려요',   color:'#35d6ff'},
+  {k:'dim',  bars:1,label:'왼손 점점 여리게', hint:'왼손을 천천히 내려요',   color:'#7b8cff'},
+  {k:'both', bars:1,label:'양손 크게!',       hint:'양손을 대칭으로 크게',   color:'#ff3d8b'},
+  {k:'stacc',bars:1,label:'왼손 스타카토',    hint:'손바닥으로 짧게 끊어요', color:'#ffa53d'},
+  {k:'cue',  bars:1,label:'마무리 · 큐',      hint:'양손을 모았다가 활짝',   color:'#7dffb0'}
+];
+const CONDUCT_BARS=CONDUCT_PLAN.reduce((a,p)=>a+p.bars,0);
+function planAt(bar){
+  const b=((bar%CONDUCT_BARS)+CONDUCT_BARS)%CONDUCT_BARS;
+  let acc=0;
+  for(let i=0;i<CONDUCT_PLAN.length;i++){
+    const p=CONDUCT_PLAN[i];
+    if(b<acc+p.bars) return {i,p,barIn:b-acc,next:CONDUCT_PLAN[(i+1)%CONDUCT_PLAN.length]};
+    acc+=p.bars;
+  }
+  return {i:0,p:CONDUCT_PLAN[0],barIn:0,next:CONDUCT_PLAN[1]};
+}
+function conductSec(){
+  const beat=S.beat>=0?S.beat:0;
+  const bar=Math.floor(beat/S.sig);
+  const s=planAt(bar);
+  const prog=clamp((s.barIn*S.sig+S.inBar+S.phase)/(s.p.bars*S.sig),0,1);
+  return {kind:s.p.k,label:s.p.label,hint:s.p.hint,color:s.p.color,idx:s.i,bar,
+          barIn:s.barIn,prog,nextLabel:s.next.label};
+}
+let lastSecKey='';
+function updateConductChip(sec){
+  const lab=$('#nextLab'); if(lab) lab.textContent='지휘 구간';
+  const nv=$('#nextVal'); if(nv) nv.textContent='다음 · '+sec.nextLabel;
+  const key=sec.kind+'|'+sec.label;
+  if(key===lastSecKey) return;
+  lastSecKey=key;
+  const el=$('#conductChip');
+  if(!el) return;
+  el.textContent='🎼 '+sec.label;
+  el.style.setProperty('--tone',sec.color);
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
+function lerp2(a,b,k){ return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k]; }
 let trail=[];
 function drawConduct(t,dt,ph){
   const {P,cx,cy,u}=conductGeom();
+  const sec=conductSec(); S.sec=sec;
   const beatF=S.beat>=0? S.beat : 0;
   const pos=pathPoint(P,beatF+ph,ph);
   const bx=cx+pos.x*u, by=cy+pos.y*u;
@@ -1011,43 +1193,118 @@ function drawConduct(t,dt,ph){
     ctx.restore();
   });
 
-  // 캐릭터: 오른손이 지휘점을 향해
-  const shoulder=[-BODY.shHalf+5,BODY.sh+8];
-  const tipBody=toBody(bx,by);
-  let dx=tipBody[0]-shoulder[0], dy=tipBody[1]-shoulder[1];
-  const dist=Math.hypot(dx,dy)||1;
-  const reach=Math.min(dist,(BODY.l1+BODY.l2)*.94);
-  const target=[shoulder[0]+dx/dist*reach, shoulder[1]+dy/dist*reach];
-  const bob=-Math.abs(Math.sin(ph*Math.PI))*3.5;
-  const k=1-Math.exp(-dt*16);
-  S.hands.R[0]+=(target[0]-S.hands.R[0])*k; S.hands.R[1]+=(target[1]-S.hands.R[1])*k;
-  const lTarget=[66,-6];
-  S.hands.L[0]+=(lTarget[0]-S.hands.L[0])*k; S.hands.L[1]+=(lTarget[1]-S.hands.L[1])*k;
+  // 캐릭터: 이 구간의 지휘 동작대로 움직인다
+  const cue=(sec.kind==='cue'), both=(sec.kind==='both');
+  const R0=rigNow(), L=R0.l1+R0.l2;
+  const shRp=[-R0.shX,R0.shY], shLp=[R0.shX,R0.shY];
+  const pol=(sh,ang,r)=>[sh[0]+Math.cos(ang)*r, sh[1]+Math.sin(ang)*r];
+  const mir=ang=>Math.PI-ang;                       // 몸 중심 거울
+  /* 지휘점이 있는 쪽으로 팔을 뻗되, 박자가 위로 갈수록 더 뻗고 아래로 갈수록
+     팔꿈치를 굽힌다(지휘자의 자연스러운 손놀림). */
+  const tipR=toBody(bx,by);
+  const angR=Math.atan2(tipR[1]-shRp[1],tipR[0]-shRp[0]);
+  const angLm=Math.atan2(tipR[1]-shLp[1],-tipR[0]-shLp[0]);
+  const bend=0.78+0.16*(-pos.y);
+  const ampB=both?1.04:(sec.kind==='right'?1:0.74);
+  let hR=pol(shRp,angR,L*bend*ampB);
+  let hL;
+  const avoid=(p)=>{                                  // 손이 얼굴을 가리지 않게 밀어낸다
+    const dx=p[0], dy=p[1]-R0.head, d=Math.hypot(dx,dy)||1, need=R0.headR+14;
+    return d<need?[p[0]*need/d, R0.head+dy*need/d]:p;
+  };
+  if(sec.kind==='right'){
+    hL=pol(shLp,1.28+Math.sin(t*1.3)*.06,L*0.80);        // 왼손은 자연스럽게 대기·균형
+  }else if(both){
+    hL=pol(shLp,angLm,L*bend*ampB);                     // 오른손과 거울 대칭
+  }else if(sec.kind==='cresc'||sec.kind==='dim'){
+    const g=(sec.kind==='cresc')?sec.prog:1-sec.prog;
+    hL=pol(shLp,1.28-(1.28+1.15)*g,L*(0.80+0.14*g));     // 천천히 올리면 크게 / 내리면 여리게
+  }else if(sec.kind==='stacc'){
+    const thr=Math.max(0,1-ph*4.2);
+    hL=pol(shLp,0.62,L*(0.80+0.14*thr));                 // 손바닥으로 짧게 끊기
+  }else{
+    const kg=clamp(sec.prog/0.6,0,1), ko=clamp((sec.prog-0.6)/0.4,0,1);
+    const eG=kg*kg*(3-2*kg), eO=ko*ko*(3-2*ko);
+    const angL=2.29+(-0.62-2.29)*eO, rL=L*(0.50+0.44*eO);
+    hL=pol(shLp,angL,rL);                                // 모으기 → 활짝
+    hR=pol(shRp,mir(angL),rL*0.96);
+  }
+  const rig=stepRig(dt,avoid(hL),avoid(hR),16,0.58);
+  S.hands.L=rig.L.hand; S.hands.R=rig.R.hand;
+  const bo=stepBody(dt,t,ph,rig,'conduct');
+  drawFigure(view.cx,view.feetY,view.s,S.hands,{bob:bo.bob,sway:bo.sway,elb:'out',
+    elbL:rig.L.elb,elbR:rig.R.elb,lean:bo.lean,shrug:bo.shrug,head:bo.head});
 
-  drawFigure(view.cx,view.feetY,view.s,S.hands,{bob,elb:'out'});
-
-  // 배턴(손 → 지휘점) : 손에서 지휘점으로 뻗는 빛
   const handC=handCanvas({L:S.hands.R});
-  ctx.save();
-  const bm=ctx.createLinearGradient(handC[0],handC[1],bx,by);
-  bm.addColorStop(0,'rgba(255,255,255,.95)');
-  bm.addColorStop(.55,'rgba(255,255,255,.55)');
-  bm.addColorStop(1,col);
-  ctx.strokeStyle=bm; ctx.lineWidth=Math.max(2.2,3*view.s);
-  ctx.shadowColor='#fff'; ctx.shadowBlur=16; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(handC[0],handC[1]); ctx.lineTo(bx,by); ctx.stroke();
-  ctx.restore();
+  const handCL=handCanvas({L:S.hands.L});
+  if(!cue){
+    // 배턴(손 → 지휘점) : 손에서 지휘점으로 뻗는 빛
+    ctx.save();
+    const bm=ctx.createLinearGradient(handC[0],handC[1],bx,by);
+    bm.addColorStop(0,'rgba(255,255,255,.95)');
+    bm.addColorStop(.55,'rgba(255,255,255,.55)');
+    bm.addColorStop(1,col);
+    ctx.strokeStyle=bm; ctx.lineWidth=Math.max(2.2,3*view.s);
+    ctx.shadowColor='#fff'; ctx.shadowBlur=16; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(handC[0],handC[1]); ctx.lineTo(bx,by); ctx.stroke();
+    ctx.restore();
+  }
 
-  // 지휘 포인트
+  // 지휘 포인트 (마무리 구간에서는 손짓에 자리를 내준다)
   const pulse=1-ph*.6;
-  ctx.save();
-  const gr=ctx.createRadialGradient(bx,by,0,bx,by,42*pulse);
-  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,col); gr.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=gr; ctx.globalAlpha=.9;
-  ctx.beginPath(); ctx.arc(bx,by,42*pulse,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.shadowColor=col; ctx.shadowBlur=40;
-  ctx.beginPath(); ctx.arc(bx,by,9*pulse+4,0,Math.PI*2); ctx.fill();
-  ctx.restore();
+  if(!cue){
+    ctx.save();
+    const gr=ctx.createRadialGradient(bx,by,0,bx,by,42*pulse);
+    gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.35,col); gr.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=gr; ctx.globalAlpha=.9;
+    ctx.beginPath(); ctx.arc(bx,by,42*pulse,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.shadowColor=col; ctx.shadowBlur=40;
+    ctx.beginPath(); ctx.arc(bx,by,9*pulse+4,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 양손 대칭 — 왼손도 같은 길이의 빛줄기(방향만 거울)
+  if(both){
+    const dxb=bx-handC[0], dyb=by-handC[1];
+    const mbx=handCL[0]-dxb, mby=handCL[1]+dyb;
+    ctx.save();
+    const bm2=ctx.createLinearGradient(handCL[0],handCL[1],mbx,mby);
+    bm2.addColorStop(0,'rgba(255,255,255,.9)');
+    bm2.addColorStop(.6,'rgba(255,255,255,.45)');
+    bm2.addColorStop(1,'#ff3d8b');
+    ctx.strokeStyle=bm2; ctx.lineWidth=Math.max(2,2.6*view.s);
+    ctx.shadowColor='#fff'; ctx.shadowBlur=14; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(handCL[0],handCL[1]); ctx.lineTo(mbx,mby); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    const gr2=ctx.createRadialGradient(mbx,mby,0,mbx,mby,34*pulse);
+    gr2.addColorStop(0,'rgba(255,255,255,1)'); gr2.addColorStop(.4,'#ff3d8b'); gr2.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=gr2; ctx.globalAlpha=.85;
+    ctx.beginPath(); ctx.arc(mbx,mby,34*pulse,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 왼손 강악·표현 사인 표시
+  if(!cue && sec.kind!=='right') drawLeftGesture(sec,handCL,ph,col);
+  // 마무리·큐 — 모았다가 펼질 때 크게 번지는 링과 '활짝!'
+  if(cue){
+    const ko=clamp((sec.prog-0.6)/0.4,0,1);
+    const r=(40+260*ko)*view.s;
+    ctx.save();
+    ctx.globalAlpha=(1-ko)*.55+.12;
+    ctx.strokeStyle=sec.color; ctx.lineWidth=6*(1-ko)+1.5;
+    ctx.shadowColor=sec.color; ctx.shadowBlur=30;
+    ctx.beginPath(); ctx.ellipse(view.cx,toCanvas(0,-96)[1],r,r*.72,0,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    if(ko>.05){
+      ctx.save(); ctx.fillStyle='#fff'; ctx.textAlign='center';
+      ctx.font='900 '+(22*view.s+12)+'px system-ui,sans-serif';
+      ctx.shadowColor=sec.color; ctx.shadowBlur=26; ctx.globalAlpha=Math.min(1,ko*1.6);
+      ctx.fillText('활짝!',view.cx,toCanvas(0,-252)[1]);
+      ctx.restore();
+    }
+  }
+
 
   // 손끝 따라그리기 표시
   if(S.tracePts.length>1){
@@ -1056,6 +1313,48 @@ function drawConduct(t,dt,ph){
     S.tracePts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.stroke(); ctx.restore();
   }
   return {bx,by};
+}
+
+/* 왼손 강양·표현 사인 — 크레셴도 / 디미누엔도 / 스타카토 */
+function drawLeftGesture(sec,hc,ph){
+  const s=view.s||1;
+  if(sec.kind==='cresc'||sec.kind==='dim'){
+    const up=(sec.kind==='cresc');
+    const k=up?sec.prog:1-sec.prog;
+    ctx.save();
+    const gr=ctx.createRadialGradient(hc[0],hc[1],0,hc[0],hc[1],(24+44*k)*s);
+    gr.addColorStop(0,sec.color); gr.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha=.35+.4*k; ctx.fillStyle=gr;
+    ctx.beginPath(); ctx.arc(hc[0],hc[1],(24+44*k)*s,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    const a=up?-Math.PI/2:Math.PI/2;
+    drawArrow(hc[0], hc[1]+(up?-30:30)*s, a, 44*s, 7*s, sec.color, 26);
+    ctx.save(); ctx.fillStyle=sec.color; ctx.textAlign='center';
+    ctx.font='900 '+Math.max(13,15*s)+'px system-ui,sans-serif';
+    ctx.shadowColor=sec.color; ctx.shadowBlur=18;
+    ctx.fillText(up?'점점 크게':'점점 여리게', hc[0], hc[1]+(up?-100:106)*s);
+    ctx.restore();
+  }else if(sec.kind==='stacc'){
+    const thr=Math.max(0,1-ph*4.2);
+    ctx.save();
+    ctx.strokeStyle=sec.color; ctx.shadowColor=sec.color; ctx.shadowBlur=18;
+    ctx.lineWidth=Math.max(2.5,4*s); ctx.lineCap='round';
+    for(let i=0;i<6;i++){
+      const a=-1.15+i*0.46;
+      const r1=(15+9*thr)*s, r2=(28+24*thr)*s;
+      ctx.globalAlpha=.3+.62*thr;
+      ctx.beginPath();
+      ctx.moveTo(hc[0]+Math.cos(a)*r1,hc[1]+Math.sin(a)*r1);
+      ctx.lineTo(hc[0]+Math.cos(a)*r2,hc[1]+Math.sin(a)*r2);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save(); ctx.fillStyle=sec.color; ctx.textAlign='center';
+    ctx.font='900 '+Math.max(13,15*s)+'px system-ui,sans-serif';
+    ctx.shadowColor=sec.color; ctx.shadowBlur=18; ctx.globalAlpha=.9;
+    ctx.fillText('짧게!', hc[0], hc[1]-60*s);
+    ctx.restore();
+  }
 }
 
 /* ══════════════════ 렌더 루프 ══════════════════ */
@@ -1266,8 +1565,24 @@ window.__g={
     pose:S.poseIdx, poseName:(POSES[S.poseIdx]||{}).name||'', nextName:(POSES[S.nextIdx]||{}).name||'',
     score:S.score, combo:S.combo, mult:+S.mult.toFixed(2), moves:S.moves, bestCombo:S.bestCombo,
     acc:Math.round(100*(S.acc.n?S.acc.sum/S.acc.n:0)), hands:{L:S.hands.L.map(v=>+v.toFixed(1)),R:S.hands.R.map(v=>+v.toFixed(1))},
+    char:CHAR_ID, sec:S.sec?{kind:S.sec.kind,label:S.sec.label,idx:S.sec.idx,bar:S.sec.bar,prog:+S.sec.prog.toFixed(3),next:S.sec.nextLabel}:null,
     fps:+fps.toFixed(1), hideUI:S.hideUI
   };},
+  /* 팔 관절 검사: 상완·전완 길이와 팔꿈치 각도 */
+  arm(){ const R=rigNow();
+    const shL=[R.shX,R.shY], shR=[-R.shX,R.shY];
+    const px=v=>(v&&v.x!==undefined)?v.x:v[0], py=v=>(v&&v.y!==undefined)?v.y:v[1];
+    const d=(a,b)=>+Math.hypot(px(a)-px(b),py(a)-py(b)).toFixed(2);
+    const ang=(s,e,h)=>{ const ax=s[0]-e.x, ay=s[1]-e.y, bx=h[0]-e.x, by=h[1]-e.y;
+      const c=(ax*bx+ay*by)/((Math.hypot(ax,ay)*Math.hypot(bx,by))||1);
+      return +(Math.acos(clamp(c,-1,1))*180/Math.PI).toFixed(1); };
+    return {rig:R,
+      upper:{L:d(shL,ELB.L), R:d(shR,ELB.R)}, fore:{L:d(ELB.L,S.hands.L), R:d(ELB.R,S.hands.R)},
+      elbowDeg:{L:ang(shL,ELB.L,S.hands.L), R:ang(shR,ELB.R,S.hands.R)},
+      /* 상완:전완 비율과 어깨→손 직선 도달도 (늘어난 경우 포함) */
+      ratio:{L:+(d(shL,ELB.L)/(d(ELB.L,S.hands.L)||1)).toFixed(3), R:+(d(shR,ELB.R)/(d(ELB.R,S.hands.R)||1)).toFixed(3)},
+      span:{L:+(d(shL,ELB.L)+d(ELB.L,S.hands.L)-d(shL,S.hands.L)).toFixed(2), R:+(d(shR,ELB.R)+d(ELB.R,S.hands.R)-d(shR,S.hands.R)).toFixed(2)},
+      lean:+(BODY_SPR.lean*1000).toFixed(1), shrug:+BODY_SPR.shrug.toFixed(2), head:+BODY_SPR.head.toFixed(2)};},
   hands(){ return {L:handCanvas({L:S.hands.L}), R:handCanvas({L:S.hands.R})}; },
   baton(){ const {P,cx,cy,u}=conductGeom(); const pos=pathPoint(P,(S.beat>=0?S.beat:0)+S.phase,S.phase);
     return {x:cx+pos.x*u, y:cy+pos.y*u, seg:pos.seg, accent:P.accent[pos.seg], cx, cy, u}; },
@@ -1284,6 +1599,8 @@ window.__g={
   skipBeats(n){ S.t0-=n*beatDur(); S.lastBeat=Math.min(S.lastBeat,curBeat()-1); },
   pose(name){ if(POSES[name]){ S.poseIdx=name; S.nextIdx=name; updateAction(true); } },
   hideUI(v){ hideUI(v); },
+  charId(){ return CHAR_ID; },
+  setChar(id){ CHAR_ID=(window.CHARACTERS && window.CHARACTERS.list[id]) ? id : null; return CHAR_ID; },
   geom(){ return {W,H,view:{cx:+view.cx.toFixed(1),feetY:+view.feetY.toFixed(1),s:+view.s.toFixed(3),u:+view.u.toFixed(1),py:+view.py.toFixed(1),portrait:view.portrait}}; },
   ui(){ const r={}; ['#actionMain','#actionSub','#nextVal','#scoreVal','#beatBig','#countNum'].forEach(sel=>{ const el=$(sel); r[sel]=(el.textContent||'').trim(); });
     r.dots=$$('#dots .dot').length; r.dotOn=$$('#dots .dot.on').length; r.tapVisible=!!$('#tapBtn').offsetParent;
