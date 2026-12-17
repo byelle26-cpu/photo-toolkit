@@ -18,6 +18,322 @@
   },
   "materials": [
     {
+      "id": "taepyeongga_lyrics",
+      "name": "태평가 노랫말.pdf",
+      "format": "PDF",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "태평가 노랫말을 그림으로 표현하는 학습지 · PDF 27쪽",
+      "mime": "application/pdf",
+      "size": 106507,
+      "sizeLabel": "104 KB",
+      "sha256": "ec09507e1d275fc5befe9d33c8d0c9f1de2d5f9672ed8f1169958d58c40ed708",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/taepyeongga_lyrics/part_00.enc",
+          "plain": 106507,
+          "enc": 106535
+        }
+      ],
+      "added": "2026-12-17"
+    },
+    {
+      "id": "conduct",
+      "name": "모션 · 지휘 따라하기",
+      "format": "웹앱",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "세이지 토끼와 거울 모드로 따라 하기 · 3/4·4/4 정석 지휘",
+      "icon": "🎼",
+      "href": "../conduct/",
+      "added": "2026-12-14"
+    },
+    {
+      "id": "danso_1chasi",
+      "name": "단소 1차시.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "단소 1차시 수업 자료 · 9장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 2680233,
+      "sizeLabel": "2.6 MB",
+      "sha256": "6454150fd596e3e3f2c91cac23fb58683b98b6b2c293b556e5b59590dd4fcec7",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/danso_1chasi/part_00.enc",
+          "plain": 2680233,
+          "enc": 2680261
+        }
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "chaebo_soohyun",
+      "name": "채보-이수현.jpg",
+      "format": "JPG",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "이수현 채보 정간보 · 이미지(JPG)",
+      "mime": "image/jpeg",
+      "size": 278211,
+      "sizeLabel": "272 KB",
+      "sha256": "b8f4a88f292c56b19685fab77b1a3a5fee6ef51f56bfcabb0ae954e6c81f4950",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/chaebo_soohyun/part_00.enc",
+          "plain": 278211,
+          "enc": 278239
+        }
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "meondesori",
+      "name": "먼데소리.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "먼데소리 수업 자료 · 1장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 1946691,
+      "sizeLabel": "1.9 MB",
+      "sha256": "73dcf6adb7939408f954f7e267e2f94847e29d0603c48945f7c235a049680f2a",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/meondesori/part_00.enc",
+          "plain": 1946691,
+          "enc": 1946719
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "make_quiz",
+      "name": "퀴즈를 만들어 보아요.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "퀴즈 만들기 수업 자료 · 1장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 39415,
+      "sizeLabel": "38 KB",
+      "sha256": "c3cd2c4781f887be9ff3aa582d4f5dcfa4c4e003a45fd5298cff7eda4e9cb75c",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/make_quiz/part_00.enc",
+          "plain": 39415,
+          "enc": 39443
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "straw_piri",
+      "name": "빨대 피리.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "빨대 피리 수업 자료 · 2장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 43803,
+      "sizeLabel": "43 KB",
+      "sha256": "30fdfe23207ccffe5cd8dccfeffb9b242aacf64441b4a7e0bb6ee8dffe9ff82b",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/straw_piri/part_00.enc",
+          "plain": 43803,
+          "enc": 43831
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "byeoldalgeori_jangdan",
+      "name": "별달거리장단.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "별달거리 장단 수업 자료 · 14장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 13055400,
+      "sizeLabel": "12.5 MB",
+      "sha256": "caafde34c45436483a3ca6715550a750a64fbf6fb6dbb07d3edee716b7067034",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/byeoldalgeori_jangdan/part_00.enc",
+          "plain": 13055400,
+          "enc": 13055428
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "gukak_guide_pdf",
+      "name": "이수현 국악기 지도자료.pdf",
+      "format": "PDF",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "이수현 국악기 지도자료 · PDF 5쪽",
+      "mime": "application/pdf",
+      "size": 752741,
+      "sizeLabel": "735 KB",
+      "sha256": "2c15d816d896ce691f51610c9960a844b9f51d411bf47a2d112cdb64e4dd8191",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/gukak_guide_pdf/part_00.enc",
+          "plain": 752741,
+          "enc": 752769
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "byeoldalgeori_high",
+      "name": "별달거리 고학년.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "별달거리 고학년 수업 자료 · 13장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 225438,
+      "sizeLabel": "220 KB",
+      "sha256": "7d7066436117fafa7271885fdced577ebc16b6b9ea04a3c40d92dee1638187e6",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/byeoldalgeori_high/part_00.enc",
+          "plain": 225438,
+          "enc": 225466
+        }
+      ],
+      "added": "2026-12-10"
+    },
+    {
+      "id": "yosum",
+      "name": "요술항아리.hwp",
+      "format": "한글",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "요술 항아리 수업 자료 · 한글(HWP) 문서",
+      "mime": "application/x-hwp",
+      "size": 47616,
+      "sizeLabel": "46 KB",
+      "sha256": "204e2e0244476480e8810ad97dfee21b06321f9435f5b33a4f8932ad0d20f905",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/yosum/part_00.enc",
+          "plain": 47616,
+          "enc": 47644
+        }
+      ],
+      "added": "2026-12-07"
+    },
+    {
+      "id": "minyo",
+      "name": "민요.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "민요 수업 자료 · 12장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 6297352,
+      "sizeLabel": "6.0 MB",
+      "sha256": "3e1284c0961ba22e07e2e4b9541aa8deacb338d7e2c2593f9c975fc1c8c7440f",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/minyo/part_00.enc",
+          "plain": 6297352,
+          "enc": 6297380
+        }
+      ],
+      "added": "2026-12-02"
+    },
+    {
+      "id": "gukak_30",
+      "name": "국악기 소개 (최근).pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "초등 국악기 수업 자료 · 최근",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 53284637,
+      "sizeLabel": "50.8 MB",
+      "sha256": "7202b2cca5cb8f86f08f3c99fac3dcf3df3c3071af09e5fd06c7a508dc2cd33a",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/gukak_30/part_00.enc",
+          "plain": 33554432,
+          "enc": 33554460
+        },
+        {
+          "file": "assets/gukak_30/part_01.enc",
+          "plain": 19730205,
+          "enc": 19730233
+        }
+      ],
+      "added": "2026-12-02"
+    },
+    {
+      "id": "pansori",
+      "name": "판소리 5바탕.pptx",
+      "format": "PPT",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "판소리 다섯 바탕 수업 자료 · 31장",
+      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "size": 14942030,
+      "sizeLabel": "14.2 MB",
+      "sha256": "77409668b0a6b8cce57ae28508e3fa24798c6bf1e4d2e123b99eb8e0968c0e4c",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/pansori/part_00.enc",
+          "plain": 14942030,
+          "enc": 14942058
+        }
+      ],
+      "added": "2026-12-02"
+    },
+    {
+      "id": "janggu",
+      "name": "장구 리듬 (5분 4/4박자)",
+      "format": "웹앱",
+      "categories": [
+        "수업자료",
+        "공연자료"
+      ],
+      "desc": "4/4박자 · 쿵/덕/덩 수업·공연용",
+      "icon": "🥁",
+      "href": "https://byelle26-cpu.github.io/photo-toolkit/janggu/",
+      "added": "2026-11-30"
+    },
+    {
       "id": "gukak",
       "name": "국악기 소개.pptx",
       "format": "PPT",
@@ -53,322 +369,6 @@
         }
       ],
       "added": "2026-11-30"
-    },
-    {
-      "id": "pansori",
-      "name": "판소리 5바탕.pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "판소리 다섯 바탕 수업 자료 · 31장",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 14942030,
-      "sizeLabel": "14.2 MB",
-      "sha256": "77409668b0a6b8cce57ae28508e3fa24798c6bf1e4d2e123b99eb8e0968c0e4c",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/pansori/part_00.enc",
-          "plain": 14942030,
-          "enc": 14942058
-        }
-      ],
-      "added": "2026-12-02"
-    },
-    {
-      "id": "gukak_30",
-      "name": "국악기 소개 (최근).pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "초등 국악기 수업 자료 · 최근",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 53284637,
-      "sizeLabel": "50.8 MB",
-      "sha256": "7202b2cca5cb8f86f08f3c99fac3dcf3df3c3071af09e5fd06c7a508dc2cd33a",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/gukak_30/part_00.enc",
-          "plain": 33554432,
-          "enc": 33554460
-        },
-        {
-          "file": "assets/gukak_30/part_01.enc",
-          "plain": 19730205,
-          "enc": 19730233
-        }
-      ],
-      "added": "2026-12-02"
-    },
-    {
-      "id": "minyo",
-      "name": "민요.pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "민요 수업 자료 · 12장",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 6297352,
-      "sizeLabel": "6.0 MB",
-      "sha256": "3e1284c0961ba22e07e2e4b9541aa8deacb338d7e2c2593f9c975fc1c8c7440f",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/minyo/part_00.enc",
-          "plain": 6297352,
-          "enc": 6297380
-        }
-      ],
-      "added": "2026-12-02"
-    },
-    {
-      "id": "yosum",
-      "name": "요술항아리.hwp",
-      "format": "한글",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "요술 항아리 수업 자료 · 한글(HWP) 문서",
-      "mime": "application/x-hwp",
-      "size": 47616,
-      "sizeLabel": "46 KB",
-      "sha256": "204e2e0244476480e8810ad97dfee21b06321f9435f5b33a4f8932ad0d20f905",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/yosum/part_00.enc",
-          "plain": 47616,
-          "enc": 47644
-        }
-      ],
-      "added": "2026-12-07"
-    },
-    {
-      "id": "byeoldalgeori_high",
-      "name": "별달거리 고학년.pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "별달거리 고학년 수업 자료 · 13장",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 225438,
-      "sizeLabel": "220 KB",
-      "sha256": "7d7066436117fafa7271885fdced577ebc16b6b9ea04a3c40d92dee1638187e6",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/byeoldalgeori_high/part_00.enc",
-          "plain": 225438,
-          "enc": 225466
-        }
-      ],
-      "added": "2026-12-10"
-    },
-    {
-      "id": "gukak_guide_pdf",
-      "name": "이수현 국악기 지도자료.pdf",
-      "format": "PDF",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "이수현 국악기 지도자료 · PDF 5쪽",
-      "mime": "application/pdf",
-      "size": 752741,
-      "sizeLabel": "735 KB",
-      "sha256": "2c15d816d896ce691f51610c9960a844b9f51d411bf47a2d112cdb64e4dd8191",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/gukak_guide_pdf/part_00.enc",
-          "plain": 752741,
-          "enc": 752769
-        }
-      ],
-      "added": "2026-12-10"
-    },
-    {
-      "id": "byeoldalgeori_jangdan",
-      "name": "별달거리장단.pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "별달거리 장단 수업 자료 · 14장",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 13055400,
-      "sizeLabel": "12.5 MB",
-      "sha256": "caafde34c45436483a3ca6715550a750a64fbf6fb6dbb07d3edee716b7067034",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/byeoldalgeori_jangdan/part_00.enc",
-          "plain": 13055400,
-          "enc": 13055428
-        }
-      ],
-      "added": "2026-12-10"
-    },
-    {
-      "id": "straw_piri",
-      "name": "빨대 피리.pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "빨대 피리 수업 자료 · 2장",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 43803,
-      "sizeLabel": "43 KB",
-      "sha256": "30fdfe23207ccffe5cd8dccfeffb9b242aacf64441b4a7e0bb6ee8dffe9ff82b",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/straw_piri/part_00.enc",
-          "plain": 43803,
-          "enc": 43831
-        }
-      ],
-      "added": "2026-12-10"
-    },
-    {
-      "id": "make_quiz",
-      "name": "퀴즈를 만들어 보아요.pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "퀴즈 만들기 수업 자료 · 1장",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 39415,
-      "sizeLabel": "38 KB",
-      "sha256": "c3cd2c4781f887be9ff3aa582d4f5dcfa4c4e003a45fd5298cff7eda4e9cb75c",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/make_quiz/part_00.enc",
-          "plain": 39415,
-          "enc": 39443
-        }
-      ],
-      "added": "2026-12-10"
-    },
-    {
-      "id": "meondesori",
-      "name": "먼데소리.pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "먼데소리 수업 자료 · 1장",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 1946691,
-      "sizeLabel": "1.9 MB",
-      "sha256": "73dcf6adb7939408f954f7e267e2f94847e29d0603c48945f7c235a049680f2a",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/meondesori/part_00.enc",
-          "plain": 1946691,
-          "enc": 1946719
-        }
-      ],
-      "added": "2026-12-10"
-    },
-    {
-      "id": "chaebo_soohyun",
-      "name": "채보-이수현.jpg",
-      "format": "JPG",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "이수현 채보 정간보 · 이미지(JPG)",
-      "mime": "image/jpeg",
-      "size": 278211,
-      "sizeLabel": "272 KB",
-      "sha256": "b8f4a88f292c56b19685fab77b1a3a5fee6ef51f56bfcabb0ae954e6c81f4950",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/chaebo_soohyun/part_00.enc",
-          "plain": 278211,
-          "enc": 278239
-        }
-      ],
-      "added": "2026-12-11"
-    },
-    {
-      "id": "danso_1chasi",
-      "name": "단소 1차시.pptx",
-      "format": "PPT",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "단소 1차시 수업 자료 · 9장",
-      "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "size": 2680233,
-      "sizeLabel": "2.6 MB",
-      "sha256": "6454150fd596e3e3f2c91cac23fb58683b98b6b2c293b556e5b59590dd4fcec7",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/danso_1chasi/part_00.enc",
-          "plain": 2680233,
-          "enc": 2680261
-        }
-      ],
-      "added": "2026-12-11"
-    },
-    {
-      "id": "taepyeongga_lyrics",
-      "name": "태평가 노랫말.pdf",
-      "format": "PDF",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "태평가 노랫말을 그림으로 표현하는 학습지 · PDF 27쪽",
-      "mime": "application/pdf",
-      "size": 106507,
-      "sizeLabel": "104 KB",
-      "sha256": "ec09507e1d275fc5befe9d33c8d0c9f1de2d5f9672ed8f1169958d58c40ed708",
-      "chunkBytes": 33554432,
-      "chunks": [
-        {
-          "file": "assets/taepyeongga_lyrics/part_00.enc",
-          "plain": 106507,
-          "enc": 106535
-        }
-      ],
-      "added": "2026-12-17"
-    },
-    {
-      "id": "janggu",
-      "name": "장구 리듬 (5분 4/4박자)",
-      "format": "웹앱",
-      "categories": [
-        "수업자료",
-        "공연자료"
-      ],
-      "desc": "4/4박자 · 쿵/덕/덩 수업·공연용",
-      "icon": "🥁",
-      "href": "https://byelle26-cpu.github.io/photo-toolkit/janggu/",
-      "added": "2026-11-30"
-    },
-    {
-      "id": "conduct",
-      "name": "모션 · 지휘 따라하기",
-      "format": "웹앱",
-      "categories": [
-        "수업자료"
-      ],
-      "desc": "세이지 토끼와 거울 모드로 따라 하기 · 3/4·4/4 정석 지휘",
-      "icon": "🎼",
-      "href": "../conduct/",
-      "added": "2026-12-14"
     }
   ]
 }

@@ -11,7 +11,7 @@
     key: null,
     pin: "",
     verifying: false,
-    filters: { q: "", category: "전체" },
+    filters: { q: "", category: "전체", sort: "new" },
     downloads: Object.create(null)
   };
 
@@ -24,10 +24,11 @@
 
   var lockScreen = $("lockScreen"), drive = $("drive");
   var dots = $("dots"), keypad = $("keypad"), lockMsg = $("lockMsg");
-  var listEl = $("list"), emptyEl = $("empty"), countEl = $("count");
+  var listEl = $("list"), emptyEl = $("empty"), countEl = $("count"), emptyTextEl = $("emptyText");
   var categoryChips = $("purposeTabs");
-  var searchEl = $("q"), toastEl = $("toast");
-  var cards = [];
+  var searchEl = $("q"), clearEl = $("qClear"), sortEl = $("sort"), toastEl = $("toast");
+  var cards = [], cardById = Object.create(null);
+  var SORT_LABELS = { new: "최신순", old: "오래된순", name: "이름순" };
 
   /* ───────────── 공통 ───────────── */
 
@@ -297,14 +298,51 @@
     window.scrollTo(0, 0);
   }
 
+  /* ───────────── 정렬 ───────────── */
+
+  /* manifest 는 빌드할 때 이미 최신 업로드 순으로 들어 있다(같은 날은 나중에 올린 것이 위).
+   * 그래도 added 값으로 한 번 더 정렬해 두고, 그 목록을 기준으로 오래된순·이름순을 만든다. */
+  function newestFirst() {
+    return (S.manifest.materials || [])
+      .map(function (m, i) { return { m: m, i: i }; })
+      .sort(function (a, b) {
+        var x = String(a.m.added || ""), y = String(b.m.added || "");
+        if (x !== y) return x < y ? 1 : -1;
+        return a.i - b.i;
+      })
+      .map(function (o) { return o.m; });
+  }
+
+  function orderedMaterials() {
+    var base = newestFirst();
+    if (S.filters.sort === "old") return base.slice().reverse();
+    if (S.filters.sort === "name") {
+      return base.slice().sort(function (a, b) {
+        return String(a.name).localeCompare(String(b.name), "ko",
+          { numeric: true, sensitivity: "base" });
+      });
+    }
+    return base;
+  }
+
+  function applyOrder() {
+    orderedMaterials().forEach(function (m) {
+      var c = cardById[m.id];
+      if (c) listEl.appendChild(c);
+    });
+  }
+
+  /* ───────────── 검색·탭 ───────────── */
+
   function renderList() {
-    var mats = S.manifest.materials || [];
     listEl.innerHTML = "";
-    cards = mats.map(function (m) {
+    cardById = Object.create(null);
+    cards = (S.manifest.materials || []).map(function (m) {
       var c = buildCard(m);
-      listEl.appendChild(c);
+      cardById[m.id] = c;
       return c;
     });
+    applyOrder();
     applyFilter();
   }
 
@@ -322,15 +360,29 @@
     });
     emptyEl.hidden = shown !== 0;
     var label = S.filters.category === "전체" ? "자료" : S.filters.category;
-    countEl.textContent = shown === total
+    var query = S.filters.q.trim();
+    countEl.textContent = (shown === total
       ? label + " " + total + "개"
-      : label + " " + total + "개 중 " + shown + "개 표시";
+      : label + " " + total + "개 중 " + shown + "개 표시") +
+      " · " + (SORT_LABELS[S.filters.sort] || SORT_LABELS.new);
+    if (emptyTextEl) {
+      emptyTextEl.textContent = query
+        ? "‘" + query + "’ 검색 결과가 없어요."
+        : "이 용도에는 자료가 없어요.";
+    }
+  }
+
+  function syncClear() {
+    if (clearEl) clearEl.hidden = !searchEl.value;
   }
 
   function resetFilters() {
-    S.filters = { q: "", category: "전체" };
+    S.filters = { q: "", category: "전체", sort: "new" };
     searchEl.value = "";
+    if (sortEl) sortEl.value = "new";
+    syncClear();
     renderChips();
+    applyOrder();
     applyFilter();
   }
 
@@ -509,11 +561,31 @@
 
   searchEl.addEventListener("input", function () {
     S.filters.q = searchEl.value;
+    syncClear();
     applyFilter();
   });
 
+  if (clearEl) {
+    clearEl.addEventListener("click", function () {
+      searchEl.value = "";
+      S.filters.q = "";
+      syncClear();
+      applyFilter();
+      searchEl.focus();
+    });
+  }
+
+  if (sortEl) {
+    sortEl.value = S.filters.sort;
+    sortEl.addEventListener("change", function () {
+      S.filters.sort = sortEl.value;
+      applyOrder();
+      applyFilter();
+    });
+  }
+
   searchEl.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { searchEl.value = ""; S.filters.q = ""; applyFilter(); }
+    if (e.key === "Escape") { searchEl.value = ""; S.filters.q = ""; syncClear(); applyFilter(); }
   });
 
   $("resetFilter").addEventListener("click", resetFilters);
@@ -521,6 +593,7 @@
   /* ───────────── 시작 ───────────── */
 
   renderDots();
+  syncClear();
   loadManifest()
     .then(function (manifest) {
       S.manifest = manifest;
