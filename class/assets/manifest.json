@@ -14,7 +14,7 @@
       "수업자료",
       "공연자료"
     ],
-    "updated": "2026-12-14"
+    "updated": "2026-12-17"
   },
   "materials": [
     {
@@ -322,6 +322,28 @@
         }
       ],
       "added": "2026-12-11"
+    },
+    {
+      "id": "taepyeongga_lyrics",
+      "name": "태평가 노랫말.pdf",
+      "format": "PDF",
+      "categories": [
+        "수업자료"
+      ],
+      "desc": "태평가 노랫말을 그림으로 표현하는 학습지 · PDF 27쪽",
+      "mime": "application/pdf",
+      "size": 106507,
+      "sizeLabel": "104 KB",
+      "sha256": "ec09507e1d275fc5befe9d33c8d0c9f1de2d5f9672ed8f1169958d58c40ed708",
+      "chunkBytes": 33554432,
+      "chunks": [
+        {
+          "file": "assets/taepyeongga_lyrics/part_00.enc",
+          "plain": 106507,
+          "enc": 106535
+        }
+      ],
+      "added": "2026-12-17"
     },
     {
       "id": "janggu",
