@@ -791,7 +791,32 @@
     color:#fff;
   }.ds-root .ds-btn-primary:hover{background:var(--ds-accent-2)}
   @media (prefers-color-scheme: dark){html:not([data-theme="light"]) .ds-btn-primary .ds-root{color:#14101f}
-  }html[data-theme="dark"] .ds-btn-primary .ds-root{color:#14101f}.ds-root .ds-mini{
+  }html[data-theme="dark"] .ds-btn-primary .ds-root{color:#14101f}.ds-root .ds-btn-photo{
+    position:relative;
+    background:var(--ds-accent-soft);
+    border-color:var(--ds-accent);
+    color:var(--ds-accent);
+    font-weight:800;
+  }.ds-root .ds-btn-photo:hover{background:var(--ds-accent);color:#fff}
+  @media (prefers-color-scheme: dark){html:not([data-theme="light"]) .ds-btn-photo:hover .ds-root{color:#14101f}
+  }html[data-theme="dark"] .ds-btn-photo:hover .ds-root{color:#14101f}.ds-root .ds-btn-photo[data-n]:not([data-n=""])::after{
+    content:attr(data-n);
+    position:absolute;
+    top:-6px;right:1px;
+    min-width:18px;
+    height:18px;
+    padding:0 4px;
+    border-radius:999px;
+    background:var(--ds-accent);
+    color:#fff;
+    font-size:11px;
+    font-weight:800;
+    line-height:18px;
+    text-align:center;
+    box-shadow:0 1px 4px rgba(16,12,32,.24);
+  }
+  @media (prefers-color-scheme: dark){html:not([data-theme="light"]) .ds-btn-photo[data-n]:not([data-n=""])::after .ds-root{color:#14101f}
+  }html[data-theme="dark"] .ds-btn-photo[data-n]:not([data-n=""])::after .ds-root{color:#14101f}.ds-root .ds-mini{
     min-height:34px;
     padding:0 10px;
     border-radius:10px;
@@ -1059,7 +1084,9 @@
     gap:7px;
     width:100%;
     max-width:660px;
-  }.ds-root .ds-bar-row + .ds-bar-row{margin-top:7px}.ds-root .ds-bar-row3{grid-template-columns:1fr 1fr 1fr}.ds-root .ds-bar .ds-btn{height:44px;min-height:44px;font-size:13px}.ds-root .ds-bar .ds-btn[aria-pressed="true"]{border-color:var(--ds-accent);color:var(--ds-accent)}.ds-root .ds-toast{
+  }.ds-root .ds-bar-row + .ds-bar-row{margin-top:7px}.ds-root .ds-bar-row3{grid-template-columns:1fr 1fr 1fr}.ds-root .ds-bar-row2{grid-template-columns:1fr 1fr}.ds-root .ds-bar-row-pdf{grid-template-columns:1.45fr .8fr .8fr}.ds-root .ds-bar .ds-btn{height:44px;min-height:44px;font-size:13px}.ds-root .ds-bar .ds-btn[aria-pressed="true"]{border-color:var(--ds-accent);color:var(--ds-accent)}
+  @media (max-width:360px){.ds-root .ds-bar .ds-btn{font-size:12px;padding:0 8px;gap:4px}.ds-root .ds-bar .ds-btn-photo{padding:0 4px;gap:3px}
+  }.ds-root .ds-toast{
     position:fixed;
     left:50%;
     bottom:calc(env(safe-area-inset-bottom) + 96px);
@@ -1076,7 +1103,61 @@
     text-align:center;
     box-shadow:0 6px 22px rgba(0,0,0,.28);
     pointer-events:none;
-  }.ds-root .ds-toast[hidden]{display:none}
+  }.ds-root .ds-toast[hidden]{display:none}.ds-root .ds-viewer{
+    position:fixed;
+    inset:0;
+    z-index:80;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
+    background:rgba(8,6,14,.9);
+  }.ds-root .ds-viewer[hidden]{display:none}.ds-root .ds-viewer-in{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    width:100%;
+    max-width:560px;
+    max-height:100%;
+    min-height:0;
+  }.ds-root .ds-viewer-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:#fff;
+    font-size:13px;
+    font-weight:800;
+  }.ds-root .ds-viewer-head .ds-mini{
+    margin-left:auto;
+    min-height:32px;
+    background:rgba(255,255,255,.14);
+    border-color:rgba(255,255,255,.24);
+    color:#fff;
+  }.ds-root .ds-viewer-img{
+    flex:1 1 auto;
+    min-height:0;
+    display:grid;
+    place-items:center;
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }.ds-root .ds-viewer-img img{
+    display:block;
+    max-width:100%;
+    max-height:100%;
+    border-radius:8px;
+    background:#fff;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+    -webkit-touch-callout:default;
+    -webkit-user-select:auto;
+    user-select:auto;
+  }.ds-root .ds-viewer .ds-hint{
+    margin:0;
+    color:#cfc9e2;
+    font-size:12px;
+    line-height:1.5;
+    text-align:center;
+    word-break:keep-all;
+  }.ds-root .ds-viewer .ds-btn{flex:1 1 auto}
 
   @media (min-width:780px){.ds-root .ds-scroll{padding:16px 22px 22px}.ds-root .ds-picks{grid-template-columns:1fr 1fr}.ds-root .ds-empty-badge{width:72px;height:72px;font-size:34px}.ds-root .ds-empty h2{font-size:21px}
   }
@@ -1640,7 +1721,7 @@
       <ul class="ds-tips">
         <li>종이가 배경과 구분되게, 네 모서리가 화면 안에 들어오게 찍어 주세요.</li>
         <li>찍은 뒤 모서리 4개를 손가락으로 끌어 미세 조정할 수 있어요.</li>
-        <li>여러 장을 담아 <b>한 번에 PDF</b>로 묶을 수 있어요.</li>
+        <li>여러 장을 담아 <b>한 번에 PDF</b>로 묶거나 <b>사진으로 저장</b>할 수 있어요.</li>
       </ul>
     </div>
 
@@ -1662,6 +1743,7 @@
         <button type="button" class="ds-mini" id="ds-rotate"><span aria-hidden="true">↻</span> 90° 회전</button>
         <button type="button" class="ds-mini" id="ds-autofind">모서리 자동</button>
         <button type="button" class="ds-mini" id="ds-reset">처음 위치</button>
+        <button type="button" class="ds-mini" id="ds-view"><span aria-hidden="true">🔍</span> 크게 보기</button>
         <button type="button" class="ds-mini" id="ds-new2">새 문서</button>
       </div>
 
@@ -1701,20 +1783,32 @@
           <span class="ds-sec-note" id="ds-page-count">0장</span>
         </div>
         <div class="ds-pages" id="ds-pages"></div>
-        <p class="ds-hint" id="ds-pages-hint">담은 스캔은 PDF 한 파일로 묶여요. 담지 않고 PDF를 누르면 지금 이 장만 저장해요.</p>
+        <p class="ds-hint" id="ds-pages-hint">담은 스캔은 PDF 한 파일로 묶이고, 사진으로 저장하면 장마다 사진이 돼요(담지 않았으면 지금 이 장만). 아이폰은 [사진으로 저장]을 누르고 공유 시트에서 ‘이미지 저장’을 고르면 사진 앱에 들어가요.</p>
       </section>
     </div>
   </div>
 
   <div class="ds-bar" id="ds-bar" hidden>
-    <div class="ds-bar-row">
+    <div class="ds-bar-row ds-bar-row2">
       <button type="button" class="ds-btn ds-btn-primary" id="ds-add">＋ 이 스캔 담기</button>
-      <button type="button" class="ds-btn" id="ds-pdf"><span aria-hidden="true">📄</span><span id="ds-pdf-label">PDF 저장</span></button>
+      <button type="button" class="ds-btn ds-btn-photo" id="ds-photo"><span aria-hidden="true">📷</span><span id="ds-photo-label">사진으로 저장</span></button>
     </div>
-    <div class="ds-bar-row ds-bar-row3">
+    <div class="ds-bar-row ds-bar-row-pdf">
+      <button type="button" class="ds-btn" id="ds-pdf"><span aria-hidden="true">📄</span><span id="ds-pdf-label">PDF 저장</span></button>
       <button type="button" class="ds-btn" id="ds-png">PNG</button>
       <button type="button" class="ds-btn" id="ds-jpg">JPG</button>
-      <button type="button" class="ds-btn" id="ds-share"><span aria-hidden="true">📤</span> 공유</button>
+    </div>
+  </div>
+
+  <div class="ds-viewer" id="ds-viewer" role="dialog" aria-modal="true" aria-labelledby="ds-viewer-t" tabindex="-1" hidden>
+    <div class="ds-viewer-in">
+      <div class="ds-viewer-head">
+        <span id="ds-viewer-t">스캔 사진 크게 보기</span>
+        <button type="button" class="ds-mini" id="ds-viewer-close">닫기 ✕</button>
+      </div>
+      <div class="ds-viewer-img"><img id="ds-viewer-img" alt="스캔한 문서 사진"></div>
+      <p class="ds-hint" id="ds-viewer-hint">사진을 길게 누르면 ‘사진에 저장’이 떠요.</p>
+      <button type="button" class="ds-btn ds-btn-photo" id="ds-viewer-save"><span aria-hidden="true">📷</span><span id="ds-viewer-save-label">사진으로 저장</span></button>
     </div>
   </div>
 
@@ -5250,15 +5344,24 @@
     pageCount: $('#ds-page-count'),
     bar: $('#ds-bar'),
     add: $('#ds-add'),
+    photo: $('#ds-photo'),
+    photoLabel: $('#ds-photo-label'),
+    view: $('#ds-view'),
+    viewer: $('#ds-viewer'),
+    viewerImg: $('#ds-viewer-img'),
+    viewerHint: $('#ds-viewer-hint'),
+    viewerClose: $('#ds-viewer-close'),
+    viewerSave: $('#ds-viewer-save'),
+    viewerSaveLabel: $('#ds-viewer-save-label'),
     pdf: $('#ds-pdf'),
     pdfLabel: $('#ds-pdf-label'),
     png: $('#ds-png'),
     jpg: $('#ds-jpg'),
-    share: $('#ds-share'),
     newBtn: $('#ds-new'),
     toast: $('#ds-toast')
   };
-  var BIN = { add: el.add, pdf: el.pdf, png: el.png, jpg: el.jpg, share: el.share,
+  var BIN = { add: el.add, pdf: el.pdf, png: el.png, jpg: el.jpg,
+              photo: el.photo, view: el.view, viewerSave: el.viewerSave,
               rotate: el.rotate, autofind: el.autofind, reset: el.reset };
 
   var state = {
@@ -5273,7 +5376,8 @@
     drag: null,
     busy: false,
     tPreview: 0,
-    lastOut: null
+    lastOut: null,
+    viewerUrl: null
   };
 
   /* ── 작은 유틸 ──────────────────────────── */
@@ -6129,7 +6233,7 @@
           updateQueue();
           loadFile(next);
         } else {
-          toast(n + '장 담았어요 · PDF로 묶을 수 있어요');
+          toast(n + '장 담았어요 · PDF나 사진으로 저장할 수 있어요');
         }
       }, function(){
         setBusy(false);
@@ -6177,12 +6281,20 @@
     var has = !!state.src;
     var n = state.pages.length;
     if (el.pdfLabel) el.pdfLabel.textContent = n ? 'PDF 저장 (' + n + '쪽)' : 'PDF 저장';
+    if (el.photoLabel) el.photoLabel.textContent = '사진으로 저장';
+    if (el.viewerSaveLabel) el.viewerSaveLabel.textContent = '사진으로 저장';
+    if (el.photo){
+      if (n > 1) el.photo.setAttribute('data-n', String(n));
+      else el.photo.removeAttribute('data-n');
+    }
     if (!state.busy){
       el.add.disabled = !has;
       el.pdf.disabled = !has;
       el.png.disabled = !has;
       el.jpg.disabled = !has;
-      el.share.disabled = !has;
+      if (el.photo) el.photo.disabled = !has;
+      if (el.view) el.view.disabled = !has;
+      if (el.viewerSave) el.viewerSave.disabled = !has;
     }
   }
 
@@ -6206,28 +6318,122 @@
     }, 30);
   }
 
-  function shareOutput(){
+  /* ── 10-b) 사진으로 저장 — 담은 스캔 전체 / 아이폰은 공유 시트로 사진 앱 ── */
+  function currentJpeg(){
+    return new Promise(function(resolve, reject){
+      setTimeout(function(){
+        try {
+          var cv = renderOutput();
+          if (!cv){ reject(new Error('render')); return; }
+          canvasToBlob(cv, 'image/jpeg', 0.92).then(resolve, reject);
+        } catch (e){ reject(e); }
+      }, 20);
+    });
+  }
+
+  /* 담은 스캔이 있으면 담은 것 전부, 없으면 지금 이 장 (PDF 와 같은 규칙) */
+  function photoBlobs(){
+    if (state.pages.length){
+      return Promise.resolve(state.pages.map(function(p){ return p.blob; }));
+    }
+    return currentJpeg().then(function(b){ return [b]; });
+  }
+
+  function photoNames(count){
+    var base = 'scan_' + stamp();
+    var names = [];
+    for (var i = 0; i < count; i++){
+      names.push(base + (count > 1 ? '_' + (i + 1) : '') + '.jpg');
+    }
+    return names;
+  }
+
+  function photoFiles(blobs){
+    var names = photoNames(blobs.length), files = [];
+    for (var i = 0; i < blobs.length; i++){
+      try {
+        files.push(new File([blobs[i]], names[i], { type: 'image/jpeg', lastModified: Date.now() }));
+      } catch (e){ return null; }
+    }
+    return files;
+  }
+
+  /* 공유 시트를 못 열 때: 파일을 한 장씩 내려받는다 */
+  function downloadEach(blobs){
+    var names = photoNames(blobs.length), i = 0;
+    (function next(){
+      if (i >= blobs.length) return;
+      downloadBlob(blobs[i], names[i]);
+      i++;
+      setTimeout(next, 380);
+    })();
+  }
+
+  function canShareFiles(files){
+    if (!files || !files.length || !navigator.share || !navigator.canShare) return false;
+    try { return !!navigator.canShare({ files: files }); } catch (e){ return false; }
+  }
+
+  function savePhotos(){
     if (state.busy || !state.src) return;
-    setBusy(true, '공유할 파일을 만드는 중…');
-    setTimeout(function(){
-      var cv;
-      try { cv = renderOutput(); } catch (e){ cv = null; }
-      if (!cv){ setBusy(false); toast('공유할 파일을 만들지 못했어요.'); return; }
-      canvasToBlob(cv, 'image/jpeg', 0.92).then(function(blob){
-        var file = null;
-        try { file = new File([blob], 'scan_' + stamp() + '.jpg', { type: 'image/jpeg' }); } catch (e){}
-        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share){
-          navigator.share({ files: [file], title: '스캔 문서' }).catch(function(){}).then(function(){ setBusy(false); });
-        } else {
-          downloadBlob(blob, 'scan_' + stamp() + '.jpg');
+    var n = state.pages.length || 1;
+    setBusy(true, n > 1 ? '사진 ' + n + '장을 만드는 중…' : '사진을 만드는 중…');
+    photoBlobs().then(function(blobs){
+      var files = photoFiles(blobs);
+      if (canShareFiles(files)){
+        navigator.share({ files: files, title: n > 1 ? '스캔 사진 ' + n + '장' : '스캔 사진' }).then(function(){
           setBusy(false);
-          toast('공유 대신 파일로 저장했어요');
-        }
-      }, function(){
-        setBusy(false);
-        toast('공유하지 못했어요.');
-      });
-    }, 30);
+          toast('공유 시트에서 ‘이미지 저장’을 누르면 사진 앱에 들어가요');
+        }, function(err){
+          setBusy(false);
+          if (err && err.name === 'AbortError'){ toast('사진 저장을 취소했어요'); return; }
+          downloadEach(blobs);
+          toast('공유 대신 JPG로 내려받았어요 · 아이폰은 ‘파일’ 앱에 들어가요');
+        });
+        return;
+      }
+      downloadEach(blobs);
+      setBusy(false);
+      toast(n > 1 ? n + '장 JPG로 내려받았어요' : 'JPG로 내려받았어요');
+    }, function(){
+      setBusy(false);
+      toast('사진을 만들지 못했어요. 모서리를 확인해 주세요.');
+    });
+  }
+
+  /* ── 10-c) 크게 보기 — 길게 눌러 ‘사진에 저장’ ── */
+  function openViewer(){
+    if (state.busy || !state.src) return;
+    setBusy(true, '크게 볼 사진을 만드는 중…');
+    currentJpeg().then(function(blob){
+      if (state.viewerUrl){ try { URL.revokeObjectURL(state.viewerUrl); } catch (e){} }
+      state.viewerUrl = URL.createObjectURL(blob);
+      if (el.viewerImg) el.viewerImg.src = state.viewerUrl;
+      if (el.viewerHint){
+        var n = state.pages.length;
+        el.viewerHint.textContent = n > 1
+          ? '사진을 길게 누르면 ‘사진에 저장’이 떠요. 아래 버튼을 누르면 담은 ' + n + '장을 한 번에 저장해요.'
+          : '사진을 길게 누르면 ‘사진에 저장’이 떠요. 사진 앱에 바로 넣을 수 있어요.';
+      }
+      setBusy(false);
+      if (el.viewer){
+        el.viewer.hidden = false;
+        try { el.viewer.focus(); } catch (e){}
+      }
+    }, function(){
+      setBusy(false);
+      toast('크게 볼 사진을 만들지 못했어요.');
+    });
+  }
+
+  function closeViewer(){
+    if (!el.viewer || el.viewer.hidden) return;
+    el.viewer.hidden = true;
+    if (el.viewerImg) el.viewerImg.removeAttribute('src');
+    if (state.viewerUrl){
+      try { URL.revokeObjectURL(state.viewerUrl); } catch (e){}
+      state.viewerUrl = null;
+    }
   }
 
   /* ── 11) 내보내기 — PDF (순수 JS) ───────── */
@@ -6488,6 +6694,7 @@
     state.urls = [];
     renderPages();
     hideLoupe();
+    closeViewer();
     el.work.hidden = true;
     el.empty.hidden = false;
     el.bar.hidden = true;
@@ -6523,7 +6730,16 @@
   if (el.pdf) el.pdf.addEventListener('click', savePdf);
   if (el.png) el.png.addEventListener('click', function(){ saveImage('png'); });
   if (el.jpg) el.jpg.addEventListener('click', function(){ saveImage('jpg'); });
-  if (el.share) el.share.addEventListener('click', shareOutput);
+  if (el.photo) el.photo.addEventListener('click', savePhotos);
+  if (el.view) el.view.addEventListener('click', openViewer);
+  if (el.viewerClose) el.viewerClose.addEventListener('click', closeViewer);
+  if (el.viewerSave) el.viewerSave.addEventListener('click', savePhotos);
+  if (el.viewer){
+    el.viewer.addEventListener('click', function(e){ if (e.target === el.viewer) closeViewer(); });
+    el.viewer.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' || e.key === 'Esc'){ e.stopPropagation(); closeViewer(); }
+    });
+  }
 
   if (el.filter){
     el.filter.addEventListener('click', function(e){
@@ -6608,7 +6824,10 @@
     },
     state: state,
     count: function(){ return state.pages.length; },
-    setFilter: setFilter
+    setFilter: setFilter,
+    savePhotos: savePhotos,
+    openViewer: openViewer,
+    closeViewer: closeViewer
   };
 })();
 
